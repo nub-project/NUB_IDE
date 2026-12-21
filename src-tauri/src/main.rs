@@ -1,9 +1,17 @@
-use std::fs;
 use serde_json::json;
+use std::fs;
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![create_file, save_file, theme_change, setting_change])
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![
+            create_file,
+            save_file,
+            theme_change,
+            setting_change
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
@@ -50,7 +58,11 @@ fn theme_change(theme_name: String) {
     if let Err(err) = fs::write(&file_path, css_content) {
         eprintln!("Error writing to file: {}", err);
     } else {
-        println!("File {} has been updated with theme: {}", file_path.display(), theme_name);
+        println!(
+            "File {} has been updated with theme: {}",
+            file_path.display(),
+            theme_name
+        );
     }
 }
 
@@ -61,7 +73,8 @@ fn setting_change(lang: String, theme: String, autosave: i32) {
         "language": lang,
         "theme": theme,
         "autosaveInterval": autosave
-    })).unwrap();
+    }))
+    .unwrap();
 
     // Отримання поточної робочої директорії
     let mut file_path = match std::env::current_dir() {
@@ -84,6 +97,12 @@ fn setting_change(lang: String, theme: String, autosave: i32) {
     if let Err(err) = fs::write(&file_path, json_data) {
         eprintln!("Error writing to file: {}", err);
     } else {
-        println!("File {} has been updated with theme: {}, {}, {}", file_path.display(), lang, theme, autosave);
+        println!(
+            "File {} has been updated with theme: {}, {}, {}",
+            file_path.display(),
+            lang,
+            theme,
+            autosave
+        );
     }
 }
