@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { invoke } from "@tauri-apps/api/tauri";
-import { exit } from "@tauri-apps/api/process";
-import { save, open } from "@tauri-apps/api/dialog";
-import { readTextFile } from "@tauri-apps/api/fs";
+import { invoke } from "@tauri-apps/api/core";
+import { exit } from "@tauri-apps/plugin-process";
+import { save, open } from "@tauri-apps/plugin-dialog";
+import { readTextFile } from "@tauri-apps/plugin-fs";
 import TopBarMenu from "./Components/Top_Bar_Menu_Component/Top_Bar_Menu";
 import StartScreen from "./Components/Start_Screen_Component/StartScreen";
 import CodeEditor from "./Components/Code_Editor_Component/Code_Editor";

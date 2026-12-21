@@ -1,6 +1,6 @@
 import Form from "react-bootstrap/Form";
 import { useTranslation } from "react-i18next";
-import { invoke } from "@tauri-apps/api/tauri";
+import { invoke } from "@tauri-apps/api/core";
 import { Container, Row } from "react-bootstrap";
 import React, { useState, useEffect } from "react";
 import Settings from "../../Settings/Settings.json";

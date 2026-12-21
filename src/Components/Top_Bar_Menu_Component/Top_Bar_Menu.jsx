@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { confirm } from "@tauri-apps/api/dialog";
+import { confirm } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { Container, Row, Dropdown } from "react-bootstrap";
-import { exit } from "@tauri-apps/api/process";
+import { exit } from "@tauri-apps/plugin-process";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "./Top_Bar_Menu.css";
 

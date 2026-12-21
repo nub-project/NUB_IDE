@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { readDir } from "@tauri-apps/api/fs";
+import { readDir } from "@tauri-apps/plugin-fs";
 import { desktopDir } from "@tauri-apps/api/path";
-import { relaunch } from "@tauri-apps/api/process";
-import { exists } from "@tauri-apps/api/fs";
+import { relaunch } from "@tauri-apps/plugin-process";
+import { exists } from "@tauri-apps/plugin-fs";
 import "./Terminal.css";
 import { event } from "jquery";
 
