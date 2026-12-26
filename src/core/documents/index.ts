@@ -19,6 +19,8 @@ export interface Document extends Format {
   disk?: string | undefined;
   /** The file is gone, so the tab holds the only copy of the text. */
   deleted?: boolean;
+  /** The URL of a picture, which is only looked at: it has no text to edit or save. */
+  image?: string | undefined;
 }
 
 // Plain records, so that the UI can make them reactive. The text lives in the editor.
@@ -36,7 +38,12 @@ export interface Content {
 export interface DocumentFiles {
   readFile(path: string): Promise<string>;
   writeFile(path: string, contents: string): Promise<void>;
+  /** Resolves to a URL that shows the picture. */
+  readImage?(path: string): Promise<string>;
 }
+
+// SVG is left out: it is text that people edit.
+const isImage = (path: string) => /\.(png|jpe?g|gif|webp|bmp|ico|avif)$/i.test(path);
 
 export type CloseChoice = "save" | "discard" | "cancel";
 
@@ -74,7 +81,7 @@ export function findByPath(documents: Documents, path: string): Document | undef
 
 function add(
   documents: Documents,
-  fields: Pick<Document, "path" | "untitled" | "bom" | "eol" | "disk">,
+  fields: Pick<Document, "path" | "untitled" | "bom" | "eol" | "disk" | "image">,
 ): Document {
   const id = ++documents.lastId;
   documents.list.push({ ...fields, id, version: 1, savedVersion: 1 });
@@ -96,6 +103,15 @@ export async function open(
   path: string,
 ): Promise<{ document: Document; opened?: { text: string; mixed: boolean } }> {
   let existing = findByPath(documents, path);
+  if (!existing && files.readImage && isImage(path)) {
+    const image = await files.readImage(path);
+    // The same file may have been opened while this one was being read.
+    existing = findByPath(documents, path);
+    if (!existing) {
+      const fields = { path, untitled: undefined, bom: false, eol: "\n" as const, image };
+      return { document: add(documents, fields) };
+    }
+  }
   if (!existing) {
     const raw = await files.readFile(path);
     // The same file may have been opened while this one was being read.

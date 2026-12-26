@@ -4,11 +4,12 @@
   import { t } from "../core/i18n";
   import CodeEditor from "./CodeEditor.svelte";
   import Icon from "./Icon.svelte";
+  import ImageView from "./ImageView.svelte";
   import { runFile, runnerOf } from "./run.svelte";
   import SettingsView from "./SettingsView.svelte";
   import Tabs from "./Tabs.svelte";
   import { commands, shortcutLabel } from "./workbench.svelte";
-  import { documentById, openFolder, workspace } from "./workspace.svelte";
+  import { documentById, documentName, openFolder, workspace } from "./workspace.svelte";
   import type { Group } from "../core/groups";
 
   // `number` is the position among two groups, and absent while there is one.
@@ -56,7 +57,11 @@
       {/if}
     </div>
   {/if}
-  {#if active}
+  {#if active?.image !== undefined}
+    {#key active.image}
+      <ImageView url={active.image} name={documentName(active)} {label} />
+    {/key}
+  {:else if active}
     <CodeEditor id={active.id} group={group.id} {label} />
   {:else if group.active === "settings"}
     <SettingsView />

@@ -29,6 +29,8 @@
   "panel.resize": "Змінити висоту панелі",
   "panel.terminal": "Термінал",
   "panel.problems": "Проблеми",
+  "image.broken": "«{name}» не вдається показати як зображення.",
+  "image.size": "{width} × {height} пікс.",
   "terminal.empty": "Жоден термінал не запущено.",
   "terminal.input": "Введення в термінал",
   "terminal.exited": "Процес завершився з кодом {code}.",

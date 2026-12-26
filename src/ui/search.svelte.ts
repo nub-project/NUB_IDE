@@ -34,8 +34,8 @@ export function focusSearch(): void {
 const isOpen = (id: number) => workspace.documents.list.some((doc) => doc.id === id);
 
 const openFiles = (): OpenFile[] =>
-  workspace.documents.list.flatMap(({ id, path }) =>
-    path === undefined ? [] : [{ id, path, ...content(id) }],
+  workspace.documents.list.flatMap(({ id, path, image }) =>
+    path === undefined || image !== undefined ? [] : [{ id, path, ...content(id) }],
   );
 
 function describe(error: unknown): string {

@@ -49,6 +49,15 @@ async function reloaded(doc: Document, mixed: boolean): Promise<void> {
   if (settings.path !== undefined && samePath(doc.path!, settings.path)) await loadSettings();
 }
 
+// A picture that is gone stays on screen until its tab is closed.
+async function refresh(doc: Document): Promise<void> {
+  const image = await backend.readImage(doc.path!).catch(() => undefined);
+  if (image === undefined) return;
+  if (!isOpen(doc)) return URL.revokeObjectURL(image);
+  URL.revokeObjectURL(doc.image!);
+  doc.image = image;
+}
+
 async function check(doc: Document): Promise<Verdict> {
   const found = await read(doc.path!);
   if (!isOpen(doc)) return { kind: "same" };
@@ -92,6 +101,7 @@ async function resolve(doc: Document): Promise<void> {
 }
 
 async function update(doc: Document): Promise<void> {
+  if (doc.image !== undefined) return refresh(doc);
   let verdict = await check(doc);
   if (verdict.kind === "unreadable") {
     // Another program may still be writing it.

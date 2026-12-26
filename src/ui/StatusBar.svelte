@@ -34,7 +34,7 @@
         <span class="item" {title}>{item.text}</span>
       {/if}
     {/each}
-    {#if document}
+    {#if document && document.image === undefined}
       <span class="language">{language ?? t("statusBar.plainText")}</span>
     {/if}
     <IconButton command="workbench.toggleSideBar" icon="sideBar" pressed={layout.sideBarVisible} />

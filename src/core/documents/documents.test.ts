@@ -172,3 +172,18 @@ describe("closing", () => {
     expect(await confirmClose(dirtyPair(), async () => "save", save)).toBe(false);
   });
 });
+
+test("a picture is opened without reading it as text", async () => {
+  const documents = { list: [], lastId: 0 };
+  const read: string[] = [];
+  const files = {
+    readFile: async () => Promise.reject(new Error("binary")),
+    writeFile: async () => {},
+    readImage: async (path: string) => (read.push(path), "blob:1"),
+  };
+  const { document, opened } = await open(documents, files, "a/Logo.PNG");
+  expect(opened).toBeUndefined();
+  expect(document.image).toBe("blob:1");
+  expect((await open(documents, files, "a/Logo.PNG")).document).toBe(document);
+  expect(read).toEqual(["a/Logo.PNG"]);
+});

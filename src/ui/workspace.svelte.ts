@@ -285,7 +285,7 @@ async function changedOutside(doc: Document): Promise<boolean> {
 
 async function write(doc: Document, pickPath: boolean): Promise<boolean> {
   const { documents, tree } = workspace;
-  if (!documents.list.includes(doc)) return true;
+  if (!documents.list.includes(doc) || doc.image !== undefined) return true;
   if (!pickPath && doc.path !== undefined && !isDirty(doc)) return true;
   if (!pickPath && (await changedOutside(doc))) {
     // Writing would lose it: the check asks what to do, once the queue is free.
@@ -332,6 +332,7 @@ export async function saveActive(pickPath = false): Promise<void> {
 
 function discard(doc: Document): void {
   disposeModel(doc.id);
+  if (doc.image !== undefined) URL.revokeObjectURL(doc.image);
   removeTab(workspace.groups, doc.id);
   close(workspace.documents, doc.id);
 }

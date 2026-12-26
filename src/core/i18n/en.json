@@ -29,6 +29,8 @@
   "panel.resize": "Resize panel",
   "panel.terminal": "Terminal",
   "panel.problems": "Problems",
+  "image.broken": "“{name}” cannot be shown as a picture.",
+  "image.size": "{width} × {height} px",
   "terminal.empty": "No terminal is running.",
   "terminal.input": "Terminal input",
   "terminal.exited": "The process ended with code {code}.",

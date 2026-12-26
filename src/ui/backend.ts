@@ -55,6 +55,8 @@ export const backend = {
     invoke<void>("resize_terminal", { id, cols, rows }),
   closeTerminal: (id: number) => invoke<void>("close_terminal", { id }),
   readBytes: (path: string) => invoke<ArrayBuffer>("read_bytes", { path }),
+  readImage: async (path: string) =>
+    URL.createObjectURL(new Blob([await invoke<ArrayBuffer>("read_bytes", { path })])),
   resolveInside: (folder: string, relative: string) =>
     invoke<string>("resolve_inside", { folder, relative }),
   // Built-in ones first: of two extensions with one name the first wins.
