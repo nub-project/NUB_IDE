@@ -221,8 +221,8 @@
 
   .toggle {
     flex: none;
-    width: 22px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     border-radius: 3px;
     color: var(--descriptionForeground);
     font-size: 12px;
