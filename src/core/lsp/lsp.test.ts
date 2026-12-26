@@ -240,6 +240,17 @@ describe("language servers", () => {
     expect(server.started).toEqual([]);
   });
 
+  it("says again why there is no server when another document is opened", async () => {
+    const { servers, reports, document, workspace } = setup(fakeServer({ missing: true }));
+    const first = document(1, "");
+    servers.update(workspace([first]));
+    await settle();
+    servers.update(workspace([]));
+    servers.update(workspace([document(2, "")]));
+    expect(reports).toHaveLength(2);
+    expect(reports[1]).toBe(reports[0]);
+  });
+
   it("refuses a server that is too old or does not tell its version", async () => {
     for (const [output, expected] of [
       ["toy 2.0.9", "is version 2.0.9; 2.1.0 or later is needed"],

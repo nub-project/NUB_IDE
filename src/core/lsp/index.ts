@@ -91,6 +91,8 @@ interface Server {
   stop: () => void;
   // It has failed or been stopped, and nothing is left to report about it.
   dead?: boolean;
+  /** Why it is gone, told again to whoever opens another document of its language. */
+  failure?: { message: string; told: Set<number> };
   opened: Map<number, { uri: string; path: string | undefined; version: number }>;
 }
 
@@ -138,6 +140,13 @@ export function createLanguageServers(host: ServerHost, editor: Editor) {
     server.opened.clear();
   }
 
+  function fail(language: string, server: Server, message: string): void {
+    const { documents } = workspace;
+    const told = documents.filter((document) => document.language === language);
+    server.failure = { message, told: new Set(told.map(({ id }) => id)) };
+    editor.report(message);
+  }
+
   function publish(server: Server, method: string, params: unknown): void {
     if (method !== "textDocument/publishDiagnostics") return;
     const { uri, diagnostics } = params as { uri: string; diagnostics: Diagnostic[] };
@@ -174,7 +183,8 @@ export function createLanguageServers(host: ServerHost, editor: Editor) {
         if (event.kind === "message") return client.receive(event.body);
         end();
         shutDown(server);
-        editor.report(t("server.stopped", { name: spec.command, detail: event.detail }));
+        const message = t("server.stopped", { name: spec.command, detail: event.detail });
+        fail(spec.language, server, message);
       });
       server.client = client;
       server.stop = () => {
@@ -208,7 +218,9 @@ export function createLanguageServers(host: ServerHost, editor: Editor) {
     } catch (error) {
       if (!current() || server.dead) return;
       shutDown(server);
-      editor.report(
+      fail(
+        spec.language,
+        server,
         error instanceof Problem
           ? error.message
           : t("server.failed", { name: spec.command, detail: String(error) }),
@@ -248,6 +260,10 @@ export function createLanguageServers(host: ServerHost, editor: Editor) {
         };
         servers.set(spec.language, server);
         void start(spec, server);
+      }
+      if (server.failure && !server.failure.told.has(document.id)) {
+        server.failure.told.add(document.id);
+        editor.report(server.failure.message);
       }
       if (!server.capabilities || server.opened.has(document.id)) continue;
       // A document without its text yet comes with a later update.
