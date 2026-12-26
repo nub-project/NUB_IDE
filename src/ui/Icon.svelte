@@ -6,6 +6,12 @@
     sideBar: "M3 4h18v16H3zM9 4v16",
     panel: "M3 4h18v16H3zM3 14h18",
     close: "M6 6l12 12M18 6L6 18",
+    chevron: "M9 5l7 7-7 7",
+    file: "M6 3h8l4 4v14H6zM14 3v5h4",
+    folder: "M3 5h6l2 2.5h10V19H3z",
+    newFile: "M13 3H6v18h6M13 3l5 5v4M13 3v5h5M17 14v7M13.5 17.5h7",
+    newFolder: "M11 19H3V5h6l2 2.5h10V12M17 14v7M13.5 17.5h7",
+    openFolder: "M3 19V5h6l2 2.5h8V11M3 19l3-8h16l-3 8z",
   };
   export type IconName = keyof typeof paths;
 </script>

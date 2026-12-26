@@ -4,13 +4,19 @@
   import { t } from "../core/i18n";
   import { keybindings, matchKeybinding } from "../core/keybindings";
   import { clamp, panelRange, sideBarRange } from "../core/layout";
+  import { onMount } from "svelte";
   import ActivityBar from "./ActivityBar.svelte";
   import EditorArea from "./EditorArea.svelte";
   import Panel from "./Panel.svelte";
   import SideBar from "./SideBar.svelte";
   import Splitter from "./Splitter.svelte";
+  import Modal from "./Modal.svelte";
+  import Notice from "./Notice.svelte";
   import StatusBar from "./StatusBar.svelte";
   import { commands, layout } from "./workbench.svelte";
+  import { start, workspace } from "./workspace.svelte";
+
+  onMount(() => void start());
 
   let windowWidth = $state(window.innerWidth);
   let windowHeight = $state(window.innerHeight);
@@ -22,6 +28,7 @@
   const panelHeight = $derived(clamp(layout.panelHeight, heightRange));
 
   function handleShortcut(event: KeyboardEvent) {
+    if (workspace.question) return;
     const binding = matchKeybinding(keybindings, event);
     if (!binding) return;
     event.preventDefault();
@@ -66,6 +73,11 @@
   </div>
   <StatusBar />
 </div>
+
+{#if workspace.question}
+  <Modal question={workspace.question} />
+{/if}
+<Notice />
 
 <style>
   .workbench {

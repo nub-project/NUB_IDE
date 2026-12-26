@@ -2,12 +2,20 @@ import { createCommandRegistry } from "../core/commands";
 import { t } from "../core/i18n";
 import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
+import { deleteSelected, pickFolder, startCreating, startRenaming } from "./workspace.svelte";
 
 export const layout: Layout = $state({ ...initialLayout });
 
 function showPanel(tab: Layout["panelTab"]): void {
   layout.panelTab = tab;
   layout.panelVisible = true;
+}
+
+// The name of a new entry is typed into the tree, so the tree has to be on screen.
+function createInExplorer(isDir: boolean): void {
+  layout.view = "explorer";
+  layout.sideBarVisible = true;
+  void startCreating(isDir);
 }
 
 export const commands = createCommandRegistry([
@@ -26,6 +34,11 @@ export const commands = createCommandRegistry([
     title: "command.togglePanel",
     run: () => (layout.panelVisible = !layout.panelVisible),
   },
+  { id: "workbench.openFolder", title: "command.openFolder", run: () => void pickFolder() },
+  { id: "explorer.newFile", title: "command.newFile", run: () => createInExplorer(false) },
+  { id: "explorer.newFolder", title: "command.newFolder", run: () => createInExplorer(true) },
+  { id: "explorer.rename", title: "command.rename", run: startRenaming },
+  { id: "explorer.delete", title: "command.delete", run: () => void deleteSelected() },
 ]);
 
 export function shortcutLabel(command: string): string | undefined {

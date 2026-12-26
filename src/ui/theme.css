@@ -18,5 +18,15 @@
   --statusBar-background: #14172b;
   --statusBar-foreground: #a6abc9;
   --list-hoverBackground: #2a2f4d;
+  --list-activeSelectionBackground: #215c63;
+  --list-inactiveSelectionBackground: #313757;
+  --input-background: #14172b;
+  --menu-background: #262b49;
+  --menu-border: #3b4168;
+  --widget-shadow: #00000066;
+  --button-background: #3ac9b0;
+  --button-foreground: #0c1f22;
+  --button-secondaryBackground: #353b60;
+  --inputValidation-errorBackground: #4a2433;
   --scrollbarSlider-background: #5a618c66;
 }

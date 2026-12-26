@@ -1,11 +1,15 @@
 <script lang="ts">
   import { t } from "../core/i18n";
+  import { baseName } from "../core/explorer";
   import IconButton from "./IconButton.svelte";
   import { layout } from "./workbench.svelte";
+  import { workspace } from "./workspace.svelte";
 </script>
 
 <footer>
-  <span>{t("statusBar.noFolder")}</span>
+  <span class="folder" title={workspace.tree?.root}>
+    {workspace.tree ? baseName(workspace.tree.root) : t("statusBar.noFolder")}
+  </span>
   <span class="actions">
     <IconButton command="workbench.toggleSideBar" icon="sideBar" pressed={layout.sideBarVisible} />
     <IconButton command="workbench.togglePanel" icon="panel" pressed={layout.panelVisible} />
@@ -25,6 +29,11 @@
     color: var(--statusBar-foreground);
     font-size: 12px;
     white-space: nowrap;
+  }
+
+  .folder {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .actions {
