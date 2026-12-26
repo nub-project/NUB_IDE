@@ -1,0 +1,14 @@
+{
+  "name": "word-tools",
+  "version": "1.0.0",
+  "displayName": "Word Tools",
+  "description": "Uppercases the selection and counts words.",
+  "main": "main.js",
+  "contributes": {
+    "commands": [
+      { "command": "wordTools.uppercase", "title": "Uppercase Selection", "category": "Word Tools" },
+      { "command": "wordTools.count", "title": "Count Words", "category": "Word Tools" }
+    ],
+    "keybindings": [{ "command": "wordTools.uppercase", "key": "ctrl+alt+u" }]
+  }
+}

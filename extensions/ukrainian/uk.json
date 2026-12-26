@@ -413,5 +413,11 @@
   "extensions.localizations": "Мови інтерфейсу",
   "extensions.commands": "Команди",
   "extensions.settings": "Налаштування",
-  "extensions.runs": "Запускає"
+  "extensions.runs": "Запускає",
+  "extension.failed": "Розширення «{name}»: {reason}",
+  "extension.stuck": "Розширення «{name}» перестало відповідати, тому його зупинено.",
+  "extension.flooding": "Розширення «{name}» надсилало забагато повідомлень, тому його зупинено.",
+  "extension.commandTaken": "Розширення «{name}»: команда «{command}» вже зайнята.",
+  "extension.badKey": "Розширення «{name}»: сполучення «{key}» не можна використати.",
+  "extension.staleEdit": "Текст змінився після того, як його прочитано."
 }

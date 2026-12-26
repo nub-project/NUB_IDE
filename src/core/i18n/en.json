@@ -413,5 +413,11 @@
   "extensions.localizations": "Interface languages",
   "extensions.commands": "Commands",
   "extensions.settings": "Settings",
-  "extensions.runs": "Runs"
+  "extensions.runs": "Runs",
+  "extension.failed": "Extension “{name}”: {reason}",
+  "extension.stuck": "Extension “{name}” stopped responding, so it was stopped.",
+  "extension.flooding": "Extension “{name}” was sending too much, so it was stopped.",
+  "extension.commandTaken": "Extension “{name}”: the command “{command}” is already taken.",
+  "extension.badKey": "Extension “{name}”: the shortcut “{key}” cannot be used.",
+  "extension.staleEdit": "The text changed since it was read."
 }
