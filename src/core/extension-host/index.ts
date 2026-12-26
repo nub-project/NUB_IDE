@@ -122,6 +122,14 @@ export function createExtensionHost(host: Host) {
   const failure = (entry: Entry, reason: string) =>
     host.report(t("extension.failed", { name: nameOf(entry.extension), reason }));
 
+  /** Counts what a worker sends unasked, and ends one that does not pause. */
+  function flooded(entry: Entry, running: Running): boolean {
+    if (++running.messages <= MAX_MESSAGES) return false;
+    stop(entry);
+    host.report(t("extension.flooding", { name: nameOf(entry.extension) }));
+    return true;
+  }
+
   function answer(entry: Entry, running: Running, method: unknown, params: Fields): unknown {
     const { extension } = entry;
     switch (method) {
@@ -176,15 +184,12 @@ export function createExtensionHost(host: Host) {
     // What a stopped worker had already sent is still delivered.
     if (entry.alive !== running) return;
     const { type, id, method, params, message: reason } = fields(message);
-    if (type === "pong") {
+    // The extension can make the runtime answer a ping that was never sent.
+    if (type === "pong" && running.unanswered > 0) {
       running.unanswered = running.messages = 0;
       return;
     }
-    if (++running.messages > MAX_MESSAGES) {
-      stop(entry);
-      host.report(t("extension.flooding", { name: nameOf(entry.extension) }));
-      return;
-    }
+    if (flooded(entry, running)) return;
     if (type === "ready") running.ready = true;
     else if (type === "failed") failure(entry, String(reason).slice(0, 500));
     else if (type === "call") {
@@ -230,7 +235,7 @@ export function createExtensionHost(host: Host) {
           `${runtime}\n;(function () {\n${source}\n}).call(self);\nself.nubReady();\n`,
           (message) => receive(entry, running, message),
           (why) => {
-            if (entry.alive !== running) return;
+            if (entry.alive !== running || flooded(entry, running)) return;
             // Without its `main` having run to the end there is nothing to keep.
             if (!running.ready) stop(entry);
             failure(entry, why);

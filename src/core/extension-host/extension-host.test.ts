@@ -51,11 +51,13 @@ function setUp(source: string, overrides: Partial<Host> = {}) {
   const workers: ReturnType<typeof run>[] = [];
   const fake = {
     read: vi.fn(async () => source),
-    spawn: vi.fn((script, receive) => {
-      const worker = run(script, receive);
-      workers.push(worker);
-      return worker;
-    }),
+    spawn: vi.fn(
+      (script: string, receive: (message: unknown) => void, _fail: (why: string) => void) => {
+        const worker = run(script, receive);
+        workers.push(worker);
+        return worker;
+      },
+    ),
     message: vi.fn(),
     pick: vi.fn(async (items: string[]) => items[1]),
     editor: vi.fn(() => ({
@@ -122,6 +124,23 @@ describe("the worker", () => {
     await settle();
     expect(workers[0]!.scope.postMessage).toBeUndefined();
   });
+
+  test.each(["unsolicited pongs", "uncaught errors"])(
+    "is ended for a flood of %s",
+    async (kind) => {
+      const { host, workers, extensions } = setUp("");
+      extensions.update([extension("a", [])]);
+      await settle();
+      const [, receive, fail] = host.spawn.mock.calls[0]!;
+      const terminate = vi.spyOn(workers[0]!, "terminate");
+      for (let sent = 0; sent < 1000; sent++) {
+        if (kind === "uncaught errors") fail("x");
+        else receive({ type: "pong" });
+      }
+      expect(terminate).toHaveBeenCalledTimes(1);
+      expect(host.report.mock.calls.length).toBeLessThanOrEqual(501);
+    },
+  );
 
   test("is left without the network at every level", async () => {
     const { workers, extensions } = setUp("");

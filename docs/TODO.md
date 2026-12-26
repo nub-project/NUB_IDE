@@ -104,7 +104,7 @@
   - Do: Extensions view with built-in and user extensions, details, enable and disable; install from a folder or zip (reject path escapes), uninstall; warning that lists the programs for any extension with `main`, `languageServers` or `runners`.
   - Done when: tests cover zip path escapes and an extension can be installed, disabled and removed in the app.
   - Check: `npx vitest run src/core/install && npm run check`
-- [ ] feat: run extension code in an isolated worker
+- [x] feat: run extension code in an isolated worker
   - Do: one Web Worker per extension with `main`, activation on first use, the `nub` API from docs/SPEC.md over messages, `commands` and `keybindings` contributions, `api/nub.d.ts`; an error or endless loop in an extension does not freeze the editor; no Tauri access from the worker.
   - Done when: a sample extension adds a command that edits the text and a status bar item.
   - Check: `npx vitest run src/core/extension-host && npm run check`
