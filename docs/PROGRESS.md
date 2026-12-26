@@ -63,3 +63,12 @@ document symbols.
   Files removed from `extensions/` stay in `target/` until it is cleaned.
 - The manifest check drops unknown fields. The VS Code manifests describe settings with
   `markdownDescription`: use `description` when porting them, or extend the schema.
+
+## Highlighting and themes
+
+- Only the first readable theme is loaded. `shikiToMonaco` defines just the themes the highlighter
+  holds when it is called and patches `monaco.editor.setTheme`, so the theme picker has to load every
+  theme before that call, under names of letters, digits and hyphens.
+- A theme's `include` and a `tokenColors` path to a `.tmTheme` file are not supported.
+- To try the theme of a test extension, put it in `target/<profile>/extensions/` under a folder name
+  that sorts before `themes`; a user extension's theme never comes first.
