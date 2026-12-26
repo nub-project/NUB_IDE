@@ -37,7 +37,7 @@
   - Do: verify in the built app as well as dev (CSP, wasm). Shiki with `@shikijs/monaco` fed from contributed grammars and themes; file extension to language; language configuration (brackets, pairs, comments, indentation) and snippets in VS Code format; theme `colors` also drive the interface variables; language shown in the status bar. Replace the temporary palette with a built-in theme extension containing `standard-dark`.
   - Done when: a test extension with a grammar, snippets and a theme works in the running app.
   - Check: `npx vitest run src/core/highlight && npm run check`
-- [ ] feat: add settings
+- [x] feat: add settings
   - Do: `settings.json` in the app data folder, core fields and extension `configuration` fields, a settings tab; a damaged file is not overwritten silently. Other features save their choices here.
   - Done when: a changed setting survives a restart.
   - Check: `npx vitest run src/core/settings && npm run check`

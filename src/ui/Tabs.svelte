@@ -78,11 +78,12 @@
 
 <div class="tabs" role="tablist" aria-label={t("tabs.label")}>
   {#each tabs as tab, index (tab.key)}
+    {const active = $derived(tab.active)}
     {const label = $derived(t(tab.dirty ? "tab.closeUnsaved" : "tab.close", { name: tab.name }))}
     <div
-      class={["tab", { active: tab.active, dirty: tab.dirty }]}
+      class={["tab", { active, dirty: tab.dirty }]}
       role="presentation"
-      {@attach (element) => reveal(element, tab.active)}
+      {@attach (element) => reveal(element, active)}
       onmousedown={(event) => event.button === 1 && event.preventDefault()}
       onauxclick={(event) => event.button === 1 && tab.close()}
     >
