@@ -76,8 +76,9 @@ document symbols.
 ## Settings
 
 - The tab offers only the core fields that already do something. The theme, interface language and
-  autosave tasks each add their own field (their choice list is not a `Field.options` with labels
-  yet) and pass it on at startup: `loadExtensions` still gets the locale `"en"`.
+  autosave tasks each add their own field. `Field.options` holds bare values, so theme and language
+  need display labels added, and their value passed on at startup: `loadExtensions` still gets the
+  locale `"en"`.
 - Features save choices with `writeSetting` in `src/ui/settings.svelte.ts`; a new one must not
   assume the file is writable, since a damaged one rejects.
 - An open `settings.json` tab goes stale when the settings tab writes the file; the watching task
