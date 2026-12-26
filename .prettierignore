@@ -1,0 +1,8 @@
+*.md
+docs/
+extensions/
+dist/
+package-lock.json
+src-tauri/target/
+src-tauri/gen/
+.factory/
