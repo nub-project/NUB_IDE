@@ -86,7 +86,7 @@
   - Do: restore folder, tabs, groups, cursors and panel sizes, skipping files that no longer exist; autosave with an interval setting, off by default.
   - Done when: restarting the app returns to the same state.
   - Check: `npx vitest run src/core/session && npm run check`
-- [ ] feat: react to file changes made outside the editor
+- [x] feat: react to file changes made outside the editor
   - Do: watch the open folder and files with `notify`; refresh the tree; reload clean documents; ask for dirty ones; keep deleted files in their tabs.
   - Done when: each case behaves as docs/SPEC.md says.
   - Check: `npx vitest run src/core/watching && npm run check`
