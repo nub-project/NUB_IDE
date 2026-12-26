@@ -22,7 +22,7 @@
   - Do: verify the editor, its workers and wasm in the BUILT app too, not only in dev: the production CSP differs.
   - Done when: several files can be edited in parallel and saved without changing line endings.
   - Check: `npx vitest run src/core/documents && npm run check`
-- [ ] feat: add the command palette, quick open and keyboard shortcuts
+- [x] feat: add the command palette, quick open and keyboard shortcuts
   - Do: palette and quick-pick over the command registry (extension commands join it later); `Ctrl+P` fuzzy file search respecting `.gitignore`; all shortcuts from docs/SPEC.md, also inside Monaco and also on the Ukrainian layout.
   - Done when: every listed shortcut works with `KeyboardEvent.key` values of both layouts.
   - Check: `npx vitest run src/core/keybindings && npm run check`

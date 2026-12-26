@@ -23,6 +23,11 @@ describe("fuzzy search", () => {
     expect(match("se", "saveEditor")?.positions).toEqual([0, 4]);
   });
 
+  it("prefers a contiguous word over later word starts", () => {
+    expect(match("tabs", "Tabs.svelte")?.positions).toEqual([0, 1, 2, 3]);
+    expect(ranked("tabs", ["t_a_b_s.ts", "tabs.ts"])).toEqual(["tabs.ts", "t_a_b_s.ts"]);
+  });
+
   it("ranks the file name above its folders, then the shorter path", () => {
     expect(ranked("tab", ["tabs/index.ts", "src/ui/Tabs.svelte", "a/b/Tabs.svelte"])).toEqual([
       "a/b/Tabs.svelte",
