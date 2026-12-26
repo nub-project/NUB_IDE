@@ -101,10 +101,8 @@ pub struct Listing {
     pub truncated: bool,
 }
 
-/// Every file under `root` that `.gitignore` does not exclude, up to `limit`.
-pub fn list_files(root: &Path, limit: usize) -> Result<Listing> {
-    // The walk skips what it cannot read, which must not pass for an empty folder.
-    fs::read_dir(root).map_err(|error| FileError::io(root, error))?;
+/// Everything under `root` that `.gitignore` does not exclude, in name order.
+pub fn walk(root: &Path) -> impl Iterator<Item = ignore::DirEntry> {
     let in_repository = root.ancestors().any(|dir| dir.join(".git").exists());
     let mut walk = WalkBuilder::new(root);
     walk.hidden(false)
@@ -114,9 +112,14 @@ pub fn list_files(root: &Path, limit: usize) -> Result<Listing> {
     if !in_repository {
         walk.require_git(false).parents(false);
     }
-    let mut files: Vec<String> = walk
-        .build()
-        .filter_map(std::result::Result::ok)
+    walk.build().filter_map(std::result::Result::ok)
+}
+
+/// Every file under `root` that `.gitignore` does not exclude, up to `limit`.
+pub fn list_files(root: &Path, limit: usize) -> Result<Listing> {
+    // The walk skips what it cannot read, which must not pass for an empty folder.
+    fs::read_dir(root).map_err(|error| FileError::io(root, error))?;
+    let mut files: Vec<String> = walk(root)
         .filter(|entry| entry.file_type().is_some_and(|kind| !kind.is_dir()))
         .filter_map(|entry| entry.path().strip_prefix(root).ok().map(text))
         .take(limit.saturating_add(1))

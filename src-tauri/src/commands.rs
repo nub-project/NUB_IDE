@@ -8,6 +8,7 @@ use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
 use crate::files::{self, Entry, FileError, Listing, Result};
 use crate::recent;
+use crate::search::{self, Found, OpenFile, Query, Replaced, SearchError};
 use crate::servers::{self, Event, Servers};
 
 // `async` keeps disk access and the blocking dialog off the UI thread.
@@ -21,6 +22,27 @@ pub fn list_dir(path: PathBuf) -> Result<Vec<Entry>> {
 pub fn list_files(path: PathBuf) -> Result<Listing> {
     // Enough for a large project, and it ends the walk of a whole drive.
     files::list_files(&path, 50_000)
+}
+
+#[tauri::command(async)]
+pub fn search_folder(
+    root: PathBuf,
+    query: Query,
+    open: Vec<OpenFile>,
+) -> std::result::Result<Found, SearchError> {
+    // More rows than anyone reads, and each one is an element of the page.
+    search::search(&root, &query, &open, 2_000)
+}
+
+#[tauri::command(async)]
+pub fn replace_in_folder(
+    root: PathBuf,
+    query: Query,
+    replacement: String,
+    open: Vec<OpenFile>,
+    write: bool,
+) -> std::result::Result<Replaced, SearchError> {
+    search::replace(&root, &query, &replacement, &open, write)
 }
 
 #[tauri::command(async)]

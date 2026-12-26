@@ -3,6 +3,7 @@
 mod commands;
 mod files;
 mod recent;
+mod search;
 mod servers;
 
 use tauri::{Manager, RunEvent};
@@ -14,6 +15,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             commands::list_dir,
             commands::list_files,
+            commands::search_folder,
+            commands::replace_in_folder,
             commands::read_file,
             commands::read_bytes,
             commands::write_file,
