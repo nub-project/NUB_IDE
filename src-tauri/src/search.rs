@@ -86,7 +86,12 @@ fn matcher(query: &Query) -> std::result::Result<RegexMatcher, String> {
         .word(query.whole_word)
         .fixed_strings(!query.regex)
         .build(&query.text)
-        .map_err(|error| error.to_string())
+        // The full report quotes the pattern as wrapped by the builder, not as typed.
+        .map_err(|error| {
+            let report = error.to_string();
+            let reason = report.lines().last().unwrap_or_default();
+            reason.trim_start_matches("error: ").to_string()
+        })
 }
 
 /// Lines with their terminators kept apart, so that a replacement leaves them as they were.
@@ -475,7 +480,7 @@ mod tests {
         let dir = folder(&[]);
         assert!(matches!(
             search(dir.path(), &regex("("), &[], 1),
-            Err(SearchError::Pattern { .. })
+            Err(SearchError::Pattern { pattern }) if pattern == "unclosed group"
         ));
         assert!(matches!(
             replace(&dir.path().join("none"), &query("x"), "", &[], true),

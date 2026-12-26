@@ -12,6 +12,7 @@ import * as monaco from "monaco-editor/editor/editor.api.js";
 import { shikiToMonaco } from "@shikijs/monaco";
 import EditorWorker from "monaco-editor/editor/editor.worker.js?worker";
 import type { Highlighting, Snippet } from "../core/highlight";
+import type { Edit } from "../core/search";
 
 // Left out: Monaco's own command palette and help, theme switch, diff editor and dev tools.
 import.meta.glob(
@@ -110,6 +111,18 @@ export function content(id: number): { text: string; version: number } {
 
 export function version(id: number): number {
   return models.get(id)!.getAlternativeVersionId();
+}
+
+/** One undo step, whatever the number of edits. */
+export function applyEdits(id: number, edits: Edit[]): void {
+  const model = models.get(id)!;
+  const operations = edits.map(({ line, column, endColumn, text }) => ({
+    range: new monaco.Range(line, column, line, endColumn),
+    text,
+  }));
+  model.pushStackElement();
+  model.pushEditOperations([], operations, () => null);
+  model.pushStackElement();
 }
 
 export function showModel(group: number, id: number): void {

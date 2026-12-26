@@ -4,11 +4,22 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Entry, FileSystem } from "../core/explorer";
 import { t, type MessageKey } from "../core/i18n";
 import type { ServerEvent, ServerHost } from "../core/lsp";
+import type { Found, OpenFile, Query, Replaced, ReplaceIO } from "../core/search";
 
 export const backend = {
   listDir: (path: string) => invoke<Entry[]>("list_dir", { path }),
   listFiles: (path: string) =>
     invoke<{ files: string[]; truncated: boolean }>("list_files", { path }),
+  search: (root: string, query: Query, open: OpenFile[]) =>
+    invoke<Found>("search_folder", { root, query, open }),
+  replace: (({ root, query, replacement }, open, write) =>
+    invoke<Replaced>("replace_in_folder", {
+      root,
+      query,
+      replacement,
+      open,
+      write,
+    })) as ReplaceIO["replace"],
   readFile: (path: string) => invoke<string>("read_file", { path }),
   readBytes: (path: string) => invoke<ArrayBuffer>("read_bytes", { path }),
   resolveInside: (folder: string, relative: string) =>

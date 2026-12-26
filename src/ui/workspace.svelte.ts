@@ -110,7 +110,7 @@ async function attempt(action: () => Promise<void>): Promise<boolean> {
   }
 }
 
-function ask(question: Omit<Question, "answer">): Promise<string | undefined> {
+export function ask(question: Omit<Question, "answer">): Promise<string | undefined> {
   // Replacing an open question would leave its caller waiting forever.
   if (workspace.question) return Promise.resolve(undefined);
   return new Promise((resolve) => {
@@ -139,13 +139,16 @@ const servers = createEditorServers({
     void revealSoon(id, target);
   },
   openPath(path, target) {
-    void openFile(path, true).then(() => {
-      const doc = activeDocument();
-      // The file may not have opened, which leaves another one on screen.
-      if (doc?.path !== undefined && samePath(doc.path, path)) return revealSoon(doc.id, target);
-    });
+    void openAt(path, target);
   },
 });
+
+export async function openAt(path: string, target: Target | undefined): Promise<void> {
+  await openFile(path, true);
+  const doc = activeDocument();
+  // The file may not have opened, which leaves another one on screen.
+  if (doc?.path !== undefined && samePath(doc.path, path)) await revealSoon(doc.id, target);
+}
 
 // The editor shows the document only after the next update of the page.
 async function revealSoon(id: number, target: Target | undefined): Promise<void> {

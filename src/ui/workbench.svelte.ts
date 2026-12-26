@@ -1,8 +1,10 @@
+import { tick } from "svelte";
 import { createCommandRegistry } from "../core/commands";
 import { t } from "../core/i18n";
 import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
 import { showPicker } from "./picker.svelte";
+import { focusSearch } from "./search.svelte";
 import {
   closeAllTabs,
   closeEditor,
@@ -36,6 +38,11 @@ function createInExplorer(isDir: boolean): void {
   void startCreating(isDir);
 }
 
+function searchInFolder(): void {
+  showView("search");
+  void tick().then(focusSearch);
+}
+
 function renameInExplorer(): void {
   showView("explorer");
   startRenaming();
@@ -53,7 +60,7 @@ export const commands = createCommandRegistry([
     run: () => showPicker("commands"),
   },
   { id: "workbench.quickOpen", title: "command.quickOpen", run: () => showPicker("files") },
-  { id: "workbench.searchFolder", title: "command.searchFolder", run: () => showView("search") },
+  { id: "workbench.searchFolder", title: "command.searchFolder", run: searchInFolder },
   {
     id: "workbench.toggleSideBar",
     title: "command.toggleSideBar",
