@@ -64,5 +64,10 @@
   "error.binary": "“{name}” is a binary file and cannot be opened.",
   "error.encoding": "“{name}” is not UTF-8 text and cannot be opened.",
   "error.other": "“{name}”: {message}",
-  "error.unexpected": "Something went wrong: {message}"
+  "error.unexpected": "Something went wrong: {message}",
+  "extension.notLoaded": "Extension “{name}” was not loaded. {reason}",
+  "extension.invalidJson": "“{file}” is not valid JSON.",
+  "extension.invalidField": "“{field}” in extension.json is missing or invalid.",
+  "extension.pathOutside": "“{field}” in extension.json leads outside the extension folder.",
+  "extension.duplicate": "An extension named “{name}” is already loaded."
 }
