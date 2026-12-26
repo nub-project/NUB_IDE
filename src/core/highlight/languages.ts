@@ -1,5 +1,4 @@
 import { baseName } from "../explorer";
-import type { Contributions } from "../extensions";
 
 export interface Language {
   id: string;
@@ -8,15 +7,18 @@ export interface Language {
   filenames: string[];
 }
 
+// As in the manifest.
+interface Contribution {
+  id: string;
+  aliases?: string[];
+  extensions?: string[];
+  filenames?: string[];
+}
+
 export const plainText = "plaintext";
 
 /** Several extensions may contribute to one language. */
-export function mergeLanguages(
-  contributed: Pick<
-    Contributions["languages"][number],
-    "id" | "aliases" | "extensions" | "filenames"
-  >[],
-): Language[] {
+export function mergeLanguages(contributed: Contribution[]): Language[] {
   const merged = new Map<string, Language>();
   for (const { id, aliases, extensions = [], filenames = [] } of contributed) {
     const known = merged.get(id) ?? { id, name: id, extensions: [], filenames: [] };

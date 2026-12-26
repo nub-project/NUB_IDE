@@ -112,9 +112,7 @@ export async function loadHighlighting(
 
   // A language that only a grammar or a snippet file names still needs to exist.
   const named = [...contributions.grammars, ...contributions.snippets].flatMap(({ language }) =>
-    language === undefined
-      ? []
-      : [{ id: language, aliases: undefined, extensions: undefined, filenames: undefined }],
+    language === undefined ? [] : [{ id: language }],
   );
   const languages = mergeLanguages([...contributions.languages, ...named]);
 
