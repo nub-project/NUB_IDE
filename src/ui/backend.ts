@@ -2,6 +2,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import { appDataDir, join, resourceDir } from "@tauri-apps/api/path";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Entry, FileSystem } from "../core/explorer";
+import type { InstallHost } from "../core/install";
 import { t, type MessageKey } from "../core/i18n";
 import type { ServerEvent, ServerHost } from "../core/lsp";
 import type { Program } from "../core/runners";
@@ -63,6 +64,18 @@ export const backend = {
   moveToTrash: (path: string) => invoke<void>("move_to_trash", { path }),
   pickFolder: () => invoke<string | null>("pick_folder"),
   pickFile: () => invoke<string | null>("pick_file"),
+  pickZip: () => invoke<string | null>("pick_zip"),
+  installHost: {
+    clear: () => invoke<void>("clear_staging"),
+    stage: (path, bytes) => {
+      const name = new TextEncoder().encode(`${path}\0`);
+      const body = new Uint8Array(name.length + bytes.length);
+      body.set(name);
+      body.set(bytes, name.length);
+      return invoke<void>("stage_file", body);
+    },
+    commit: (name) => invoke<void>("commit_extension", { name }),
+  } satisfies InstallHost,
   pickSavePath: (folder: string | null, name: string) =>
     invoke<string | null>("pick_save_path", { folder, name }),
   onCloseRequested: (confirm: () => Promise<boolean>) =>

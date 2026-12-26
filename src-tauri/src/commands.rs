@@ -3,11 +3,12 @@ use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use tauri::ipc::{Channel, InvokeResponseBody};
+use tauri::ipc::{Channel, InvokeBody, InvokeResponseBody, Request};
 use tauri::{AppHandle, Manager, State, WebviewWindow, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
 use crate::files::{self, Entry, FileError, Listing, Result};
+use crate::install;
 use crate::recent;
 use crate::search::{self, Found, OpenFile, Query, Replaced, SearchError};
 use crate::servers::{self, Event, Servers};
@@ -129,6 +130,45 @@ pub fn pick_folder(window: WebviewWindow) -> Option<String> {
 pub fn pick_file(window: WebviewWindow) -> Option<String> {
     let file = dialog(&window).blocking_pick_file()?;
     Some(file.to_string())
+}
+
+#[tauri::command(async)]
+pub fn pick_zip(window: WebviewWindow) -> Option<String> {
+    let file = dialog(&window)
+        .add_filter("zip", &["zip"])
+        .blocking_pick_file()?;
+    Some(file.to_string())
+}
+
+// Beside the extensions folder rather than in it, where the loader would find it.
+fn staging(app: &AppHandle) -> Result<PathBuf> {
+    data_file(app, "extension-staging")
+}
+
+#[tauri::command(async)]
+pub fn clear_staging(app: AppHandle) -> Result<()> {
+    install::clear(&staging(&app)?)
+}
+
+/// The body is the relative path, a zero byte and the contents, so that neither becomes JSON.
+#[tauri::command(async)]
+pub fn stage_file(app: AppHandle, request: Request<'_>) -> Result<()> {
+    let staging = staging(&app)?;
+    let malformed = || FileError::other(&staging, "malformed request");
+    let InvokeBody::Raw(body) = request.body() else {
+        return Err(malformed());
+    };
+    let at = body
+        .iter()
+        .position(|&byte| byte == 0)
+        .ok_or_else(malformed)?;
+    let path = std::str::from_utf8(&body[..at]).map_err(|_| malformed())?;
+    install::stage(&staging, path, &body[at + 1..])
+}
+
+#[tauri::command(async)]
+pub fn commit_extension(app: AppHandle, name: String) -> Result<()> {
+    install::commit(&staging(&app)?, &data_file(&app, "extensions")?, &name)
 }
 
 #[tauri::command(async)]

@@ -2,6 +2,7 @@
 
 mod commands;
 mod files;
+mod install;
 mod recent;
 mod search;
 mod servers;
@@ -33,6 +34,10 @@ fn main() {
             commands::move_to_trash,
             commands::pick_folder,
             commands::pick_file,
+            commands::pick_zip,
+            commands::clear_staging,
+            commands::stage_file,
+            commands::commit_extension,
             commands::pick_save_path,
             commands::launch_target,
             commands::recent_folders,
