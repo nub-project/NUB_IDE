@@ -9,6 +9,8 @@ export interface Field {
   type: "string" | "boolean" | "number" | "integer";
   default: Value;
   options?: string[];
+  /** What the options are called on screen; an option without one is shown as it is. */
+  labels?: Record<string, string>;
   min?: number;
   max?: number;
   description?: string;
@@ -20,6 +22,17 @@ export const editorFields = [
   { key: "editor.wordWrap", type: "boolean", default: false },
   { key: "editor.minimap", type: "boolean", default: true },
 ] as const satisfies Field[];
+
+/** The first theme is the default one. */
+export function themeField(themes: { id: string; label: string }[]) {
+  return {
+    key: "workbench.colorTheme",
+    type: "string",
+    default: themes[0]?.id ?? "",
+    options: themes.map(({ id }) => id),
+    labels: Object.fromEntries(themes.map(({ id, label }) => [id, label])),
+  } satisfies Field;
+}
 
 export interface Section {
   title: string;
@@ -43,7 +56,7 @@ export function valueOf(field: Field, stored: Record<string, unknown>): Value {
 
 /** One section per extension; a key that is already taken is left out. */
 export function extensionSections(configurations: Contributions["configuration"]): Section[] {
-  const taken = new Set<string>(editorFields.map((field) => field.key));
+  const taken = new Set<string>([themeField([]).key, ...editorFields.map((field) => field.key)]);
   return (configurations ?? []).flatMap(({ title, properties, extension }) => {
     const fields: Field[] = [];
     for (const [key, property] of Object.entries(properties)) {

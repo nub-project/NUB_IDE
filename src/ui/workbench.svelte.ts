@@ -61,6 +61,7 @@ export const commands = createCommandRegistry([
     title: "command.togglePanel",
     run: () => (layout.panelVisible = !layout.panelVisible),
   },
+  { id: "workbench.selectTheme", title: "command.selectTheme", run: () => showPicker("themes") },
   { id: "workbench.openSettings", title: "command.openSettings", run: () => void openSettings() },
   { id: "workbench.openFolder", title: "command.openFolder", run: () => void pickFolder() },
   { id: "file.newUntitled", title: "command.newUntitled", run: newUntitled },

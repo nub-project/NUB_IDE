@@ -130,6 +130,10 @@ export function focusEditor(): void {
   editor?.focus();
 }
 
+export function setEditorTheme(name: string): void {
+  monaco.editor.setTheme(name);
+}
+
 export function setHighlighting(found: Highlighting): void {
   for (const { id, name } of found.languages) monaco.languages.register({ id, aliases: [name] });
   for (const [id, configuration] of found.configurations) {

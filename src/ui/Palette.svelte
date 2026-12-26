@@ -1,12 +1,14 @@
 <script lang="ts">
   import { joinPath } from "../core/explorer";
   import { t } from "../core/i18n";
+  import { themeField, valueOf } from "../core/settings";
   import { backend, describeError } from "./backend";
   import { picker } from "./picker.svelte";
   import QuickPick, { type PickItem } from "./QuickPick.svelte";
+  import { settings } from "./settings.svelte";
   import { commands, shortcutLabel } from "./workbench.svelte";
 
-  import { openFile, workspace } from "./workspace.svelte";
+  import { chooseTheme, openFile, workspace } from "./workspace.svelte";
 
   // These two open the picker itself.
   const hidden = new Set(["workbench.showCommands", "workbench.quickOpen"]);
@@ -20,6 +22,15 @@
         hint: shortcutLabel(id),
         run: () => commands.execute(id),
       })),
+  );
+
+  const themeItems = $derived(
+    workspace.themes.map(({ id, label }) => ({
+      id,
+      text: label,
+      preview: () => (picker.themePreview = id),
+      run: () => void chooseTheme(id),
+    })),
   );
 
   const root = $derived(workspace.tree?.root);
@@ -49,6 +60,11 @@
   });
 
   const view = $derived.by(() => {
+    if (picker.mode === "themes") {
+      const stored = valueOf(themeField(workspace.themes), settings.stored);
+      const current = themeItems.find(({ id }) => id === stored);
+      return { placeholder: t("quickPick.themes"), items: themeItems, current };
+    }
     if (picker.mode !== "files") {
       return { placeholder: t("quickPick.commands"), items: commandItems };
     }
@@ -64,5 +80,9 @@
   bind:query={picker.query}
   {...view}
   paths={picker.mode === "files"}
-  onclose={() => (picker.mode = undefined)}
+  onclose={(accepted) => {
+    picker.mode = undefined;
+    // An accepted theme stays on screen until it is saved.
+    if (!accepted) picker.themePreview = undefined;
+  }}
 />

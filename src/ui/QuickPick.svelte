@@ -2,12 +2,14 @@
   export interface PickItem {
     text: string;
     hint?: string | undefined;
+    // Called when the row becomes the active one.
+    preview?: () => void;
     run: () => void;
   }
 </script>
 
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
   import { rank, segments } from "../core/fuzzy";
   import { t } from "../core/i18n";
 
@@ -16,6 +18,7 @@
     placeholder,
     items,
     paths,
+    current,
     empty = t("quickPick.noMatches"),
     note,
     onclose,
@@ -25,38 +28,48 @@
     items: PickItem[];
     // The texts are file paths: the name is shown first, its folder after it.
     paths: boolean;
+    // The row that is active at first, instead of the top one.
+    current?: PickItem | undefined;
     // Said instead of the rows when there are none.
     empty?: string | undefined;
     note?: string | undefined;
-    onclose: () => void;
+    onclose: (accepted: boolean) => void;
   } = $props();
 
   const page = 10;
   const rows = $derived(rank(query, items, (item) => item.text, 100));
   // Reassigned by the keyboard and the mouse, and back to the top when the rows change.
-  let active = $derived.by(() => {
-    void rows;
-    return 0;
-  });
+  let active = $derived.by(() =>
+    Math.max(
+      rows.findIndex(({ item }) => item === current),
+      0,
+    ),
+  );
   let dialog: HTMLDialogElement;
 
   function show(element: HTMLDialogElement) {
     dialog = element;
     element.showModal();
+    untrack(() => document.getElementById(`pick-${active}`))?.scrollIntoView({ block: "nearest" });
   }
 
   // Closing first hands the focus back to where it was, which removing the element would not.
-  function close() {
+  function close(accepted = false) {
     dialog.close();
-    onclose();
+    onclose(accepted);
   }
 
   async function accept(item: PickItem) {
-    close();
+    close(true);
     // The command may move the focus, so the picker has to be gone by then.
     await tick();
     item.run();
   }
+
+  $effect(() => {
+    const preview = rows[active]?.item.preview;
+    if (preview) untrack(preview);
+  });
 
   function move(to: number) {
     active = to;
