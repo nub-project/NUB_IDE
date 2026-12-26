@@ -81,8 +81,10 @@
 
   let menu = $state<{ x: number; y: number; tab: HTMLElement }>();
 
-  function openMenu(event: MouseEvent & { currentTarget: HTMLElement }) {
+  function openMenu(event: MouseEvent & { currentTarget: HTMLElement }, select: () => void) {
     event.preventDefault();
+    // The menu's commands act on the active tab.
+    select();
     const tab = event.currentTarget.querySelector<HTMLElement>("[role=tab]")!;
     menu = { x: event.clientX, y: event.clientY, tab };
   }
@@ -138,7 +140,7 @@
       onmousedown={(event) => event.button === 1 && event.preventDefault()}
       onauxclick={(event) => event.button === 1 && tab.close()}
       onpointerdown={(event) => begin(event, tab.key)}
-      oncontextmenu={openMenu}
+      oncontextmenu={(event) => openMenu(event, tab.select)}
     >
       <button
         type="button"
@@ -171,7 +173,9 @@
   <ContextMenu
     x={menu.x}
     y={menu.y}
-    items={[{ command: "editor.closeAllTabs" }]}
+    items={["editor.closeTab", "editor.moveToOtherGroup", "editor.closeAllTabs"].map((command) => ({
+      command,
+    }))}
     onclose={closeMenu}
   />
 {/if}
