@@ -105,7 +105,6 @@ export function mountEditor(element: HTMLElement, label: string): () => void {
     ariaLabel: label,
     theme: "nub",
     automaticLayout: true,
-    fixedOverflowWidgets: true,
     fontFamily: '"Cascadia Code", monospace',
     fontSize: 13,
     // The default asks to remove U+2028 and U+2029, which would change the file.
