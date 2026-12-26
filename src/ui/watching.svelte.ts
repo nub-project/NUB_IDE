@@ -68,9 +68,12 @@ async function resolve(doc: Document): Promise<void> {
   if (asking.has(doc)) return;
   asking.add(doc);
   try {
-    while (!canAsk()) await pause(200);
-    // It may have been closed, saved or changed back while waiting.
-    if (!isOpen(doc) || (await queued(() => check(doc))).kind !== "conflict") return;
+    do {
+      while (!canAsk()) await pause(200);
+      // It may have been closed, saved or changed back while waiting.
+      if (!isOpen(doc) || (await queued(() => check(doc))).kind !== "conflict") return;
+      // Another question may have opened meanwhile, and `ask` would then answer by itself.
+    } while (!canAsk());
     const answer = await ask({
       title: t("changed.title", { name: documentName(doc) }),
       message: t("changed.message"),
@@ -85,9 +88,9 @@ async function resolve(doc: Document): Promise<void> {
       if (typeof found === "string") reconcile(doc, found, editor);
       else if (answer !== "load") keep(doc, found.raw);
       else await reloaded(doc, reload(doc, found.raw, editor));
-      forgetFailedSave(doc);
     });
   } finally {
+    forgetFailedSave(doc);
     asking.delete(doc);
   }
 }
