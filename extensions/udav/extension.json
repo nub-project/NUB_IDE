@@ -1,0 +1,70 @@
+{
+  "name": "nub-udav",
+  "version": "1.0.0",
+  "displayName": "Udav",
+  "description": "Highlighting, snippets and language server for Udav",
+  "icon": "icon.png",
+  "contributes": {
+    "languages": [
+      {
+        "id": "udav",
+        "aliases": [
+          "Udav"
+        ],
+        "extensions": [
+          ".udav"
+        ],
+        "configuration": "language-configuration.json",
+        "icon": {
+          "light": "icon.png",
+          "dark": "icon.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "udav",
+        "scopeName": "source.udav",
+        "path": "udav.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "udav",
+        "path": "snippets.json"
+      }
+    ],
+    "configuration": {
+      "title": "Udav",
+      "properties": {
+        "udav.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the `udav` executable. Empty means `udav` from `PATH`."
+        }
+      }
+    },
+    "languageServers": [
+      {
+        "language": "udav",
+        "command": "udav",
+        "pathSetting": "udav.path",
+        "args": [
+          "lsp"
+        ],
+        "minVersion": "4.1.0",
+        "versionPattern": "^udav (\\d+(?:\\.\\d+)+)"
+      }
+    ],
+    "runners": [
+      {
+        "language": "udav",
+        "command": "udav",
+        "pathSetting": "udav.path",
+        "args": [
+          "${file}"
+        ]
+      }
+    ]
+  }
+}
