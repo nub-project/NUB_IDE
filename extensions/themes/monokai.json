@@ -187,6 +187,33 @@
     },
     {
       "scope": [
+        "markup.bold"
+      ],
+      "settings": {
+        "foreground": "#f8f8f2",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "markup.italic"
+      ],
+      "settings": {
+        "foreground": "#f8f8f2",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "markup.inline.raw",
+        "markup.underline.link"
+      ],
+      "settings": {
+        "foreground": "#e6db74"
+      }
+    },
+    {
+      "scope": [
         "meta.embedded"
       ],
       "settings": {

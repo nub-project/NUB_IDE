@@ -1,0 +1,44 @@
+{
+  "name": "nub-formats",
+  "version": "1.0.0",
+  "displayName": "JSON and Markdown",
+  "description": "%description%",
+  "contributes": {
+    "languages": [
+      {
+        "id": "json",
+        "aliases": [
+          "JSON"
+        ],
+        "extensions": [
+          ".json",
+          ".jsonc"
+        ],
+        "configuration": "json-configuration.json"
+      },
+      {
+        "id": "markdown",
+        "aliases": [
+          "Markdown"
+        ],
+        "extensions": [
+          ".md",
+          ".markdown"
+        ],
+        "configuration": "markdown-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "json",
+        "scopeName": "source.json",
+        "path": "json.tmLanguage.json"
+      },
+      {
+        "language": "markdown",
+        "scopeName": "text.html.markdown",
+        "path": "markdown.tmLanguage.json"
+      }
+    ]
+  }
+}
