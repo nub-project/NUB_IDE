@@ -1,6 +1,5 @@
 [package]
 name = "nub-ide"
-version = "0.1.0"
 description = "A lightweight extensible code editor"
 authors = ["NikitaBerezhnyj"]
 license = "MIT"

@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/schema.json",
   "productName": "NUB IDE",
   "mainBinaryName": "nub-ide",
-  "version": "0.1.0",
+  "version": "../package.json",
   "identifier": "io.github.nikitaberezhnyj.nubide",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -38,7 +38,7 @@
   "bundle": {
     "active": true,
     "category": "DeveloperTool",
-    "targets": "all",
+    "targets": ["nsis", "deb", "rpm", "appimage"],
     "resources": {
       "../extensions/": "extensions/"
     },

@@ -1,0 +1,148 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NAME: nub-ide
+  VERSION_COMMAND: jq -r .version package.json
+  CHECK_COMMAND: npm run check
+  BUILD_COMMAND: |
+    mkdir out
+    if [ "$ARGS" = portable ]; then
+      npm run tauri -- build --no-bundle -- --locked
+      cp -R src-tauri/target/release/nub-ide.exe extensions out/
+    else
+      npm run tauri -- build --bundles "$ARGS" -- --locked
+      case "$ARGS" in nsis) ext=exe ;; appimage) ext=AppImage ;; *) ext="$ARGS" ;; esac
+      cp src-tauri/target/release/bundle/"$ARGS"/*."$ext" "out/bundle.$ext"
+    fi
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+      release: ${{ steps.read.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: |
+          version=$(${{ env.VERSION_COMMAND }})
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "Tag v$version already exists, nothing to release"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf xdg-utils
+      - run: npm ci
+      - run: ${{ env.CHECK_COMMAND }}
+
+  build:
+    needs: [version, check]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - {
+              target: windows-x64-setup,
+              os: windows-latest,
+              file: out/bundle.exe,
+              archive: none,
+              args: nsis,
+            }
+          - { target: windows-x64, os: windows-latest, file: out/., archive: zip, args: portable }
+          - {
+              target: linux-x64,
+              os: ubuntu-22.04,
+              file: out/bundle.AppImage,
+              archive: none,
+              args: appimage,
+            }
+          - { target: linux-x64, os: ubuntu-22.04, file: out/bundle.deb, archive: none, args: deb }
+          - { target: linux-x64, os: ubuntu-22.04, file: out/bundle.rpm, archive: none, args: rpm }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf xdg-utils
+      - run: npm ci
+      - run: ${{ env.BUILD_COMMAND }}
+        env:
+          TARGET: ${{ matrix.target }}
+          ARGS: ${{ matrix.args }}
+      - name: Package
+        run: |
+          name="${{ matrix.name || env.NAME }}-v${{ needs.version.outputs.version }}-${{ matrix.target }}"
+          file="${{ matrix.file }}"
+          mkdir -p release-assets "$name"
+          if [ "${{ matrix.archive }}" = none ]; then
+            cp "$file" "release-assets/$name.${file##*.}"
+          else
+            cp -R "$file" README.md LICENSE "$name/"
+            if [ "${{ matrix.archive }}" = zip ]; then
+              if command -v zip > /dev/null; then zip -qr "release-assets/$name.zip" "$name"; else 7z a -tzip "release-assets/$name.zip" "$name" > /dev/null; fi
+            else
+              tar czf "release-assets/$name.tar.gz" "$name"
+            fi
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ strategy.job-index }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ needs.version.outputs.version }}" dist/* \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "v${{ needs.version.outputs.version }}" \
+            --generate-notes

@@ -121,7 +121,7 @@
 - [x] docs: rewrite the README for the new editor
   - Do: English only: what it is, install, features, shortcuts, language setup, extensions, build from source. Remove Ukrainian duplicate.
   - Done when: every command in it works.
-- [ ] chore: add the release workflow and package settings
+- [x] chore: add the release workflow and package settings
   - Do: load the `ci` skill and follow it (`reg-cli add ci --release`), GUI set for Windows and Linux only, version from one manifest, `CHECK_COMMAND` is `npm run check` on one Linux runner; bundle targets nsis, deb, rpm, appimage and a portable Windows zip; artifact names as in docs/SPEC.md. Do not push.
   - Done when: the workflow parses as YAML with no placeholders and `npm run tauri build` produces the Windows installer locally.
   - Check: `node -e "require('fs').accessSync('.github/workflows/release.yml')" && npm run tauri build`
