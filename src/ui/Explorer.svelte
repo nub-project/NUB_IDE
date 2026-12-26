@@ -1,5 +1,6 @@
 <script lang="ts">
   import { rows, selectedRow, type Entry, type Row } from "../core/explorer";
+  import { languageFor } from "../core/highlight/languages";
   import { t } from "../core/i18n";
   import ContextMenu from "./ContextMenu.svelte";
   import Icon from "./Icon.svelte";
@@ -53,6 +54,8 @@
         ]
       : []),
   ]);
+
+  const iconOf = (path: string) => workspace.icons.get(languageFor(path, workspace.languages));
 
   function openMenu(event: MouseEvent, entry: Entry | undefined) {
     event.preventDefault();
@@ -122,7 +125,14 @@
         <span class={["twist", { open: line.row?.expanded }]}>
           {#if line.isDir}<Icon name="chevron" size={12} />{/if}
         </span>
-        <span class="kind"><Icon name={line.isDir ? "folder" : "file"} size={15} /></span>
+        {const icon = $derived(line.row && !line.isDir ? iconOf(line.row.entry.path) : undefined)}
+        <span class="kind">
+          {#if icon}
+            <img src={icon} alt="" />
+          {:else}
+            <Icon name={line.isDir ? "folder" : "file"} size={15} />
+          {/if}
+        </span>
         {#if !line.row}
           <NameInput
             initial=""
@@ -196,6 +206,12 @@
 
   .row[aria-selected="true"] span {
     color: var(--foreground);
+  }
+
+  .kind img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
   }
 
   .twist {

@@ -55,3 +55,47 @@ document symbols.
   the script does not print. Native file dialogs can be answered by window messages to the app's
   `#32770` window.
 - The folder picker may only navigate into the typed path on the first OK; post it a second time.
+
+## Extensions
+
+- Built-in extensions are Tauri resources, read from `extensions/` next to the executable (in
+  `target/release` or `target/debug` for local runs), so the portable zip must carry that folder.
+  Files removed from `extensions/` stay in `target/` until it is cleaned.
+- The manifest check drops unknown fields. The VS Code manifests describe settings with
+  `markdownDescription`: use `description` when porting them, or extend the schema.
+
+## Highlighting and themes
+
+- Only the first readable theme is loaded. `shikiToMonaco` defines just the themes the highlighter
+  holds when it is called and patches `monaco.editor.setTheme`, so the theme picker has to load every
+  theme before that call, under names of letters, digits and hyphens.
+- Language icons are chosen once at load by the theme type; the theme picker has to load them again
+  when the type changes (the built-in icons are the same for both, so it does not show).
+- A theme's `include` and a `tokenColors` path to a `.tmTheme` file are not supported.
+- To try the theme of a test extension, put it in `target/<profile>/extensions/` under a folder name
+  that sorts before `themes`; a user extension's theme never comes first.
+
+## Settings
+
+- The tab offers only the core fields that already do something. The theme, interface language and
+  autosave tasks each add their own field. `Field.options` holds bare values, so theme and language
+  need display labels added, and their value passed on at startup: `loadExtensions` still gets the
+  locale `"en"`.
+- Features save choices with `writeSetting` in `src/ui/settings.svelte.ts`; a new one must not
+  assume the file is writable, since a damaged one rejects.
+- An open `settings.json` tab goes stale when the settings tab writes the file; the watching task
+  should reload it like any external change.
+- `drive.mjs` runs read the real `%APPDATA%/io.github.nikitaberezhnyj.nubide/settings.json`: remove
+  what a test writes there.
+
+## Language servers
+
+- To try one before a built-in extension declares it: a test extension in
+  `target/release/extensions/`, the `.cmd` wrapper's folder prepended to `PATH` of the `drive.mjs` run.
+- `drive.mjs` kills the whole process tree, which hides a leaked server: to check that servers stop,
+  start the app yourself and close it with `taskkill /PID <pid>` without `/F`.
+- The Udav server answers symbols and definition only once the file has parsed, and has no hover on a
+  name after a dot: an empty answer there is not a client fault.
+- Ctrl+hover over a definition in a file that is not open logs `Model not found` and draws no link
+  underline (Monaco has no model to preview); Ctrl+click and F12 still open it.
+- Completion is covered only by tests: none of the three servers offers it.

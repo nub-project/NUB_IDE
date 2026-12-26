@@ -3,9 +3,46 @@
   import { baseName, parentPath } from "../core/explorer";
   import { t } from "../core/i18n";
   import Icon from "./Icon.svelte";
-  import { closeDocument, documentName, showDocument, workspace } from "./workspace.svelte";
+  import {
+    closeDocument,
+    closeSettings,
+    documentName,
+    openSettings,
+    settingsShown,
+    showDocument,
+    workspace,
+  } from "./workspace.svelte";
 
   const list = $derived(workspace.documents.list);
+
+  const tabs = $derived([
+    ...list.map((doc) => ({
+      key: doc.id,
+      name: documentName(doc),
+      title: doc.path ?? documentName(doc),
+      hint: folderHint(doc),
+      active: doc.id === workspace.documents.active,
+      dirty: isDirty(doc),
+      show: () => showDocument(doc.id),
+      select: () => (workspace.documents.active = doc.id),
+      close: () => void closeDocument(doc),
+    })),
+    ...(workspace.settingsOpen
+      ? [
+          {
+            key: "settings",
+            name: t("settings.title"),
+            title: t("settings.title"),
+            hint: undefined,
+            active: settingsShown(),
+            dirty: false,
+            show: () => void openSettings(),
+            select: () => void openSettings(),
+            close: closeSettings,
+          },
+        ]
+      : []),
+  ]);
 
   // Two files of one name are told apart by their folders.
   function folderHint(doc: Document): string | undefined {
@@ -20,57 +57,56 @@
 
   function keydown(event: KeyboardEvent & { currentTarget: HTMLElement }, index: number) {
     const next: Record<string, number> = {
-      ArrowLeft: index - 1 + list.length,
+      ArrowLeft: index - 1 + tabs.length,
       ArrowRight: index + 1,
       Home: 0,
-      End: list.length - 1,
+      End: tabs.length - 1,
     };
     const target = next[event.key];
-    const doc = list[(target ?? index) % list.length];
-    if (!doc || (target === undefined && event.key !== "Delete")) return;
+    const tab = tabs[(target ?? index) % tabs.length];
+    if (!tab || (target === undefined && event.key !== "Delete")) return;
     event.preventDefault();
     if (event.key === "Delete") {
-      void closeDocument(doc);
+      tab.close();
       return;
     }
-    workspace.documents.active = doc.id;
-    const tabs = event.currentTarget.closest("[role=tablist]")?.querySelectorAll("[role=tab]");
-    (tabs?.[target! % list.length] as HTMLElement | undefined)?.focus();
+    tab.select();
+    const buttons = event.currentTarget.closest("[role=tablist]")?.querySelectorAll("[role=tab]");
+    (buttons?.[target! % tabs.length] as HTMLElement | undefined)?.focus();
   }
 </script>
 
 <div class="tabs" role="tablist" aria-label={t("tabs.label")}>
-  {#each list as doc, index (doc.id)}
-    {const active = $derived(doc.id === workspace.documents.active)}
-    {const dirty = $derived(isDirty(doc))}
-    {const hint = $derived(folderHint(doc))}
+  {#each tabs as tab, index (tab.key)}
+    {const active = $derived(tab.active)}
+    {const label = $derived(t(tab.dirty ? "tab.closeUnsaved" : "tab.close", { name: tab.name }))}
     <div
-      class={["tab", { active, dirty }]}
+      class={["tab", { active, dirty: tab.dirty }]}
       role="presentation"
       {@attach (element) => reveal(element, active)}
       onmousedown={(event) => event.button === 1 && event.preventDefault()}
-      onauxclick={(event) => event.button === 1 && closeDocument(doc)}
+      onauxclick={(event) => event.button === 1 && tab.close()}
     >
       <button
         type="button"
         role="tab"
         class="label"
-        aria-selected={active}
-        tabindex={active ? 0 : -1}
-        title={doc.path ?? documentName(doc)}
-        onclick={() => showDocument(doc.id)}
+        aria-selected={tab.active}
+        tabindex={tab.active ? 0 : -1}
+        title={tab.title}
+        onclick={tab.show}
         onkeydown={(event) => keydown(event, index)}
       >
-        <span>{documentName(doc)}</span>
-        {#if hint}<span class="hint">{hint}</span>{/if}
+        <span>{tab.name}</span>
+        {#if tab.hint}<span class="hint">{tab.hint}</span>{/if}
       </button>
       <button
         type="button"
         class="close"
         tabindex="-1"
-        aria-label={t(dirty ? "tab.closeUnsaved" : "tab.close", { name: documentName(doc) })}
-        title={t(dirty ? "tab.closeUnsaved" : "tab.close", { name: documentName(doc) })}
-        onclick={() => closeDocument(doc)}
+        aria-label={label}
+        title={label}
+        onclick={tab.close}
       >
         <span class="mark"></span>
         <Icon name="close" size={14} />

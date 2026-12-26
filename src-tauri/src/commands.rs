@@ -1,10 +1,14 @@
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
-use tauri::{AppHandle, Manager, WebviewWindow, Wry};
+use serde::Serialize;
+use tauri::ipc::Channel;
+use tauri::{AppHandle, Manager, State, WebviewWindow, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
 use crate::files::{self, Entry, FileError, Listing, Result};
 use crate::recent;
+use crate::servers::{self, Event, Servers};
 
 // `async` keeps disk access and the blocking dialog off the UI thread.
 
@@ -25,8 +29,18 @@ pub fn read_file(path: PathBuf) -> Result<String> {
 }
 
 #[tauri::command(async)]
+pub fn read_bytes(path: PathBuf) -> Result<tauri::ipc::Response> {
+    files::read_bytes(&path).map(tauri::ipc::Response::new)
+}
+
+#[tauri::command(async)]
 pub fn write_file(path: PathBuf, contents: String) -> Result<()> {
     files::write_file(&path, &contents)
+}
+
+#[tauri::command(async)]
+pub fn resolve_inside(folder: PathBuf, relative: String) -> Result<String> {
+    files::resolve_inside(&folder, &relative)
 }
 
 #[tauri::command(async)]
@@ -89,12 +103,26 @@ pub fn launch_target() -> Result<Option<Entry>> {
     files::entry(&path).map(Some)
 }
 
-fn recent_store(app: &AppHandle) -> Result<PathBuf> {
+fn data_file(app: &AppHandle, name: &str) -> Result<PathBuf> {
     let dir = app
         .path()
         .app_data_dir()
-        .map_err(|error| FileError::other(Path::new("recent.json"), error))?;
-    Ok(dir.join("recent.json"))
+        .map_err(|error| FileError::other(Path::new(name), error))?;
+    Ok(dir.join(name))
+}
+
+fn recent_store(app: &AppHandle) -> Result<PathBuf> {
+    data_file(app, "recent.json")
+}
+
+/// The folder of the file exists afterwards, so that the file can be written.
+#[tauri::command(async)]
+pub fn settings_path(app: AppHandle) -> Result<PathBuf> {
+    let path = data_file(&app, "settings.json")?;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|error| FileError::io(dir, error))?;
+    }
+    Ok(path)
 }
 
 #[tauri::command(async)]
@@ -110,4 +138,65 @@ pub fn remember_folder(app: AppHandle, path: String) -> Result<Vec<String>> {
 #[tauri::command(async)]
 pub fn forget_folder(app: AppHandle, path: String) -> Result<Vec<String>> {
     recent::forget(&recent_store(&app)?, &path)
+}
+
+#[derive(Serialize)]
+pub struct Program {
+    path: PathBuf,
+    /// What the program printed when asked for its version.
+    output: Option<String>,
+}
+
+fn home(app: &AppHandle) -> std::result::Result<PathBuf, String> {
+    app.path().home_dir().map_err(|error| error.to_string())
+}
+
+#[tauri::command(async)]
+pub fn find_program(
+    app: AppHandle,
+    command: String,
+    configured: Option<String>,
+    version_args: Option<Vec<String>>,
+) -> std::result::Result<Option<Program>, String> {
+    let search: Vec<_> = std::env::var_os("PATH")
+        .map(|path| std::env::split_paths(&path).collect())
+        .unwrap_or_default();
+    let Some(path) = servers::resolve(&command, configured.as_deref(), &search) else {
+        return Ok(None);
+    };
+    let output = match version_args {
+        Some(args) => Some(
+            servers::output_of(&path, &args, &home(&app)?, Duration::from_secs(15))
+                .map_err(|error| error.to_string())?,
+        ),
+        None => None,
+    };
+    Ok(Some(Program { path, output }))
+}
+
+// The home folder, not the project: Windows searches the current folder before `PATH`.
+#[tauri::command(async)]
+pub fn start_server(
+    app: AppHandle,
+    servers: State<'_, Servers>,
+    path: PathBuf,
+    args: Vec<String>,
+    events: Channel<Event>,
+) -> std::result::Result<u32, String> {
+    servers
+        .start(&path, &args, &home(&app)?, move |event| {
+            // It fails only when the window has gone.
+            let _ = events.send(event);
+        })
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn send_to_server(servers: State<'_, Servers>, id: u32, message: String) {
+    servers.send(id, message);
+}
+
+#[tauri::command(async)]
+pub fn stop_server(servers: State<'_, Servers>, id: u32) {
+    servers.stop(id);
 }

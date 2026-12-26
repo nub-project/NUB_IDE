@@ -10,5 +10,6 @@ export default defineConfig({
     watch: { ignored: ["**/src-tauri/**"] },
   },
   build: { target: ["chrome110", "safari16"] },
-  test: { include: ["src/**/*.test.ts"] },
+  // Stylesheets are empty in tests otherwise, and one test reads every source as text.
+  test: { include: ["src/**/*.test.ts"], css: true },
 });

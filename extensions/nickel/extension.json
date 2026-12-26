@@ -1,0 +1,70 @@
+{
+  "name": "nub-nickel",
+  "version": "1.0.0",
+  "displayName": "Nickel",
+  "description": "Highlighting, snippets and language server for Nickel",
+  "icon": "icon.png",
+  "contributes": {
+    "languages": [
+      {
+        "id": "nl",
+        "aliases": [
+          "Nickel"
+        ],
+        "extensions": [
+          ".nl"
+        ],
+        "configuration": "language-configuration.json",
+        "icon": {
+          "light": "icon.png",
+          "dark": "icon.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "nl",
+        "scopeName": "source.nl",
+        "path": "nickel.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "nl",
+        "path": "snippets.json"
+      }
+    ],
+    "configuration": {
+      "title": "Nickel",
+      "properties": {
+        "nickel.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the `nickel` executable. Empty means `nickel` from `PATH`."
+        }
+      }
+    },
+    "languageServers": [
+      {
+        "language": "nl",
+        "command": "nickel",
+        "pathSetting": "nickel.path",
+        "args": [
+          "lsp"
+        ],
+        "minVersion": "1.1.0",
+        "versionPattern": "^nickel (\\d+(?:\\.\\d+)+)"
+      }
+    ],
+    "runners": [
+      {
+        "language": "nl",
+        "command": "nickel",
+        "pathSetting": "nickel.path",
+        "args": [
+          "${file}"
+        ]
+      }
+    ]
+  }
+}

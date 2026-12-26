@@ -29,23 +29,23 @@
 
 ## feat: extension system
 
-- [ ] feat: load extension manifests and register their contributions
+- [x] feat: load extension manifests and register their contributions
   - Do: parse and validate `extension.json` (format in docs/SPEC.md) from the bundled `extensions/` and the user extension folder; `%key%` with per-extension `l10n`; a registry of contributions; a broken extension reports an error and is skipped; paths in a manifest cannot leave the extension folder.
   - Done when: tests cover valid, broken and path-escaping manifests and built-in extensions are bundled into the app build.
   - Check: `npx vitest run src/core/extensions && npm run check`
-- [ ] feat: highlight languages and apply themes from extensions
+- [x] feat: highlight languages and apply themes from extensions
   - Do: verify in the built app as well as dev (CSP, wasm). Shiki with `@shikijs/monaco` fed from contributed grammars and themes; file extension to language; language configuration (brackets, pairs, comments, indentation) and snippets in VS Code format; theme `colors` also drive the interface variables; language shown in the status bar. Replace the temporary palette with a built-in theme extension containing `standard-dark`.
   - Done when: a test extension with a grammar, snippets and a theme works in the running app.
   - Check: `npx vitest run src/core/highlight && npm run check`
-- [ ] feat: add settings
+- [x] feat: add settings
   - Do: `settings.json` in the app data folder, core fields and extension `configuration` fields, a settings tab; a damaged file is not overwritten silently. Other features save their choices here.
   - Done when: a changed setting survives a restart.
   - Check: `npx vitest run src/core/settings && npm run check`
-- [ ] feat: run language servers declared by extensions
+- [x] feat: run language servers declared by extensions
   - Do: Rust spawns the server (executable from `pathSetting`, else `PATH`, `.cmd` handled, cwd is the home folder, version checked against `minVersion`) and relays framed JSON-RPC; a small LSP client in `src/core/lsp` with Monaco providers for diagnostics, hover, definition (opens other files), formatting, completion and symbols, each only when the server offers it; positions are UTF-16, test with Cyrillic text; a crashed or missing server gives a clear message and is stopped with the app.
   - Done when: client tests pass against a fake server and `python ../Udav/tools/udav.py lsp` through a wrapper shows a diagnostic in the running app.
   - Check: `npx vitest run src/core/lsp && npm run check`
-- [ ] feat: add the Nickel, Udav and Basil extensions
+- [x] feat: add the Nickel, Udav and Basil extensions
   - Do: grammars, snippets, language configurations and icons are already in `extensions/`; write the manifests with `languageServers`, `runners` (`nickel ${file}`, `udav ${file}`, `basil ${file}`), path settings, minimum versions and file icons; a test loads all three manifests; a test or scan asserts that `src/` and `src-tauri/src/` contain no language name.
   - Done when: in the running app each of the three languages is highlighted and shows diagnostics, hover and formatting with the compilers from docs/PROGRESS.md.
   - Check: `npx vitest run src/core/bundled-languages && npm run check`

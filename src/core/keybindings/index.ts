@@ -20,6 +20,7 @@ export const keybindings: Keybinding[] = [
   { command: "file.save", code: "KeyS", ctrl: true },
   { command: "file.saveAs", code: "KeyS", ctrl: true, shift: true },
   { command: "editor.closeTab", code: "KeyW", ctrl: true },
+  { command: "workbench.openSettings", code: "Comma", ctrl: true },
 ];
 
 // Modifiers match exactly: Windows reports AltGr as Ctrl+Alt, which must not fire Ctrl shortcuts.
@@ -34,7 +35,7 @@ export function matchKeybinding(bindings: Keybinding[], stroke: KeyStroke): Keyb
   );
 }
 
-const keyNames: Record<string, string> = { Backquote: "`", Backslash: "\\" };
+const keyNames: Record<string, string> = { Backquote: "`", Backslash: "\\", Comma: "," };
 
 export function formatKeybinding({ code, ctrl, shift, alt }: Keybinding): string {
   const key = keyNames[code] ?? code.replace(/^(Key|Digit)/, "");

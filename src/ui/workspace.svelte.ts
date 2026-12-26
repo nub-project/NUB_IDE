@@ -16,9 +16,27 @@ import {
   type Documents,
 } from "../core/documents";
 import * as explorer from "../core/explorer";
+import type { Registry } from "../core/extensions";
+import { languageFor, type Language } from "../core/highlight";
 import { t } from "../core/i18n";
-import { backend, describeError, isNotFound } from "./backend";
-import { content, createModel, disposeModel, focusEditor, version } from "./editor";
+import type { Value } from "../core/settings";
+import { alreadyExists, backend, describeError, isNotFound } from "./backend";
+import {
+  content,
+  createModel,
+  disposeModel,
+  focusEditor,
+  reveal,
+  snapshot,
+  setHighlighting,
+  setLanguage,
+  version,
+  type Target,
+} from "./editor";
+import { loadInstalledExtensions } from "./extensions";
+import { createEditorServers } from "./lsp";
+import { flushSettings, loadSettings, settings, writeSetting } from "./settings.svelte";
+import { applyTheme } from "./theme";
 
 export interface Choice {
   id: string;
@@ -40,7 +58,12 @@ export const workspace = $state({
   tree: undefined as explorer.Tree | undefined,
   draft: undefined as Draft | undefined,
   documents: { list: [], active: undefined, lastId: 0 } as Documents,
+  // A tab without a document, shown while no document is active.
+  settingsOpen: false,
   recent: [] as string[],
+  extensions: undefined as Registry | undefined,
+  languages: [] as Language[],
+  icons: new Map<string, string>(),
   question: undefined as Question | undefined,
   notice: undefined as string | undefined,
 });
@@ -82,9 +105,54 @@ export function documentName(doc: Document): string {
     : explorer.baseName(doc.path);
 }
 
+const servers = createEditorServers({
+  report(message) {
+    workspace.notice = [workspace.notice, message].filter(Boolean).join("\n");
+  },
+  showDocument(id, target) {
+    showDocument(id);
+    void revealSoon(id, target);
+  },
+  openPath(path, target) {
+    void openFile(path, true).then(() => {
+      const doc = activeDocument(workspace.documents);
+      // The file may not have opened, which leaves another one on screen.
+      if (doc?.path !== undefined && samePath(doc.path, path)) return revealSoon(doc.id, target);
+    });
+  },
+});
+
+// The editor shows the document only after the next update of the page.
+async function revealSoon(id: number, target: Target | undefined): Promise<void> {
+  await tick();
+  if (target) reveal(id, target);
+}
+
+/** Tells the language servers what is open; it is safe to call at any time. */
+export function syncServers(): void {
+  servers.update({
+    documents: workspace.documents.list.map((doc) => ({
+      id: doc.id,
+      path: doc.path,
+      name: documentName(doc),
+      language: languageFor(doc.path, workspace.languages),
+      content: () => snapshot(doc.id),
+    })),
+    specs: workspace.extensions?.contributions.languageServers ?? [],
+    settings: settings.stored,
+    root: workspace.tree?.root,
+  });
+}
+
 function track(doc: Document, text: string): void {
-  createModel(doc.id, text, (next) => (doc.version = next));
+  createModel(doc.id, text, (next) => {
+    doc.version = next;
+    servers.change(doc.id);
+  });
+  // The tab's own effect may have run before there was a model to set.
+  setLanguage(doc.id, languageFor(doc.path, workspace.languages));
   doc.version = doc.savedVersion = version(doc.id);
+  syncServers();
 }
 
 function focusSoon(): void {
@@ -94,6 +162,40 @@ function focusSoon(): void {
 export function showDocument(id: number): void {
   workspace.documents.active = id;
   focusSoon();
+}
+
+export const settingsShown = () =>
+  workspace.settingsOpen && workspace.documents.active === undefined;
+
+export async function openSettings(): Promise<void> {
+  workspace.settingsOpen = true;
+  workspace.documents.active = undefined;
+  // The file may have been edited outside the editor.
+  await loadSettings();
+}
+
+export async function openSettingsFile(): Promise<void> {
+  const { path } = settings;
+  if (path === undefined) return;
+  await attempt(async () => {
+    // Creating never overwrites, and an empty file means no settings.
+    await backend.createFile(explorer.parentPath(path), explorer.baseName(path)).catch((error) => {
+      if (!alreadyExists(error)) throw error;
+    });
+    await openFile(path, true);
+  });
+}
+
+export function closeSettings(): void {
+  workspace.settingsOpen = false;
+  workspace.documents.active ??= workspace.documents.list.at(-1)?.id;
+  focusSoon();
+}
+
+export function saveSetting(key: string, value: Value): Promise<boolean> {
+  return attempt(async () => {
+    await writeSetting(key, value);
+  });
 }
 
 export function newUntitled(): void {
@@ -135,6 +237,9 @@ async function write(doc: Document, pickPath: boolean): Promise<boolean> {
     } catch (error) {
       workspace.notice = t("error.save", { name, reason: describeError(error) });
     }
+    if (saved !== undefined && settings.path !== undefined && samePath(saved, settings.path)) {
+      await loadSettings();
+    }
     // Outside the `try`: the file is on disk even if its folder cannot be listed.
     if (saved !== undefined && workspace.tree) {
       await explorer.reveal(workspace.tree, backend, saved);
@@ -170,7 +275,10 @@ async function chooseForClose(doc: Document): Promise<CloseChoice> {
 const settle = (docs: Document[]) => confirmClose(docs, chooseForClose, saveDocument);
 
 export async function closeDocument(doc = activeDocument(workspace.documents)): Promise<void> {
-  if (!doc) return;
+  if (!doc) {
+    if (settingsShown()) closeSettings();
+    return;
+  }
   if (await settle([doc])) discard(doc);
   focusSoon();
 }
@@ -227,19 +335,43 @@ export async function start(): Promise<void> {
   await attempt(async () => {
     await backend.onCloseRequested(async () => {
       if (workspace.question) return false;
+      // A field commits its text when it loses focus, which closing the window does not cause.
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement) focused.blur();
+      await flushSettings();
       return settle([...workspace.documents.list]);
     });
   });
   await attempt(async () => {
     workspace.recent = await backend.recentFolders();
   });
+  await loadSettings();
   const failure = workspace.notice;
   await attempt(async () => {
     const target = await backend.launchTarget();
     if (target?.isDir) await openFolder(target.path);
     else if (target) await openFile(target.path, true);
   });
-  workspace.notice ??= failure;
+  const notices = [workspace.notice ?? failure, settings.problem].filter(Boolean);
+  workspace.notice = notices.join("\n") || undefined;
+  await loadRegistry();
+}
+
+async function loadRegistry(): Promise<void> {
+  // `attempt` clears the notice, which must not lose what went wrong before.
+  const earlier = workspace.notice;
+  let problems: string[] = [];
+  await attempt(async () => {
+    const loaded = await loadInstalledExtensions();
+    problems = loaded.problems;
+    workspace.extensions = loaded.registry;
+    applyTheme(loaded.highlighting.theme);
+    setHighlighting(loaded.highlighting);
+    workspace.languages = loaded.highlighting.languages;
+    workspace.icons = loaded.icons;
+  });
+  const notices = new Set([earlier, workspace.notice, ...problems].filter(Boolean));
+  workspace.notice = [...notices].join("\n") || undefined;
 }
 
 export async function activate(entry: explorer.Entry): Promise<void> {

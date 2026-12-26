@@ -1,0 +1,70 @@
+{
+  "name": "nub-basil",
+  "version": "1.0.0",
+  "displayName": "Basil",
+  "description": "Highlighting, snippets and language server for Basil",
+  "icon": "icon.png",
+  "contributes": {
+    "languages": [
+      {
+        "id": "basil",
+        "aliases": [
+          "Basil"
+        ],
+        "extensions": [
+          ".basil"
+        ],
+        "configuration": "language-configuration.json",
+        "icon": {
+          "light": "icon.png",
+          "dark": "icon.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "basil",
+        "scopeName": "source.basil",
+        "path": "basil.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "basil",
+        "path": "snippets.json"
+      }
+    ],
+    "configuration": {
+      "title": "Basil",
+      "properties": {
+        "basil.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the `basil` executable. Empty means `basil` from `PATH`."
+        }
+      }
+    },
+    "languageServers": [
+      {
+        "language": "basil",
+        "command": "basil",
+        "pathSetting": "basil.path",
+        "args": [
+          "lsp"
+        ],
+        "minVersion": "3.0.0",
+        "versionPattern": "^basil (\\d+(?:\\.\\d+)+)"
+      }
+    ],
+    "runners": [
+      {
+        "language": "basil",
+        "command": "basil",
+        "pathSetting": "basil.path",
+        "args": [
+          "${file}"
+        ]
+      }
+    ]
+  }
+}

@@ -19,7 +19,7 @@
         "minWidth": 640,
         "minHeight": 400,
         "theme": "Dark",
-        "backgroundColor": "#21253f"
+        "backgroundColor": "#171717"
       }
     ],
     "security": {
@@ -39,6 +39,9 @@
     "active": true,
     "category": "DeveloperTool",
     "targets": "all",
+    "resources": {
+      "../extensions/": "extensions/"
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

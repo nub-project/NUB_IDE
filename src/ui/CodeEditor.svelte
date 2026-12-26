@@ -1,10 +1,16 @@
 <script lang="ts">
+  import { languageFor } from "../core/highlight";
   import { t } from "../core/i18n";
-  import { mountEditor, showModel } from "./editor";
+  import { mountEditor, setLanguage, showModel } from "./editor";
+  import { workspace } from "./workspace.svelte";
 
   let { id }: { id: number } = $props();
 
+  const path = $derived(workspace.documents.list.find((document) => document.id === id)?.path);
+
   $effect(() => showModel(id));
+  // Follows "Save As", renames and extensions that load after the file.
+  $effect(() => setLanguage(id, languageFor(path, workspace.languages)));
 </script>
 
 <div class="frame">

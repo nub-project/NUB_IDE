@@ -3,9 +3,10 @@
   import { baseName } from "../core/explorer";
   import { t } from "../core/i18n";
   import CodeEditor from "./CodeEditor.svelte";
+  import SettingsView from "./SettingsView.svelte";
   import Tabs from "./Tabs.svelte";
   import { commands, shortcutLabel } from "./workbench.svelte";
-  import { openFolder, workspace } from "./workspace.svelte";
+  import { openFolder, settingsShown, workspace } from "./workspace.svelte";
 
   const actions = [
     "workbench.showCommands",
@@ -13,6 +14,7 @@
     "file.newUntitled",
     "file.open",
     "workbench.openFolder",
+    "workbench.openSettings",
     "workbench.toggleSideBar",
     "workbench.togglePanel",
   ];
@@ -21,9 +23,13 @@
 </script>
 
 <main aria-label={t("editor.label")}>
-  {#if active}
+  {#if active || settingsShown()}
     <Tabs />
+  {/if}
+  {#if active}
     <CodeEditor id={active.id} />
+  {:else if settingsShown()}
+    <SettingsView />
   {:else}
     {@render welcome()}
   {/if}

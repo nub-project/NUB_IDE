@@ -1,13 +1,21 @@
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
+import { appDataDir, join, resourceDir } from "@tauri-apps/api/path";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Entry, FileSystem } from "../core/explorer";
 import { t, type MessageKey } from "../core/i18n";
+import type { ServerEvent, ServerHost } from "../core/lsp";
 
 export const backend = {
   listDir: (path: string) => invoke<Entry[]>("list_dir", { path }),
   listFiles: (path: string) =>
     invoke<{ files: string[]; truncated: boolean }>("list_files", { path }),
   readFile: (path: string) => invoke<string>("read_file", { path }),
+  readBytes: (path: string) => invoke<ArrayBuffer>("read_bytes", { path }),
+  resolveInside: (folder: string, relative: string) =>
+    invoke<string>("resolve_inside", { folder, relative }),
+  // Built-in ones first: of two extensions with one name the first wins.
+  extensionRoots: async () =>
+    Promise.all([resourceDir(), appDataDir()].map(async (dir) => join(await dir, "extensions"))),
   writeFile: (path: string, contents: string) => invoke<void>("write_file", { path, contents }),
   createFile: (parent: string, name: string) => invoke<string>("create_file", { parent, name }),
   createDir: (parent: string, name: string) => invoke<string>("create_dir", { parent, name }),
@@ -21,10 +29,22 @@ export const backend = {
     getCurrentWindow().onCloseRequested(async (event) => {
       if (!(await confirm())) event.preventDefault();
     }),
+  settingsPath: () => invoke<string>("settings_path"),
   launchTarget: () => invoke<Entry | null>("launch_target"),
   recentFolders: () => invoke<string[]>("recent_folders"),
   rememberFolder: (path: string) => invoke<string[]>("remember_folder", { path }),
   forgetFolder: (path: string) => invoke<string[]>("forget_folder", { path }),
+  findProgram: ((command, configured, versionArgs) =>
+    invoke("find_program", { command, configured, versionArgs })) as ServerHost["find"],
+  startServer: (async (path, args, on) => {
+    const events = new Channel<ServerEvent>();
+    events.onmessage = on;
+    const id = await invoke<number>("start_server", { path, args, events });
+    return {
+      send: (message) => invoke<void>("send_to_server", { id, message }),
+      stop: () => invoke<void>("stop_server", { id }),
+    };
+  }) as ServerHost["start"],
 } satisfies FileSystem & Record<string, unknown>;
 
 interface FileError {
@@ -38,6 +58,10 @@ const isFileError = (error: unknown): error is FileError =>
 
 export function isNotFound(error: unknown): boolean {
   return isFileError(error) && error.kind === "notFound";
+}
+
+export function alreadyExists(error: unknown): boolean {
+  return isFileError(error) && error.kind === "exists";
 }
 
 export function describeError(error: unknown): string {
