@@ -116,7 +116,7 @@ To write one, start with the [author guide and examples](docs/extensions/README.
 You need:
 
 - [Node.js](https://nodejs.org/) 22.12 or newer;
-- [Rust](https://rustup.rs/) 1.90 or newer;
+- [Rust](https://rustup.rs/) 1.97 or newer;
 - the [Tauri system packages](https://tauri.app/start/prerequisites/) for your platform.
 
 ```sh

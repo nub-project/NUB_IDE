@@ -5,7 +5,7 @@ description = "A lightweight extensible code editor"
 authors = ["NikitaBerezhnyj"]
 license = "MIT"
 edition = "2021"
-rust-version = "1.90"
+rust-version = "1.97"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
