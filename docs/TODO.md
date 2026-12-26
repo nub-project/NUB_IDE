@@ -74,7 +74,7 @@
 
 ## feat: workbench tools
 
-- [ ] feat: split the editor into two groups
+- [x] feat: split the editor into two groups
   - Do: `Ctrl+\`, move tabs between groups by drag and by command, the same document in both groups shares content and dirty state.
   - Done when: tests of the group model pass and the split works in the app.
   - Check: `npx vitest run src/core/groups && npm run check`

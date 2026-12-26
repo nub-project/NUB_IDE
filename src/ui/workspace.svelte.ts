@@ -181,7 +181,9 @@ function track(doc: Document, text: string): void {
 }
 
 function focusSoon(): void {
-  void tick().then(() => focusEditor(workspace.groups.focused));
+  // Read now: an editor that gets another model takes the focus back, and its group with it.
+  const group = workspace.groups.focused;
+  void tick().then(() => focusEditor(group));
 }
 
 export function showDocument(id: number, group?: number): void {
