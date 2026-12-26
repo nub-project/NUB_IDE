@@ -46,14 +46,14 @@ ones are loaded the same way as yours. It runs on Windows and Linux.
 To get started with NUB IDE, follow these steps:
 
 1. Download a build for your system from the
-   [releases page](https://github.com/NikitaBerezhnyj/NUB_IDE/releases). If there is no release yet,
+   [releases page](https://github.com/nub-project/NUB_IDE/releases). If there is no release yet,
    build from source with the steps below.
 2. Install [Node.js](https://nodejs.org/) 22.12 or newer, [Rust](https://rustup.rs/) 1.97 or newer
    and the [Tauri system packages](https://tauri.app/start/prerequisites/) for your platform.
 3. Clone the repository and install the dependencies:
 
    ```sh
-   git clone https://github.com/NikitaBerezhnyj/NUB_IDE.git
+   git clone https://github.com/nub-project/NUB_IDE.git
    cd NUB_IDE
    npm ci
    ```
