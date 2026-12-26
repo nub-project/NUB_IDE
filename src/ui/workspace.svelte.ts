@@ -31,7 +31,7 @@ import {
   version,
 } from "./editor";
 import { loadInstalledExtensions } from "./extensions";
-import { loadSettings, settings, writeSetting } from "./settings.svelte";
+import { flushSettings, loadSettings, settings, writeSetting } from "./settings.svelte";
 import { applyTheme } from "./theme";
 
 export interface Choice {
@@ -275,6 +275,10 @@ export async function start(): Promise<void> {
   await attempt(async () => {
     await backend.onCloseRequested(async () => {
       if (workspace.question) return false;
+      // A field commits its text when it loses focus, which closing the window does not cause.
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement) focused.blur();
+      await flushSettings();
       return settle([...workspace.documents.list]);
     });
   });

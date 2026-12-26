@@ -82,6 +82,8 @@ export function createSettings(file: SettingsFile) {
 
   return {
     read: async () => (await load()).values,
+    /** Resolves once every change made so far is on disk or has failed. */
+    flush: async () => void (await writing),
     /**
      * Changes one key of the file as it is now, keeping comments and unknown keys. Rejects and
      * writes nothing when the file cannot be understood.

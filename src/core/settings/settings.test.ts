@@ -69,6 +69,14 @@ describe("settings file", () => {
     expect(disk.text).toBe("kept");
   });
 
+  it("can be waited for until changes are on disk", async () => {
+    const { disk, file } = memory();
+    const settings = createSettings(file);
+    void settings.set("a", 1);
+    await settings.flush();
+    expect(disk.text).toContain('"a": 1');
+  });
+
   it("applies changes made at once one after another", async () => {
     const { file } = memory();
     const settings = createSettings(file);
