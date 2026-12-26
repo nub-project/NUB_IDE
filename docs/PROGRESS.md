@@ -114,3 +114,6 @@ document symbols.
   `к` at its prompt for `Ctrl+C` and `Ctrl+R`. Running programs do receive both chords.
 - What a `drive.mjs` run types into a terminal lands in the user's PowerShell history: run
   `Remove-Module PSReadLine` in it first.
+- The example extensions in `docs/extensions/examples/` were installed in the app through the folder
+  dialog. `checklist` needs its server: `npm install -g --prefix <temporary folder>
+  docs/extensions/examples/checklist-server`, with that folder prepended to `PATH` of the app.
