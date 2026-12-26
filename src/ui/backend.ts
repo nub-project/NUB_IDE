@@ -29,6 +29,24 @@ export const backend = {
   },
   setWatched: (folder: string | null, others: string[]) =>
     invoke<void>("set_watched", { folder, others }),
+  startTerminal: async (
+    folder: string | null,
+    size: { cols: number; rows: number },
+    on: (event: ArrayBuffer | number) => void,
+  ) => {
+    const events = new Channel<ArrayBuffer | number>();
+    events.onmessage = on;
+    const [id, name] = await invoke<[number, string]>("start_terminal", {
+      folder,
+      ...size,
+      events,
+    });
+    return { id, name };
+  },
+  writeTerminal: (id: number, data: string) => invoke<void>("write_terminal", { id, data }),
+  resizeTerminal: (id: number, cols: number, rows: number) =>
+    invoke<void>("resize_terminal", { id, cols, rows }),
+  closeTerminal: (id: number) => invoke<void>("close_terminal", { id }),
   readBytes: (path: string) => invoke<ArrayBuffer>("read_bytes", { path }),
   resolveInside: (folder: string, relative: string) =>
     invoke<string>("resolve_inside", { folder, relative }),

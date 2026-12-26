@@ -6,6 +6,7 @@
     sideBar: "M3 4h18v16H3zM9 4v16",
     panel: "M3 4h18v16H3zM3 14h18",
     close: "M6 6l12 12M18 6L6 18",
+    plus: "M12 5v14M5 12h14",
     chevron: "M9 5l7 7-7 7",
     file: "M6 3h8l4 4v14H6zM14 3v5h4",
     folder: "M3 5h6l2 2.5h10V19H3z",

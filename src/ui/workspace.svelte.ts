@@ -55,6 +55,7 @@ import { startLanguage, useLanguage } from "./language.svelte";
 import { createEditorServers } from "./lsp";
 import { picker } from "./picker.svelte";
 import { flushSettings, loadSettings, settings, writeSetting } from "./settings.svelte";
+import { setTerminalTheme } from "./terminals.svelte";
 import { applyTheme } from "./theme";
 import { checkFiles } from "./watching.svelte";
 
@@ -550,6 +551,7 @@ export function syncTheme(): void {
   if (!active) return;
   applyTheme(active.theme);
   setEditorTheme(active.name);
+  setTerminalTheme(active.theme.colors);
   void backend.setWindowTheme(active.theme.type);
 }
 

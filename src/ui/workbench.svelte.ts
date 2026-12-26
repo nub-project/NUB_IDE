@@ -6,9 +6,17 @@ import { initialLayout, selectView, type Layout } from "../core/layout";
 import { showPicker } from "./picker.svelte";
 import { focusSearch } from "./search.svelte";
 import {
+  closeTerminal,
+  focusTerminal,
+  newTerminal,
+  panelHasFocus,
+  terminals,
+} from "./terminals.svelte";
+import {
   closeAllTabs,
   closeEditor,
   deleteSelected,
+  focusSoon,
   moveTab,
   newUntitled,
   openSettings,
@@ -25,6 +33,27 @@ export const layout: Layout = $state({ ...initialLayout });
 function showPanel(tab: Layout["panelTab"]): void {
   layout.panelTab = tab;
   layout.panelVisible = true;
+  if (tab === "terminal") enterTerminal();
+}
+
+// A shell starts when one is first asked for, not with the editor.
+function enterTerminal(): void {
+  if (terminals.active === undefined) newTerminal();
+  else focusTerminal();
+}
+
+function togglePanel(): void {
+  const focused = panelHasFocus();
+  layout.panelVisible = !layout.panelVisible;
+  if (layout.panelVisible) {
+    if (layout.panelTab === "terminal") enterTerminal();
+  } else if (focused) focusSoon();
+}
+
+function openTerminal(): void {
+  layout.panelTab = "terminal";
+  layout.panelVisible = true;
+  newTerminal();
 }
 
 function showView(view: Layout["view"]): void {
@@ -69,8 +98,10 @@ export const commands = createCommandRegistry([
   {
     id: "workbench.togglePanel",
     title: "command.togglePanel",
-    run: () => (layout.panelVisible = !layout.panelVisible),
+    run: togglePanel,
   },
+  { id: "terminal.new", title: "command.newTerminal", run: openTerminal },
+  { id: "terminal.close", title: "command.closeTerminal", run: () => closeTerminal() },
   { id: "workbench.selectTheme", title: "command.selectTheme", run: () => showPicker("themes") },
   { id: "workbench.openSettings", title: "command.openSettings", run: () => void openSettings() },
   { id: "workbench.openFolder", title: "command.openFolder", run: () => void pickFolder() },
