@@ -40,6 +40,59 @@ pub fn shell() -> (CommandBuilder, String) {
     (command, name)
 }
 
+/// Runs `program` itself, with no shell that would read `args` as commands.
+pub fn program(program: &Path, args: &[String]) -> io::Result<CommandBuilder> {
+    #[cfg(windows)]
+    let mut command = if is_script(program) {
+        script(program, args)?
+    } else {
+        let mut command = CommandBuilder::new(program);
+        command.args(args);
+        command
+    };
+    #[cfg(not(windows))]
+    let mut command = {
+        let mut command = CommandBuilder::new(program);
+        command.args(args);
+        command.env("TERM", "xterm-256color");
+        command
+    };
+    // Keeps a wrapper script from finding programs in the folder of the user.
+    command.env("NoDefaultCurrentDirectoryInExePath", "1");
+    Ok(command)
+}
+
+#[cfg(windows)]
+fn is_script(program: &Path) -> bool {
+    program.extension().is_some_and(|extension| {
+        extension.eq_ignore_ascii_case("cmd") || extension.eq_ignore_ascii_case("bat")
+    })
+}
+
+// Only `cmd.exe` runs scripts, and it takes `&` or `^` in an unquoted argument for its own, while
+// the PTY library quotes only what has spaces. So the quoted line travels in a variable, which is
+// expanded once: what it holds is not expanded again.
+#[cfg(windows)]
+fn script(program: &Path, args: &[String]) -> io::Result<CommandBuilder> {
+    let parts = std::iter::once(program.to_string_lossy())
+        .chain(args.iter().map(|arg| arg.as_str().into()));
+    let mut line = Vec::new();
+    for part in parts {
+        if part.contains(['"', '\r', '\n']) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("a script cannot be given {part}"),
+            ));
+        }
+        line.push(format!("\"{part}\""));
+    }
+    let system = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+    let mut command = CommandBuilder::new(Path::new(&system).join("System32\\cmd.exe"));
+    command.args(["/d", "/v:off", "/c", "%NUB_IDE_RUN%"]);
+    command.env("NUB_IDE_RUN", line.join(" "));
+    Ok(command)
+}
+
 struct Running {
     master: Box<dyn MasterPty + Send>,
     input: Sender<String>,
@@ -215,6 +268,10 @@ mod tests {
             };
             #[cfg(not(windows))]
             let command = CommandBuilder::new("/bin/sh");
+            Session::run(command)
+        }
+
+        fn run(command: CommandBuilder) -> Session {
             let terminals = Terminals::default();
             let (sender, events) = mpsc::channel();
             let dir = std::env::temp_dir();
@@ -280,6 +337,25 @@ mod tests {
         session.terminals.resize(session.id, 100, 20);
         session.send("exit 3");
         assert_eq!(session.exit_code(), 3);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_script_gets_a_file_name_as_it_is() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("with space");
+        std::fs::create_dir(&folder).unwrap();
+        let script = folder.join("run.cmd");
+        std::fs::write(&script, "@if exist %1 echo found\r\n@exit 7\r\n").unwrap();
+        for name in ["a b.txt", "a&ver.txt", "%TEMP% ^(x)!.txt"] {
+            let file = folder.join(name);
+            std::fs::write(&file, "").unwrap();
+            let command = program(&script, &[file.to_string_lossy().into_owned()]).unwrap();
+            let mut session = Session::run(command);
+            assert_eq!(session.exit_code(), 7, "{name}: {}", session.seen);
+            assert!(session.seen.contains("found"), "{name}: {}", session.seen);
+        }
+        assert!(program(&script, &["a\"b".to_string()]).is_err());
     }
 
     #[cfg(windows)]

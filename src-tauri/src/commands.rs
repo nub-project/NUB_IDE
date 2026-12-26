@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{AppHandle, Manager, State, WebviewWindow, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
@@ -257,12 +257,19 @@ pub fn stop_server(servers: State<'_, Servers>, id: u32) {
     servers.stop(id);
 }
 
-/// The channel carries the output as bytes and, last of all, the exit code as a number.
+#[derive(Deserialize)]
+pub struct Run {
+    path: PathBuf,
+    args: Vec<String>,
+}
+
+/// Starts `run`, or the shell when there is none. The channel carries the output as bytes and, last of all, the exit code as a number.
 #[tauri::command(async)]
 pub fn start_terminal(
     app: AppHandle,
     state: State<'_, Terminals>,
     folder: Option<PathBuf>,
+    run: Option<Run>,
     cols: u16,
     rows: u16,
     events: Channel<InvokeResponseBody>,
@@ -271,7 +278,13 @@ pub fn start_terminal(
         Some(folder) => folder,
         None => home(&app)?,
     };
-    let (command, name) = terminals::shell();
+    let (command, name) = match run {
+        Some(Run { path, args }) => (
+            terminals::program(&path, &args).map_err(|error| error.to_string())?,
+            String::new(),
+        ),
+        None => terminals::shell(),
+    };
     let id = state
         .start(command, &cwd, (cols, rows), move |event| {
             let body = match event {
