@@ -3,6 +3,97 @@
   "version": "1.0.0",
   "displayName": "NUB Themes",
   "contributes": {
-    "themes": [{ "label": "Standard Dark", "uiTheme": "vs-dark", "path": "standard-dark.json" }]
+    "themes": [
+      {
+        "id": "standard-dark",
+        "label": "Standard Dark",
+        "uiTheme": "vs-dark",
+        "path": "standard-dark.json"
+      },
+      {
+        "id": "standard-light",
+        "label": "Standard Light",
+        "uiTheme": "vs",
+        "path": "standard-light.json"
+      },
+      {
+        "id": "azure-sky",
+        "label": "Azure Sky",
+        "uiTheme": "vs",
+        "path": "azure-sky.json"
+      },
+      {
+        "id": "basil",
+        "label": "Basil",
+        "uiTheme": "vs-dark",
+        "path": "basil.json"
+      },
+      {
+        "id": "dracula",
+        "label": "Dracula",
+        "uiTheme": "vs-dark",
+        "path": "dracula.json"
+      },
+      {
+        "id": "lemon-sorbet",
+        "label": "Lemon Sorbet",
+        "uiTheme": "vs",
+        "path": "lemon-sorbet.json"
+      },
+      {
+        "id": "monokai",
+        "label": "Monokai",
+        "uiTheme": "vs-dark",
+        "path": "monokai.json"
+      },
+      {
+        "id": "nickel",
+        "label": "Nickel",
+        "uiTheme": "vs",
+        "path": "nickel.json"
+      },
+      {
+        "id": "one-dark-pro",
+        "label": "One Dark Pro",
+        "uiTheme": "vs-dark",
+        "path": "one-dark-pro.json"
+      },
+      {
+        "id": "pink-rabbit",
+        "label": "Pink Rabbit",
+        "uiTheme": "vs",
+        "path": "pink-rabbit.json"
+      },
+      {
+        "id": "solarized-dark",
+        "label": "Solarized Dark",
+        "uiTheme": "vs-dark",
+        "path": "solarized-dark.json"
+      },
+      {
+        "id": "solarized-light",
+        "label": "Solarized Light",
+        "uiTheme": "vs",
+        "path": "solarized-light.json"
+      },
+      {
+        "id": "tomorrow",
+        "label": "Tomorrow",
+        "uiTheme": "vs-dark",
+        "path": "tomorrow.json"
+      },
+      {
+        "id": "udav",
+        "label": "Udav",
+        "uiTheme": "vs",
+        "path": "udav.json"
+      },
+      {
+        "id": "vanilla-cream",
+        "label": "Vanilla Cream",
+        "uiTheme": "vs",
+        "path": "vanilla-cream.json"
+      }
+    ]
   }
 }
