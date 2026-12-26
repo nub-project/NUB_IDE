@@ -4,6 +4,8 @@ export interface Command {
   id: string;
   title: MessageKey;
   run: () => void;
+  /** Absent for a command that always applies. */
+  when?: () => boolean;
 }
 
 export function createCommandRegistry(commands: Command[]) {
@@ -17,5 +19,14 @@ export function createCommandRegistry(commands: Command[]) {
     if (!command) throw new Error(`unknown command: ${id}`);
     return command;
   }
-  return { get, list: () => [...byId.values()], execute: (id: string) => get(id).run() };
+  const applies = (command: Command) => command.when?.() !== false;
+  return {
+    get,
+    list: () => [...byId.values()],
+    available: () => [...byId.values()].filter(applies),
+    execute(id: string) {
+      const command = get(id);
+      if (applies(command)) command.run();
+    },
+  };
 }
