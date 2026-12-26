@@ -108,7 +108,7 @@
   - Do: one Web Worker per extension with `main`, activation on first use, the `nub` API from docs/SPEC.md over messages, `commands` and `keybindings` contributions, `api/nub.d.ts`; an error or endless loop in an extension does not freeze the editor; no Tauri access from the worker.
   - Done when: a sample extension adds a command that edits the text and a status bar item.
   - Check: `npx vitest run src/core/extension-host && npm run check`
-- [ ] docs: write the extension author guide with examples
+- [x] docs: write the extension author guide with examples
   - Do: `docs/extensions/` in English: manifest reference, adding a language with a server, a theme, a language pack, JavaScript API; example extensions that a test loads.
   - Done when: each example installs through the Extensions view and works.
   - Check: `npx vitest run src/core/example-extensions && npm run check`
