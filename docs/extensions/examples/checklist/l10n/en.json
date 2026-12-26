@@ -1,0 +1,4 @@
+{
+  "description": "Checklist files with tasks, a language server and a runner.",
+  "path": "Path to the checklist program. Empty: the one in PATH."
+}

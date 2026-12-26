@@ -1,0 +1,11 @@
+{
+  // VS Code language configurations work as they are, comments included.
+  "brackets": [["[", "]"]],
+  "autoClosingPairs": [["[", "]"]],
+  "onEnterRules": [
+    {
+      "beforeText": "^\\[( |x)\\] .+$",
+      "action": { "indent": "none", "appendText": "[ ] " }
+    }
+  ]
+}

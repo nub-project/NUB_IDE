@@ -1,0 +1,8 @@
+{
+  "scopeName": "source.checklist",
+  "patterns": [
+    { "match": "^#.*$", "name": "markup.heading.checklist" },
+    { "match": "^\\[x\\].*$", "name": "comment.line.done.checklist" },
+    { "match": "^\\[ \\]", "name": "keyword.other.task.checklist" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "blueprint-theme",
+  "version": "1.0.0",
+  "displayName": "Blueprint",
+  "description": "%description%",
+  "contributes": {
+    "themes": [
+      { "id": "blueprint", "label": "Blueprint", "uiTheme": "vs-dark", "path": "blueprint.json" }
+    ]
+  }
+}

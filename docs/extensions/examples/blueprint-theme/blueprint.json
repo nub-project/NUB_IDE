@@ -1,0 +1,18 @@
+{
+  // Every colour left out here is derived from these.
+  "colors": {
+    "editor.background": "#0f2a43",
+    "editor.foreground": "#e8f1fa",
+    "focusBorder": "#ffd166",
+    "sideBar.background": "#0a2036",
+    "list.activeSelectionForeground": "#ffffff"
+  },
+  "tokenColors": [
+    { "scope": "comment", "settings": { "foreground": "#8fabc7", "fontStyle": "italic" } },
+    { "scope": ["keyword", "storage"], "settings": { "foreground": "#ffd166" } },
+    { "scope": "string", "settings": { "foreground": "#a8e6a3" } },
+    { "scope": ["constant.numeric", "constant.language"], "settings": { "foreground": "#ffab91" } },
+    { "scope": "entity.name.function", "settings": { "foreground": "#8fd8ff" } },
+    { "scope": "markup.heading", "settings": { "foreground": "#8fd8ff", "fontStyle": "bold" } }
+  ]
+}
