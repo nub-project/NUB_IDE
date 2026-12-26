@@ -78,7 +78,7 @@
   - Do: `Ctrl+\`, move tabs between groups by drag and by command, the same document in both groups shares content and dirty state.
   - Done when: tests of the group model pass and the split works in the app.
   - Check: `npx vitest run src/core/groups && npm run check`
-- [ ] feat: search and replace across the folder
+- [x] feat: search and replace across the folder
   - Do: Rust search with `ignore` and `grep`, case, word and regex options, streamed or capped results; replace all with a preview count and confirmation; open documents are changed through their model, not overwritten on disk.
   - Done when: Rust tests cover search and replace, including CRLF and Cyrillic.
   - Check: `npx vitest run src/core/search && npm run check`

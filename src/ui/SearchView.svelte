@@ -17,10 +17,14 @@
   const files = $derived(result?.found.files ?? []);
   const count = $derived(files.reduce((sum, file) => sum + file.matches.length, 0));
 
+  // Replacing cannot be undone on disk, so it waits for the results of what is typed now.
+  const current = $derived(JSON.stringify(result?.query) === JSON.stringify(search.query));
+
   // Waits for a pause in typing. Also runs on return to the view, which refreshes the results.
   $effect(() => {
     const folder = root;
     const query = { ...search.query };
+    search.done = undefined;
     const timer = setTimeout(() => untrack(() => searchNow(folder, query)), 250);
     return () => clearTimeout(timer);
   });
@@ -64,7 +68,6 @@
         {@attach show}
         id={searchInputId}
         bind:value={search.query.text}
-        oninput={() => (search.done = undefined)}
         onkeydown={enter}
         placeholder={t("search.query")}
         aria-label={t("search.query")}
@@ -98,7 +101,7 @@
       <button
         type="button"
         class="all"
-        disabled={!count || search.busy || search.replacing}
+        disabled={!count || !current || search.busy || search.replacing}
         onclick={() => void replaceAll()}
       >
         {t("search.replaceAll")}
