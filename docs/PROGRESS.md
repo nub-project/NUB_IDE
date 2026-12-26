@@ -46,8 +46,9 @@ document symbols.
 
 - Monaco's colour variables exist only under `.monaco-editor`: with `fixedOverflowWidgets` the context
   menu lands outside it and loses every style.
-- Monaco's own strings (context menu, find widget) are English and do not go through `t()`; the
-  translation task has to feed Monaco its own messages.
+- Monaco's strings are translated by the `monaco.*` catalogue keys through `monaco-messages.json`,
+  only those that can reach the screen. A newly enabled Monaco feature needs its strings added there.
+  Some are read while modules load, so nothing `main.ts` imports statically may reach Monaco.
 - Testing with `tools/drive.mjs`: without a `dialog` listener Playwright accepts `beforeunload`, so a
   reload looks unguarded when it is not. It force-kills the app; to test closing the window, send
   `taskkill /PID <pid>` without `/F`. Monaco reports a broken worker only as a console warning, which
@@ -71,9 +72,8 @@ document symbols.
 
 ## Settings
 
-- The tab offers only the core fields that already do something; the interface language and autosave
-  tasks each add their own. A field shows `labels` for its options (see `themeField`).
-  `loadExtensions` still gets the locale `"en"`.
+- The tab offers only the core fields that already do something; the autosave task adds its own.
+  A field shows `labels` for its options (see `themeField`).
 - Features save choices with `writeSetting` in `src/ui/settings.svelte.ts`; a new one must not
   assume the file is writable, since a damaged one rejects.
 - An open `settings.json` tab goes stale when the settings tab writes the file; the watching task
@@ -92,3 +92,8 @@ document symbols.
 - Ctrl+hover over a definition in a file that is not open logs `Model not found` and draws no link
   underline (Monaco has no model to preview); Ctrl+click and F12 still open it.
 - Completion is covered only by tests: none of the three servers offers it.
+
+## Interface languages
+
+- A new string needs its key in `en.json` and in `extensions/ukrainian/uk.json`; a test compares them.
+- Udav snippet prefixes are Ukrainian words: typing Latin letters in a `.udav` file offers none.
