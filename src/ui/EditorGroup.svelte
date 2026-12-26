@@ -151,7 +151,7 @@
 
   .folders,
   h2 {
-    width: min(440px, 100cqw - 32px);
+    width: min(440px, 100%);
   }
 
   h2 {
@@ -182,7 +182,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin: auto;
+    width: 100%;
+    margin: auto 0;
     padding: 16px;
   }
 

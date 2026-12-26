@@ -226,4 +226,25 @@
     height: 16px;
     accent-color: var(--button-background);
   }
+
+  /* A narrow group puts each control under its name. */
+  @container (max-width: 440px) {
+    .page {
+      padding: 16px 12px 24px;
+    }
+
+    header,
+    .row {
+      flex-wrap: wrap;
+    }
+
+    .row > div {
+      flex-basis: 100%;
+    }
+
+    select,
+    input:not([type="checkbox"], .short) {
+      width: 100%;
+    }
+  }
 </style>
