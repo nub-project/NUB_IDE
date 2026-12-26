@@ -37,3 +37,11 @@ document symbols.
   switch the title bar at runtime once light ones exist.
 - VS Code themes usually make `activityBar.foreground` light and leave `activityBar.activeBackground`
   out: the theme task needs an accent fallback for the active-view hexagon and a readable icon on it.
+
+## Files
+
+- `drive.mjs` runs use the real app data folder: opening a folder adds it to
+  `%APPDATA%/io.github.nikitaberezhnyj.nubide/recent.json`, so remove test entries afterwards.
+- The read-only `<pre>` in `EditorArea.svelte` is a stopgap until Monaco and tabs replace it.
+- Nothing can be unsaved yet: the editing task has to add the unsaved-changes prompt, using the
+  same modal as the delete confirmation (`ask` in `workspace.svelte.ts`).
