@@ -16,9 +16,11 @@
     scale = Math.min(16, Math.max(0.1, current * factor));
   }
 
+  // A pinch on a touchpad arrives as a wheel with Ctrl, in many small steps.
   function wheel(event: WheelEvent) {
+    if (!event.ctrlKey) return;
     event.preventDefault();
-    if (event.deltaY) zoom(event.deltaY < 0 ? 1.25 : 0.8);
+    zoom(Math.exp(-Math.max(-25, Math.min(25, event.deltaY)) / 100));
   }
 
   // By the physical key, so that any keyboard layout works.
