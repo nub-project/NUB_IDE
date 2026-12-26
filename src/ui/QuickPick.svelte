@@ -39,12 +39,16 @@
   const page = 10;
   const rows = $derived(rank(query, items, (item) => item.text, 100));
   // Reassigned by the keyboard and the mouse, and back to the top when the rows change.
-  let active = $derived.by(() =>
-    Math.max(
-      rows.findIndex(({ item }) => item === current),
-      0,
-    ),
-  );
+  let active = $derived.by(() => {
+    void rows;
+    // With a query the best match comes first, whatever is current.
+    return query
+      ? 0
+      : Math.max(
+          rows.findIndex(({ item }) => item === current),
+          0,
+        );
+  });
   let dialog: HTMLDialogElement;
 
   function show(element: HTMLDialogElement) {

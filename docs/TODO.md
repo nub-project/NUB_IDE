@@ -52,7 +52,7 @@
 
 ## feat: themes and interface languages
 
-- [ ] feat: add the fifteen NUB themes and a theme picker
+- [x] feat: add the fifteen NUB themes and a theme picker
   - Do: convert the old CSS themes (see docs/SPEC.md) to VS Code theme JSON in one built-in extension with full interface and token colours; a test checks every theme defines the required keys and main text contrast of 4.5:1; picker command with live preview.
   - Done when: every theme is readable in the editor, tree, tabs, panels and terminal area; screenshots checked.
   - Check: `npx vitest run src/core/bundled-themes && npm run check`
