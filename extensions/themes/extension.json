@@ -25,7 +25,7 @@
       {
         "id": "basil",
         "label": "%basil%",
-        "uiTheme": "vs",
+        "uiTheme": "vs-dark",
         "path": "basil.json"
       },
       {
