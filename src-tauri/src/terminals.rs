@@ -202,7 +202,17 @@ mod tests {
     impl Session {
         fn start() -> Session {
             #[cfg(windows)]
-            let command = shell().0;
+            let command = {
+                let mut command = shell().0;
+                // Without PSReadLine, what the tests type stays out of the user's history.
+                command.args([
+                    "-NoProfile",
+                    "-NoExit",
+                    "-Command",
+                    "Remove-Module PSReadLine",
+                ]);
+                command
+            };
             #[cfg(not(windows))]
             let command = CommandBuilder::new("/bin/sh");
             let terminals = Terminals::default();
