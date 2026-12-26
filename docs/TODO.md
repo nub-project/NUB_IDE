@@ -45,7 +45,7 @@
   - Do: Rust spawns the server (executable from `pathSetting`, else `PATH`, `.cmd` handled, cwd is the home folder, version checked against `minVersion`) and relays framed JSON-RPC; a small LSP client in `src/core/lsp` with Monaco providers for diagnostics, hover, definition (opens other files), formatting, completion and symbols, each only when the server offers it; positions are UTF-16, test with Cyrillic text; a crashed or missing server gives a clear message and is stopped with the app.
   - Done when: client tests pass against a fake server and `python ../Udav/tools/udav.py lsp` through a wrapper shows a diagnostic in the running app.
   - Check: `npx vitest run src/core/lsp && npm run check`
-- [ ] feat: add the Nickel, Udav and Basil extensions
+- [x] feat: add the Nickel, Udav and Basil extensions
   - Do: grammars, snippets, language configurations and icons are already in `extensions/`; write the manifests with `languageServers`, `runners` (`nickel ${file}`, `udav ${file}`, `basil ${file}`), path settings, minimum versions and file icons; a test loads all three manifests; a test or scan asserts that `src/` and `src-tauri/src/` contain no language name.
   - Done when: in the running app each of the three languages is highlighted and shows diagnostics, hover and formatting with the compilers from docs/PROGRESS.md.
   - Check: `npx vitest run src/core/bundled-languages && npm run check`
