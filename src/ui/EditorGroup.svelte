@@ -59,7 +59,12 @@
   {/if}
   {#if active?.image !== undefined}
     {#key active.image}
-      <ImageView url={active.image} name={documentName(active)} {label} />
+      <ImageView
+        url={active.image}
+        name={documentName(active)}
+        {label}
+        active={workspace.groups.focused === group.id}
+      />
     {/key}
   {:else if active}
     <CodeEditor id={active.id} group={group.id} {label} />

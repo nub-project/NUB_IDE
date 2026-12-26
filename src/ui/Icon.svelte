@@ -7,7 +7,6 @@
     panel: "M3 4h18v16H3zM3 14h18",
     close: "M6 6l12 12M18 6L6 18",
     plus: "M12 5v14M5 12h14",
-    minus: "M5 12h14",
     play: "M7 4.5l12 7.5-12 7.5z",
     error: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6",
     warning: "M12 4l9 16H3zM12 10v4M12 17h.01",

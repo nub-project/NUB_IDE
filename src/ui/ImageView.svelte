@@ -1,20 +1,14 @@
 <script lang="ts">
   import { t } from "../core/i18n";
-  import Icon from "./Icon.svelte";
 
-  let { url, name, label }: { url: string; name: string; label: string } = $props();
+  let { url, name, label, active }: { url: string; name: string; label: string; active: boolean } =
+    $props();
 
   let size = $state<{ width: string; height: string }>();
   let broken = $state(false);
   let picture = $state<HTMLImageElement>();
   // The share of the real size; without it the picture fits the view.
   let scale = $state<number>();
-  // What a fitted picture is shown at, measured from the picture itself.
-  let shownWidth = $state(0);
-
-  const percent = $derived(
-    Math.round((scale ?? (size ? shownWidth / Number(size.width) : 1)) * 100),
-  );
 
   function zoom(factor: number) {
     if (!picture || !size) return;
@@ -23,15 +17,27 @@
   }
 
   function wheel(event: WheelEvent) {
-    if (!event.ctrlKey) return;
     event.preventDefault();
-    zoom(event.deltaY < 0 ? 1.25 : 0.8);
+    if (event.deltaY) zoom(event.deltaY < 0 ? 1.25 : 0.8);
+  }
+
+  // By the physical key, so that any keyboard layout works.
+  function keydown(event: KeyboardEvent) {
+    if (!active || !event.ctrlKey || event.altKey) return;
+    if ((event.target as Element).closest("input, textarea, [data-panel]")) return;
+    if (event.code === "Equal" || event.code === "NumpadAdd") zoom(1.25);
+    else if (event.code === "Minus" || event.code === "NumpadSubtract") zoom(0.8);
+    else if (event.code === "Digit0" || event.code === "Numpad0") scale = undefined;
+    else return;
+    event.preventDefault();
   }
 
   function loaded({ naturalWidth, naturalHeight }: HTMLImageElement) {
     size = { width: String(naturalWidth), height: String(naturalHeight) };
   }
 </script>
+
+<svelte:window onkeydown={keydown} />
 
 <figure aria-label={label}>
   {#if broken}
@@ -40,7 +46,6 @@
     <div class={{ zoomed: scale !== undefined }} onwheel={wheel}>
       <img
         bind:this={picture}
-        bind:clientWidth={shownWidth}
         src={url}
         alt={name}
         style:width={scale && size ? `${Number(size.width) * scale}px` : undefined}
@@ -48,35 +53,7 @@
         onerror={() => (broken = true)}
       />
     </div>
-    <figcaption>
-      {#if size}
-        <span>{t("image.size", size)}</span>
-        <button
-          type="button"
-          aria-label={t("image.zoomOut")}
-          title={t("image.zoomOut")}
-          onclick={() => zoom(0.8)}
-        >
-          <Icon name="minus" size={14} />
-        </button>
-        <button
-          type="button"
-          class="percent"
-          title={t(scale === undefined ? "image.actualSize" : "image.fit")}
-          onclick={() => (scale = scale === undefined ? 1 : undefined)}
-        >
-          {percent}%
-        </button>
-        <button
-          type="button"
-          aria-label={t("image.zoomIn")}
-          title={t("image.zoomIn")}
-          onclick={() => zoom(1.25)}
-        >
-          <Icon name="plus" size={14} />
-        </button>
-      {/if}
-    </figcaption>
+    <figcaption>{size ? t("image.size", size) : ""}</figcaption>
   {/if}
 </figure>
 
@@ -126,33 +103,8 @@
     margin: auto;
   }
 
-  button {
-    display: grid;
-    place-items: center;
-    min-width: 24px;
-    height: 20px;
-    border-radius: 3px;
-  }
-
-  button:hover {
-    background: var(--list-hoverBackground);
-    color: var(--foreground);
-  }
-
-  .percent {
-    min-width: 48px;
-  }
-
-  figcaption span {
-    margin-right: 8px;
-  }
-
   figcaption {
-    display: flex;
     flex: none;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
     min-height: 20px;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
