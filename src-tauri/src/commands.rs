@@ -30,6 +30,11 @@ pub fn write_file(path: PathBuf, contents: String) -> Result<()> {
 }
 
 #[tauri::command(async)]
+pub fn resolve_inside(folder: PathBuf, relative: String) -> Result<String> {
+    files::resolve_inside(&folder, &relative)
+}
+
+#[tauri::command(async)]
 pub fn create_file(parent: PathBuf, name: String) -> Result<String> {
     files::create_file(&parent, &name)
 }

@@ -139,6 +139,18 @@ pub fn write_file(path: &Path, contents: &str) -> Result<()> {
     fs::write(path, contents).map_err(|error| FileError::io(path, error))
 }
 
+/// The real location of `relative`, which must not leave `folder`, not even through a link.
+pub fn resolve_inside(folder: &Path, relative: &str) -> Result<String> {
+    let root = fs::canonicalize(folder).map_err(|error| FileError::io(folder, error))?;
+    let mut path = root.clone();
+    path.extend(relative.split('/'));
+    let real = fs::canonicalize(&path).map_err(|error| FileError::io(&path, error))?;
+    if !real.starts_with(&root) {
+        return Err(FileError::other(&path, "leads outside its folder"));
+    }
+    Ok(text(&real))
+}
+
 fn child(parent: &Path, name: &str) -> Result<PathBuf> {
     let forbidden = |c: char| {
         c == '/' || c == '\0' || (cfg!(windows) && (c < ' ' || r#"\<>:"|?*"#.contains(c)))
@@ -268,6 +280,18 @@ mod tests {
         let dir = folder(&[]);
         let path = dir.path().join("no").join("a.txt");
         assert_eq!(kind(write_file(&path, "x")), ErrorKind::NotFound);
+    }
+
+    #[test]
+    fn resolves_only_what_stays_inside_the_folder() {
+        let dir = folder(&[("secret", b"")]);
+        let root = dir.path().join("extension");
+        fs::create_dir_all(root.join("sub")).unwrap();
+        fs::write(root.join("sub/a.json"), "{}").unwrap();
+        let resolved = resolve_inside(&root, "sub/a.json").unwrap();
+        assert_eq!(read_file(Path::new(&resolved)).unwrap(), "{}");
+        assert_eq!(kind(resolve_inside(&root, "../secret")), ErrorKind::Other);
+        assert_eq!(kind(resolve_inside(&root, "no.json")), ErrorKind::NotFound);
     }
 
     #[test]
