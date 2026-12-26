@@ -116,6 +116,13 @@ describe("the example extension", () => {
 });
 
 describe("the worker", () => {
+  test("cannot send messages of its own making", async () => {
+    const { workers, extensions } = setUp("");
+    extensions.update([extension("a", [])]);
+    await settle();
+    expect(workers[0]!.scope.postMessage).toBeUndefined();
+  });
+
   test("is left without the network at every level", async () => {
     const { workers, extensions } = setUp("");
     extensions.update([extension("a", [])]);

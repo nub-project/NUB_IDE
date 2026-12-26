@@ -4,7 +4,8 @@
   const post = scope.postMessage.bind(scope);
   const listen = scope.addEventListener.bind(scope);
 
-  // The CSP lets a page reach the backend, and a nested worker would get these back.
+  // The CSP lets a page reach the backend, and a nested worker would get these back. A raw
+  // `postMessage` could answer the pings for a loop that floods the editor.
   for (const name of [
     "fetch",
     "XMLHttpRequest",
@@ -18,6 +19,7 @@
     "indexedDB",
     "caches",
     "navigator",
+    "postMessage",
   ]) {
     for (let at = scope; at; at = Object.getPrototypeOf(at)) delete at[name];
     Object.defineProperty(scope, name, { value: undefined });
