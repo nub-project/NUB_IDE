@@ -1,0 +1,21 @@
+{
+  "app.name": "NUB IDE",
+  "activityBar.label": "Views",
+  "view.explorer": "Explorer",
+  "view.search": "Search",
+  "view.extensions": "Extensions",
+  "explorer.empty": "No folder is open.",
+  "search.empty": "Open a folder to search in it.",
+  "extensions.empty": "No extensions are loaded.",
+  "sideBar.resize": "Resize side bar",
+  "editor.label": "Editor",
+  "panel.label": "Panel",
+  "panel.resize": "Resize panel",
+  "panel.terminal": "Terminal",
+  "panel.problems": "Problems",
+  "terminal.empty": "No terminal is running.",
+  "problems.empty": "No problems have been reported.",
+  "command.toggleSideBar": "Toggle side bar",
+  "command.togglePanel": "Toggle panel",
+  "statusBar.noFolder": "No folder open"
+}
