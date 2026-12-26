@@ -136,8 +136,7 @@ solarized-dark, solarized-light, standard-dark, standard-light, tomorrow, udav, 
   Стеження за файлами: `notify`.
 - Увесь доступ до диска та процесів іде через власні команди Rust; помилки повертаються у фронтенд.
 - CSP задано, `identifier` власний (не `com.tauri.dev`).
-- Шрифти: Fixel (інтерфейс), Cascadia Code (код). Іконка: `../assets/icon` у теці NUB Project
-  (скопіювати в репозиторій).
+- Шрифти: Fixel (інтерфейс), Cascadia Code (код). Іконка застосунку: `assets/icon.svg`
 - Артефакти релізу за скілом `ci` (набір GUI): `nub-ide-v<version>-windows-x64-setup.exe`,
   `-windows-x64.zip` (portable), `-linux-x64.AppImage`, `.deb`, `.rpm`. Перевірки йдуть на одному
   Linux-раннері; macOS-рядків немає.
