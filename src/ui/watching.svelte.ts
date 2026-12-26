@@ -128,7 +128,9 @@ function failed(error: unknown): void {
 function setWatched(): Promise<void> {
   const root = workspace.tree?.root;
   const others = outsideFolders(workspace.documents.list, root);
-  return watching!.then(() => backend.setWatched(root ?? null, others)).catch(failed);
+  // Chained, so that an older set of folders never lands after a newer one.
+  watching = watching!.then(() => backend.setWatched(root ?? null, others)).catch(failed);
+  return watching;
 }
 
 /** For an effect: it reads the folder and the paths of the documents. */
