@@ -1,0 +1,48 @@
+import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import type { Entry, FileSystem } from "../core/explorer";
+import { t, type MessageKey } from "../core/i18n";
+
+export const backend = {
+  listDir: (path: string) => invoke<Entry[]>("list_dir", { path }),
+  listFiles: (path: string) =>
+    invoke<{ files: string[]; truncated: boolean }>("list_files", { path }),
+  readFile: (path: string) => invoke<string>("read_file", { path }),
+  writeFile: (path: string, contents: string) => invoke<void>("write_file", { path, contents }),
+  createFile: (parent: string, name: string) => invoke<string>("create_file", { parent, name }),
+  createDir: (parent: string, name: string) => invoke<string>("create_dir", { parent, name }),
+  rename: (path: string, name: string) => invoke<string>("rename", { path, name }),
+  moveToTrash: (path: string) => invoke<void>("move_to_trash", { path }),
+  pickFolder: () => invoke<string | null>("pick_folder"),
+  pickFile: () => invoke<string | null>("pick_file"),
+  pickSavePath: (folder: string | null, name: string) =>
+    invoke<string | null>("pick_save_path", { folder, name }),
+  onCloseRequested: (confirm: () => Promise<boolean>) =>
+    getCurrentWindow().onCloseRequested(async (event) => {
+      if (!(await confirm())) event.preventDefault();
+    }),
+  launchTarget: () => invoke<Entry | null>("launch_target"),
+  recentFolders: () => invoke<string[]>("recent_folders"),
+  rememberFolder: (path: string) => invoke<string[]>("remember_folder", { path }),
+  forgetFolder: (path: string) => invoke<string[]>("forget_folder", { path }),
+} satisfies FileSystem & Record<string, unknown>;
+
+interface FileError {
+  kind: "notFound" | "exists" | "denied" | "invalidName" | "binary" | "encoding" | "other";
+  path: string;
+  message: string;
+}
+
+const isFileError = (error: unknown): error is FileError =>
+  typeof error === "object" && error !== null && "kind" in error && "path" in error;
+
+export function isNotFound(error: unknown): boolean {
+  return isFileError(error) && error.kind === "notFound";
+}
+
+export function describeError(error: unknown): string {
+  if (!isFileError(error)) return t("error.unexpected", { message: String(error) });
+  const key: MessageKey = `error.${error.kind}`;
+  const name = error.path.split(/[\\/]/).filter(Boolean).at(-1) ?? error.path;
+  return t(key, { name, message: error.message });
+}

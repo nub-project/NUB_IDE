@@ -11,18 +11,18 @@
 
 ## feat: editing core
 
-- [ ] feat: add the workbench layout and interface strings
+- [x] feat: add the workbench layout and interface strings
   - Do: activity bar (Explorer, Search, Extensions), resizable and hideable side bar, editor area, resizable bottom panel, status bar; a command registry that menus, buttons and shortcuts all use; shortcuts matched by `KeyboardEvent.code`; `t()` with an English catalogue; theme variables with one temporary dark palette; Fixel and Cascadia Code bundled. Load `design-registry` and `impeccable`: conventional IDE layout, its own visual identity, not a VS Code copy. Record the look in the registry row "NUB IDE".
   - Done when: the empty workbench looks finished, panels resize and toggle with `Ctrl+B` and `` Ctrl+` `` on both English and Ukrainian layouts.
-- [ ] feat: open a folder and manage files in the explorer
+- [x] feat: open a folder and manage files in the explorer
   - Do: Rust commands for listing, reading, writing, creating, renaming, moving to trash, all returning errors; open-folder dialog and recent folders; lazy tree with context menu and keyboard navigation; errors shown to the user; a file or folder path given as a launch argument is opened (native dialogs cannot be driven by `tools/drive.mjs`); delete and unsaved-changes prompts are in-app modals.
   - Done when: a real folder can be browsed and files created, renamed and deleted; Rust tests cover the file commands including failures.
-- [ ] feat: edit files in Monaco with tabs and safe saving
+- [x] feat: edit files in Monaco with tabs and safe saving
   - Do: a document model in `src/core/documents` (dirty state, encoding, line endings, BOM) with tests; tabs; open, save, save as, new untitled file; refuse binary and non-UTF-8 files with a message; prompt before closing a dirty tab, folder or window; a failed save keeps the tab dirty and says why.
   - Do: verify the editor, its workers and wasm in the BUILT app too, not only in dev: the production CSP differs.
   - Done when: several files can be edited in parallel and saved without changing line endings.
   - Check: `npx vitest run src/core/documents && npm run check`
-- [ ] feat: add the command palette, quick open and keyboard shortcuts
+- [x] feat: add the command palette, quick open and keyboard shortcuts
   - Do: palette and quick-pick over the command registry (extension commands join it later); `Ctrl+P` fuzzy file search respecting `.gitignore`; all shortcuts from docs/SPEC.md, also inside Monaco and also on the Ukrainian layout.
   - Done when: every listed shortcut works with `KeyboardEvent.key` values of both layouts.
   - Check: `npx vitest run src/core/keybindings && npm run check`

@@ -1,0 +1,32 @@
+/* Temporary palette. Names follow VS Code colour ids so that theme files can drive them. */
+:root {
+  color-scheme: dark;
+  --foreground: #e4e6f3;
+  --descriptionForeground: #a6abc9;
+  --focusBorder: #3ac9b0;
+  --selection-background: #3ac9b055;
+  --errorForeground: #f0695c;
+  --editorWarning-foreground: #f2bd5c;
+  --activityBar-background: #14172b;
+  --activityBar-foreground: #0c1f22;
+  --activityBar-inactiveForeground: #969cbf;
+  --activityBar-activeBackground: #3ac9b0;
+  --sideBar-background: #1a1e35;
+  --editor-background: #21253f;
+  --panel-background: #1a1e35;
+  --panel-border: #2f3456;
+  --statusBar-background: #14172b;
+  --statusBar-foreground: #a6abc9;
+  --list-hoverBackground: #2a2f4d;
+  --list-activeSelectionBackground: #215c63;
+  --list-inactiveSelectionBackground: #313757;
+  --input-background: #14172b;
+  --menu-background: #262b49;
+  --menu-border: #3b4168;
+  --widget-shadow: #00000066;
+  --button-background: #3ac9b0;
+  --button-foreground: #0c1f22;
+  --button-secondaryBackground: #353b60;
+  --inputValidation-errorBackground: #4a2433;
+  --scrollbarSlider-background: #5a618c66;
+}

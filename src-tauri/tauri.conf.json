@@ -11,7 +11,17 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{ "title": "NUB IDE", "width": 1200, "height": 800 }],
+    "windows": [
+      {
+        "title": "NUB IDE",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 640,
+        "minHeight": 400,
+        "theme": "Dark",
+        "backgroundColor": "#21253f"
+      }
+    ],
     "security": {
       "csp": {
         "default-src": "'self'",

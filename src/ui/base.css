@@ -25,6 +25,51 @@
 }
 
 :root {
-  color-scheme: dark;
   font-family: "Fixel", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--editor-background);
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.4;
+  user-select: none;
+  cursor: default;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 1px solid var(--focusBorder);
+  outline-offset: -1px;
+}
+
+::selection {
+  background: var(--selection-background);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbarSlider-background) transparent;
 }
