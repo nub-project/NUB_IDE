@@ -1,0 +1,29 @@
+<script lang="ts" module>
+  const paths = {
+    explorer: "M9 3h7l4 4v10H9zM15 3v5h5M9 7H4v14h11v-4",
+    search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21",
+    extensions: "M4 4h7v7H4zM4 13h7v7H4zM13 13h7v7h-7zM16.5 2.5l5 5-5 5-5-5z",
+    sideBar: "M3 4h18v16H3zM9 4v16",
+    panel: "M3 4h18v16H3zM3 14h18",
+    close: "M6 6l12 12M18 6L6 18",
+  };
+  export type IconName = keyof typeof paths;
+</script>
+
+<script lang="ts">
+  let { name, size = 20 }: { name: IconName; size?: number } = $props();
+</script>
+
+<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+  <path d={paths[name]} />
+</svg>
+
+<style>
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+</style>
