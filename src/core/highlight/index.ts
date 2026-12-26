@@ -6,7 +6,7 @@ import {
 import { createOnigurumaEngine } from "@shikijs/engine-oniguruma";
 import { baseName } from "../explorer";
 import type { Contributions, Extension } from "../extensions";
-import { fail } from "../extensions/manifest";
+import { fail, localize } from "../extensions/manifest";
 import { languageConfiguration } from "./configuration";
 import { isObject, parseObject } from "./json";
 import { mergeLanguages, type Language } from "./languages";
@@ -15,7 +15,7 @@ import { theme, type Theme } from "./theme";
 
 export { languageFor, plainText, type Language } from "./languages";
 export type { Snippet } from "./snippets";
-export { theme, type Theme } from "./theme";
+export { theme, type Theme, type ThemeType } from "./theme";
 
 export interface FileProblem {
   extension: string;
@@ -28,23 +28,24 @@ export interface Highlighting {
   configurations: Map<string, Record<string, unknown>>;
   snippets: Map<string, Snippet[]>;
   highlighter: HighlighterCore;
-  /** The name the highlighter knows the theme by. */
-  themeName: string;
-  theme: Theme;
+  themes: LoadedTheme[];
   problems: FileProblem[];
 }
 
-// Monaco accepts only letters, digits and hyphens.
-const themeName = "nub-theme";
+export interface LoadedTheme {
+  /** What the settings store. */
+  id: string;
+  label: string;
+  /** What the highlighter knows the theme by; Monaco accepts only letters, digits and hyphens. */
+  name: string;
+  theme: Theme;
+}
 
-/** Loads what the extensions contribute to the editor; a broken file is reported and skipped. */
-export async function loadHighlighting(
-  files: { readFile(path: string): Promise<string> },
-  contributions: Contributions,
-): Promise<Highlighting> {
-  const problems: FileProblem[] = [];
+type Files = { readFile(path: string): Promise<string> };
 
-  async function use<T>(
+/** Reads a contributed file; a broken one goes to `problems` and gives nothing. */
+function reader(files: Files, problems: FileProblem[]) {
+  return async function use<T>(
     { extension }: { extension: Extension },
     path: string,
     read: (json: Record<string, unknown>) => T | Promise<T>,
@@ -56,7 +57,33 @@ export async function loadHighlighting(
       problems.push({ extension: baseName(extension.folder), file, error });
       return undefined;
     }
+  };
+}
+
+/** By language. Their `%key%` strings follow the locale the extensions were loaded in. */
+export async function loadSnippets(
+  files: Files,
+  contributed: Contributions["snippets"],
+  problems: FileProblem[] = [],
+): Promise<Map<string, Snippet[]>> {
+  const use = reader(files, problems);
+  const found = new Map<string, Snippet[]>();
+  for (const item of contributed) {
+    const read = await use(item, item.path, (json) =>
+      snippets(localize(json, item.extension.messages) as Record<string, unknown>),
+    );
+    found.set(item.language, [...(found.get(item.language) ?? []), ...(read ?? [])]);
   }
+  return found;
+}
+
+/** Loads what the extensions contribute to the editor; a broken file is reported and skipped. */
+export async function loadHighlighting(
+  files: Files,
+  contributions: Contributions,
+): Promise<Highlighting> {
+  const problems: FileProblem[] = [];
+  const use = reader(files, problems);
 
   const configurations = new Map<string, Record<string, unknown>>();
   for (const language of contributions.languages) {
@@ -65,33 +92,28 @@ export async function loadHighlighting(
     if (found) configurations.set(language.id, found);
   }
 
-  const bySnippetLanguage = new Map<string, Snippet[]>();
-  for (const item of contributions.snippets) {
-    const found = (await use(item, item.path, snippets)) ?? [];
-    bySnippetLanguage.set(item.language, [
-      ...(bySnippetLanguage.get(item.language) ?? []),
-      ...found,
-    ]);
-  }
+  const bySnippetLanguage = await loadSnippets(files, contributions.snippets, problems);
 
-  // The first theme that can be read is the default one.
-  let chosen: Theme | undefined;
+  const themes: LoadedTheme[] = [];
   for (const item of contributions.themes) {
+    const id = item.id ?? item.label;
+    if (themes.some((loaded) => loaded.id === id)) continue;
     const type = item.uiTheme === "vs" || item.uiTheme === "hc-light" ? "light" : "dark";
-    chosen = await use(item, item.path, (json) => theme(type, json));
-    if (chosen) break;
+    const found = await use(item, item.path, (json) => theme(type, json));
+    if (found) {
+      themes.push({ id, label: item.label, name: `theme-${themes.length}`, theme: found });
+    }
   }
-  chosen ??= theme("dark");
 
+  // All at once: `shikiToMonaco` defines only the themes the highlighter holds when it is called.
+  const registered = themes.length ? themes : [{ name: "theme-0", theme: theme("dark") }];
   const highlighter = await createHighlighterCore({
-    themes: [
-      {
-        name: themeName,
-        type: chosen.type,
-        colors: chosen.colors,
-        tokenColors: chosen.tokenColors,
-      },
-    ],
+    themes: registered.map(({ name, theme: { type, colors, tokenColors } }) => ({
+      name,
+      type,
+      colors,
+      tokenColors,
+    })),
     langs: [],
     engine: createOnigurumaEngine(import("@shikijs/engine-oniguruma/wasm-inlined")),
   });
@@ -121,8 +143,7 @@ export async function loadHighlighting(
     configurations,
     snippets: bySnippetLanguage,
     highlighter,
-    themeName,
-    theme: chosen,
+    themes,
     problems,
   };
 }

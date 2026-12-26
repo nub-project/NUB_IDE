@@ -2,7 +2,7 @@
   "name": "nub-udav",
   "version": "1.0.0",
   "displayName": "Udav",
-  "description": "Highlighting, snippets and language server for Udav",
+  "description": "%description%",
   "icon": "icon.png",
   "contributes": {
     "languages": [
@@ -40,7 +40,7 @@
         "udav.path": {
           "type": "string",
           "default": "",
-          "description": "Path to the `udav` executable. Empty means `udav` from `PATH`."
+          "description": "%path%"
         }
       }
     },

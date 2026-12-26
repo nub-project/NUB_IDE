@@ -29,6 +29,8 @@ export const backend = {
     getCurrentWindow().onCloseRequested(async (event) => {
       if (!(await confirm())) event.preventDefault();
     }),
+  // The native title bar.
+  setWindowTheme: (theme: "light" | "dark") => getCurrentWindow().setTheme(theme),
   settingsPath: () => invoke<string>("settings_path"),
   launchTarget: () => invoke<Entry | null>("launch_target"),
   recentFolders: () => invoke<string[]>("recent_folders"),

@@ -120,7 +120,7 @@ test("an extension's grammar is coloured by its theme and a broken file is repor
   const found = await loadHighlighting(files, registry.contributions);
   const { tokens } = found.highlighter.codeToTokens("якщо x", {
     lang: "toy",
-    theme: found.themeName,
+    theme: found.themes[0]!.name,
   });
   expect(tokens[0]![0]).toMatchObject({ content: "якщо", color: "#FF0000" });
   expect(found.configurations.get("toy")).toEqual({ comments: { lineComment: "#" } });

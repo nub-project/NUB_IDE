@@ -17,9 +17,9 @@ import {
 } from "../core/documents";
 import * as explorer from "../core/explorer";
 import type { Registry } from "../core/extensions";
-import { languageFor, type Language } from "../core/highlight";
+import { languageFor, loadSnippets, type Language, type LoadedTheme } from "../core/highlight";
 import { t } from "../core/i18n";
-import type { Value } from "../core/settings";
+import { languageField, themeField, valueOf, type Value } from "../core/settings";
 import { alreadyExists, backend, describeError, isNotFound } from "./backend";
 import {
   content,
@@ -28,13 +28,17 @@ import {
   focusEditor,
   reveal,
   snapshot,
+  setEditorTheme,
   setHighlighting,
   setLanguage,
+  setSnippets,
   version,
   type Target,
 } from "./editor";
-import { loadInstalledExtensions } from "./extensions";
+import { brokenFile, files, loadInstalledExtensions, type Icons } from "./extensions";
+import { startLanguage, useLanguage } from "./language.svelte";
 import { createEditorServers } from "./lsp";
+import { picker } from "./picker.svelte";
 import { flushSettings, loadSettings, settings, writeSetting } from "./settings.svelte";
 import { applyTheme } from "./theme";
 
@@ -63,7 +67,8 @@ export const workspace = $state({
   recent: [] as string[],
   extensions: undefined as Registry | undefined,
   languages: [] as Language[],
-  icons: new Map<string, string>(),
+  icons: new Map() as Icons,
+  themes: [] as LoadedTheme[],
   question: undefined as Question | undefined,
   notice: undefined as string | undefined,
 });
@@ -362,16 +367,61 @@ async function loadRegistry(): Promise<void> {
   const earlier = workspace.notice;
   let problems: string[] = [];
   await attempt(async () => {
-    const loaded = await loadInstalledExtensions();
-    problems = loaded.problems;
-    workspace.extensions = loaded.registry;
-    applyTheme(loaded.highlighting.theme);
+    const { locale, registry, problems: packProblems } = await startLanguage();
+    const loaded = await loadInstalledExtensions(registry);
+    problems = [...loaded.problems, ...packProblems.map(brokenFile)];
+    shownLocale = locale;
+    workspace.extensions = registry;
     setHighlighting(loaded.highlighting);
+    workspace.themes = loaded.highlighting.themes;
     workspace.languages = loaded.highlighting.languages;
     workspace.icons = loaded.icons;
   });
   const notices = new Set([earlier, workspace.notice, ...problems].filter(Boolean));
   workspace.notice = [...notices].join("\n") || undefined;
+}
+
+let shownLocale: string | undefined;
+
+/** Applies a changed interface language to everything except Monaco's own strings. */
+export async function syncLanguage(): Promise<void> {
+  const field = languageField(workspace.extensions?.contributions.localizations ?? []);
+  const wanted = valueOf(field, settings.stored) as string;
+  if (!workspace.extensions || wanted === shownLocale) return;
+  shownLocale = wanted;
+  await attempt(async () => {
+    const { registry, problems } = await useLanguage(wanted);
+    const snippets = await loadSnippets(files, registry.contributions.snippets);
+    workspace.extensions = registry;
+    workspace.themes = workspace.themes.map((loaded) => {
+      const found = registry.contributions.themes.find(
+        ({ id, label }) => (id ?? label) === loaded.id,
+      );
+      return { ...loaded, label: found?.label ?? loaded.label };
+    });
+    setSnippets(snippets);
+    if (problems.length) workspace.notice = problems.map(brokenFile).join("\n");
+  });
+}
+
+export function activeTheme(): LoadedTheme | undefined {
+  const field = themeField(workspace.themes);
+  const id = valueOf(field, { [field.key]: picker.themePreview ?? settings.stored[field.key] });
+  return workspace.themes.find((known) => known.id === id);
+}
+
+export function syncTheme(): void {
+  const active = activeTheme();
+  if (!active) return;
+  applyTheme(active.theme);
+  setEditorTheme(active.name);
+  void backend.setWindowTheme(active.theme.type);
+}
+
+export async function chooseTheme(id: string): Promise<void> {
+  picker.themePreview = id;
+  await saveSetting(themeField(workspace.themes).key, id);
+  picker.themePreview = undefined;
 }
 
 export async function activate(entry: explorer.Entry): Promise<void> {

@@ -2,7 +2,7 @@
   "name": "nub-basil",
   "version": "1.0.0",
   "displayName": "Basil",
-  "description": "Highlighting, snippets and language server for Basil",
+  "description": "%description%",
   "icon": "icon.png",
   "contributes": {
     "languages": [
@@ -40,7 +40,7 @@
         "basil.path": {
           "type": "string",
           "default": "",
-          "description": "Path to the `basil` executable. Empty means `basil` from `PATH`."
+          "description": "%path%"
         }
       }
     },

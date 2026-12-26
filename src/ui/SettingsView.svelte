@@ -1,10 +1,30 @@
 <script lang="ts">
   import { t, type MessageKey } from "../core/i18n";
-  import { editorFields, extensionSections, valueOf, type Field } from "../core/settings";
+  import {
+    editorFields,
+    extensionSections,
+    languageField,
+    themeField,
+    valueOf,
+    type Field,
+  } from "../core/settings";
   import { settings } from "./settings.svelte";
   import { openSettingsFile, saveSetting, workspace } from "./workspace.svelte";
 
   const sections: { title: string; fields: (Field & { label: string })[] }[] = $derived([
+    {
+      title: t("settings.appearance"),
+      fields: [
+        ...(workspace.themes.length
+          ? [{ ...themeField(workspace.themes), label: t("setting.workbench.colorTheme") }]
+          : []),
+        {
+          ...languageField(workspace.extensions?.contributions.localizations ?? []),
+          label: t("setting.workbench.language"),
+          description: t("setting.workbench.language.restart"),
+        },
+      ],
+    },
     {
       title: t("settings.editor"),
       fields: editorFields.map((field) => ({
@@ -72,7 +92,7 @@
                 onchange={(event) => change(field, event.currentTarget)}
               >
                 {#each field.options as option (option)}
-                  <option value={option}>{option}</option>
+                  <option value={option}>{field.labels?.[option] ?? option}</option>
                 {/each}
               </select>
             {:else}

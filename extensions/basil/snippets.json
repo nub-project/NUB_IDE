@@ -1,35 +1,35 @@
 {
   "Variable": {
     "prefix": "змінна",
-    "description": "Variable",
+    "description": "%snippet.variable%",
     "body": [
       "ЗМІННА ${1:назва} = ${0:0}"
     ]
   },
   "Print": {
     "prefix": "друкуй",
-    "description": "Print",
+    "description": "%snippet.print%",
     "body": [
       "ДРУКУЙ(${0:\"Привіт\"})"
     ]
   },
   "Read a line": {
     "prefix": "запитай",
-    "description": "Read a line",
+    "description": "%snippet.read-a-line%",
     "body": [
       "ЗМІННА ${0:рядок} = ЗАПИТАЙ()"
     ]
   },
   "Read a number": {
     "prefix": "запитайчисло",
-    "description": "Read a number",
+    "description": "%snippet.read-a-number%",
     "body": [
       "ЗМІННА ${0:число} = ЦІЛЕ(ЗАПИТАЙ())"
     ]
   },
   "Function": {
     "prefix": "функція",
-    "description": "Function",
+    "description": "%snippet.function%",
     "body": [
       "ФУНКЦІЯ ${1:назва}(${2:параметр})",
       "\tПОВЕРНИ ${0:параметр}",
@@ -38,14 +38,14 @@
   },
   "One-line function": {
     "prefix": "функціястрілка",
-    "description": "One-line function",
+    "description": "%snippet.one-line-function%",
     "body": [
       "ФУНКЦІЯ ${1:назва}(${2:х}) -> ${0:х}"
     ]
   },
   "If": {
     "prefix": "якщо",
-    "description": "If",
+    "description": "%snippet.if%",
     "body": [
       "ЯКЩО ${1:ПРАВДА} ТОДІ",
       "\t${0:ДРУКУЙ(\"так\")}",
@@ -54,7 +54,7 @@
   },
   "If / else": {
     "prefix": "якщоінакше",
-    "description": "If / else",
+    "description": "%snippet.if-else%",
     "body": [
       "ЯКЩО ${1:ПРАВДА} ТОДІ",
       "\t${2:ДРУКУЙ(\"так\")}",
@@ -65,7 +65,7 @@
   },
   "If / else if / else": {
     "prefix": "а_якщо",
-    "description": "If / else if / else",
+    "description": "%snippet.if-else-if-else%",
     "body": [
       "ЯКЩО ${1:ПРАВДА} ТОДІ",
       "\t${2:ДРУКУЙ(1)}",
@@ -78,7 +78,7 @@
   },
   "Counting loop": {
     "prefix": "для",
-    "description": "Counting loop",
+    "description": "%snippet.counting-loop%",
     "body": [
       "ДЛЯ ${1:і} = ${2:0} ДО ${3:10} ТОДІ",
       "\t${0:ДРУКУЙ(і)}",
@@ -87,7 +87,7 @@
   },
   "Counting loop with a step": {
     "prefix": "длякрок",
-    "description": "Counting loop with a step",
+    "description": "%snippet.counting-loop-with-a-step%",
     "body": [
       "ДЛЯ ${1:і} = ${2:0} ДО ${3:10} КРОК ${4:2} ТОДІ",
       "\t${0:ДРУКУЙ(і)}",
@@ -96,7 +96,7 @@
   },
   "Loop over a list or a string": {
     "prefix": "длясеред",
-    "description": "Loop over a list or a string",
+    "description": "%snippet.loop-over-a-list-or-a-string%",
     "body": [
       "ДЛЯ ${1:елемент} СЕРЕД ${2:[1, 2, 3]} ТОДІ",
       "\t${0:ДРУКУЙ(елемент)}",
@@ -105,7 +105,7 @@
   },
   "While loop": {
     "prefix": "поки",
-    "description": "While loop",
+    "description": "%snippet.while-loop%",
     "body": [
       "ПОКИ ${1:НЕПРАВДА} ТОДІ",
       "\t${0:ПЕРЕРВИ}",
@@ -114,21 +114,21 @@
   },
   "Include a file": {
     "prefix": "підключи",
-    "description": "Include a file",
+    "description": "%snippet.include-a-file%",
     "body": [
       "ПІДКЛЮЧИ \"${0:модуль}.basil\""
     ]
   },
   "Assert": {
     "prefix": "переконайся",
-    "description": "Assert",
+    "description": "%snippet.assert%",
     "body": [
       "ПЕРЕКОНАЙСЯ ${1:ПРАВДА}, \"${0:повідомлення}\""
     ]
   },
   "Test block for *.test.basil files": {
     "prefix": "тест",
-    "description": "Test block for *.test.basil files",
+    "description": "%snippet.test-block-for-test-basil-files%",
     "body": [
       "ТЕСТ \"${1:назва}\" ТОДІ",
       "\tПЕРЕКОНАЙСЯ ${0:ПРАВДА}",

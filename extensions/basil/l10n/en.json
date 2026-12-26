@@ -1,0 +1,20 @@
+{
+  "description": "Highlighting, snippets and language server for Basil",
+  "path": "Path to the `basil` executable. Empty means `basil` from `PATH`.",
+  "snippet.variable": "Variable",
+  "snippet.print": "Print",
+  "snippet.read-a-line": "Read a line",
+  "snippet.read-a-number": "Read a number",
+  "snippet.function": "Function",
+  "snippet.one-line-function": "One-line function",
+  "snippet.if": "If",
+  "snippet.if-else": "If / else",
+  "snippet.if-else-if-else": "If / else if / else",
+  "snippet.counting-loop": "Counting loop",
+  "snippet.counting-loop-with-a-step": "Counting loop with a step",
+  "snippet.loop-over-a-list-or-a-string": "Loop over a list or a string",
+  "snippet.while-loop": "While loop",
+  "snippet.include-a-file": "Include a file",
+  "snippet.assert": "Assert",
+  "snippet.test-block-for-test-basil-files": "Test block for *.test.basil files"
+}

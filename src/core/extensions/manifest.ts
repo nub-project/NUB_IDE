@@ -1,9 +1,16 @@
 import { t, type MessageKey } from "../i18n";
 
-export class ManifestError extends Error {}
+export class ManifestError extends Error {
+  constructor(
+    readonly key: MessageKey,
+    readonly params: Record<string, string>,
+  ) {
+    super(t(key, params));
+  }
+}
 
 export function fail(key: MessageKey, params: Record<string, string>): never {
-  throw new ManifestError(t(key, params));
+  throw new ManifestError(key, params);
 }
 
 type Check<T> = (value: unknown, at: string) => T;

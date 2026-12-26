@@ -6,7 +6,7 @@
   import Icon from "./Icon.svelte";
   import NameInput from "./NameInput.svelte";
   import { commands } from "./workbench.svelte";
-  import { activate, pressInTree, treeId, workspace } from "./workspace.svelte";
+  import { activate, activeTheme, pressInTree, treeId, workspace } from "./workspace.svelte";
 
   type Line = { row: Row | undefined; depth: number; isDir: boolean };
 
@@ -55,7 +55,10 @@
       : []),
   ]);
 
-  const iconOf = (path: string) => workspace.icons.get(languageFor(path, workspace.languages));
+  const iconOf = (path: string) =>
+    workspace.icons.get(languageFor(path, workspace.languages))?.[
+      activeTheme()?.theme.type ?? "dark"
+    ];
 
   function openMenu(event: MouseEvent, entry: Entry | undefined) {
     event.preventDefault();

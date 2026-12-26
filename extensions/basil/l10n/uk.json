@@ -1,0 +1,20 @@
+{
+  "description": "Підсвічування, сніпети та мовний сервер для Basil",
+  "path": "Шлях до програми `basil`. Якщо порожньо, береться `basil` із `PATH`.",
+  "snippet.variable": "Змінна",
+  "snippet.print": "Вивести",
+  "snippet.read-a-line": "Прочитати рядок",
+  "snippet.read-a-number": "Прочитати число",
+  "snippet.function": "Функція",
+  "snippet.one-line-function": "Функція в один рядок",
+  "snippet.if": "Умова if",
+  "snippet.if-else": "Умова if / else",
+  "snippet.if-else-if-else": "Умова if / else if / else",
+  "snippet.counting-loop": "Цикл із лічильником",
+  "snippet.counting-loop-with-a-step": "Цикл із лічильником і кроком",
+  "snippet.loop-over-a-list-or-a-string": "Обхід списку чи рядка",
+  "snippet.while-loop": "Цикл while",
+  "snippet.include-a-file": "Підключити файл",
+  "snippet.assert": "Перевірка assert",
+  "snippet.test-block-for-test-basil-files": "Блок тесту для файлів *.test.basil"
+}

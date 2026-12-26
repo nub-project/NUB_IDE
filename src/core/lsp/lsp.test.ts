@@ -184,6 +184,18 @@ describe("language servers", () => {
     expect(markers.get(1)).toMatchObject([{ severity: 4 }]);
   });
 
+  it("keeps the server when only the descriptive part of its spec changes", async () => {
+    const { server, servers, markers, document, workspace } = setup();
+    const open = document(1, "помилка");
+    servers.update(workspace([open]));
+    await settle();
+    const translated = { ...spec, extension: { description: "Мова" } };
+    servers.update({ ...workspace([open]), specs: [translated] });
+    await settle();
+    expect(server.started).toHaveLength(1);
+    expect(markers.get(1)).toHaveLength(1);
+  });
+
   it("closes a document that is closed or renamed", async () => {
     const { server, servers, markers, document, workspace } = setup();
     servers.update(workspace([document(1, "помилка")]));

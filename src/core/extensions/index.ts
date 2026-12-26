@@ -10,7 +10,11 @@ export interface ExtensionFiles {
   readFile(path: string): Promise<string>;
 }
 
-export type Extension = Omit<Manifest, "contributes"> & { folder: string };
+export type Extension = Omit<Manifest, "contributes"> & {
+  folder: string;
+  /** Its `l10n` strings in the loaded locale, for the files that use `%key%`. */
+  messages: Record<string, string>;
+};
 
 type Item<K extends keyof Contributes> =
   NonNullable<Contributes[K]> extends (infer T)[] ? T : NonNullable<Contributes[K]>;
@@ -67,10 +71,8 @@ async function readMessages(
 async function loadManifest(
   files: ExtensionFiles,
   folder: string,
-  entries: Entry[],
-  locale: string,
+  messages: Record<string, string>,
 ): Promise<Manifest> {
-  const messages = await readMessages(files, folder, entries, locale);
   const json = localize(await readJson(files, folder, MANIFEST), messages);
   const named = new Set<string>();
   checkManifest(json, (relative) => (named.add(relative), relative));
@@ -97,11 +99,16 @@ function emptyContributions(): Contributions {
   };
 }
 
-function register(registry: Registry, { contributes, ...manifest }: Manifest, folder: string): void {
+function register(
+  registry: Registry,
+  { contributes, ...manifest }: Manifest,
+  folder: string,
+  messages: Record<string, string>,
+): void {
   if (registry.extensions.some((known) => known.name === manifest.name)) {
     fail("extension.duplicate", { name: manifest.name });
   }
-  const extension = { ...manifest, folder };
+  const extension = { ...manifest, folder, messages };
   registry.extensions.push(extension);
   for (const [kind, contributed] of Object.entries(contributes ?? {})) {
     const target: object[] = registry.contributions[kind as keyof Contributions];
@@ -136,7 +143,8 @@ export async function loadExtensions(
       try {
         const entries = await files.listDir(folder);
         if (!entries.some((entry) => !entry.isDir && entry.name === MANIFEST)) continue;
-        register(registry, await loadManifest(files, folder, entries, locale), folder);
+        const messages = await readMessages(files, folder, entries, locale);
+        register(registry, await loadManifest(files, folder, messages), folder, messages);
       } catch (error) {
         report(folder)(error);
       }
