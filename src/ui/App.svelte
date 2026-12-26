@@ -7,6 +7,7 @@
   import { onMount } from "svelte";
   import { editorFields, valueOf } from "../core/settings";
   import { setEditorOptions } from "./editor";
+  import { session } from "./session.svelte";
   import { settings } from "./settings.svelte";
   import ActivityBar from "./ActivityBar.svelte";
   import EditorArea from "./EditorArea.svelte";
@@ -33,7 +34,7 @@
     }),
   );
 
-  onMount(() => void start());
+  onMount(() => void start(session));
   // Closed and renamed files, loaded extensions, changed settings.
   $effect(syncServers);
   $effect(syncTheme);

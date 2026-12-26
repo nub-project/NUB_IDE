@@ -26,6 +26,7 @@ import {
   reveal as revealTab,
   show,
   split,
+  type Groups,
   type Tab,
 } from "../core/groups";
 import type { Registry } from "../core/extensions";
@@ -183,7 +184,7 @@ function track(doc: Document, text: string): void {
   syncServers();
 }
 
-function focusSoon(): void {
+export function focusSoon(): void {
   // Read now: an editor that gets another model takes the focus back, and its group with it.
   const group = workspace.groups.focused;
   void tick().then(() => focusEditor(group));
@@ -368,22 +369,41 @@ export async function pickFolder(): Promise<void> {
   });
 }
 
+/** Reads the file unless it is open already, and shows it nowhere. */
+async function load(path: string): Promise<Document> {
+  const { document: doc, opened } = await open(workspace.documents, backend, path);
+  if (opened) {
+    track(doc, opened.text);
+    if (opened.mixed) {
+      const eol = doc.eol === "\r\n" ? "CRLF" : doc.eol === "\r" ? "CR" : "LF";
+      const warning = t("file.mixedEndings", { name: documentName(doc), eol });
+      workspace.notice = [workspace.notice, warning].filter(Boolean).join("\n");
+    }
+  }
+  return doc;
+}
+
+/** For the session: a file that is gone or cannot be read is left out without a word. */
+export const loadDocument = (path: string) =>
+  load(path).then(
+    ({ id }) => id,
+    () => undefined,
+  );
+
 export async function openFile(path: string, focus = false): Promise<void> {
   await attempt(async () => {
-    const { document: doc, opened } = await open(workspace.documents, backend, path);
-    if (opened) track(doc, opened.text);
+    const doc = await load(path);
     show(workspace.groups, doc.id);
-    if (opened) {
-      if (opened.mixed) {
-        const eol = doc.eol === "\r\n" ? "CRLF" : doc.eol === "\r" ? "CR" : "LF";
-        workspace.notice = t("file.mixedEndings", { name: documentName(doc), eol });
-      }
-    }
     if (focus) focusSoon();
   });
 }
 
-export async function start(): Promise<void> {
+export interface SessionHooks {
+  restore(launch: explorer.Entry | null): Promise<void>;
+  close(groups: Groups): Promise<void>;
+}
+
+export async function start(session: SessionHooks): Promise<void> {
   await attempt(async () => {
     await backend.onCloseRequested(async () => {
       if (workspace.question) return false;
@@ -391,7 +411,11 @@ export async function start(): Promise<void> {
       const focused = document.activeElement;
       if (focused instanceof HTMLElement) focused.blur();
       await flushSettings();
-      return settle([...workspace.documents.list]);
+      // Before the questions, each of which activates the tab it asks about.
+      const groups = $state.snapshot(workspace.groups);
+      const closing = await settle([...workspace.documents.list]);
+      if (closing) await session.close(groups);
+      return closing;
     });
   });
   await attempt(async () => {
@@ -401,8 +425,11 @@ export async function start(): Promise<void> {
   const failure = workspace.notice;
   await attempt(async () => {
     const target = await backend.launchTarget();
-    if (target?.isDir) await openFolder(target.path);
-    else if (target) await openFile(target.path, true);
+    await session.restore(target);
+    if (target?.isDir) {
+      const restored = workspace.tree && samePath(workspace.tree.root, target.path);
+      if (!restored) await openFolder(target.path);
+    } else if (target) await openFile(target.path, true);
   });
   const notices = [workspace.notice ?? failure, settings.problem].filter(Boolean);
   workspace.notice = notices.join("\n") || undefined;

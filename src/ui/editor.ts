@@ -135,6 +135,17 @@ export function showModel(group: number, id: number): void {
   if (state) view.editor.restoreViewState(state);
 }
 
+export function viewState(group: number, id: number): object | undefined {
+  const view = views.get(group);
+  if (view?.shown === id) saveState(group, view);
+  return viewStates.get(stateKey(group, id)) ?? undefined;
+}
+
+/** For a document that the group has not drawn yet. */
+export function setViewState(group: number, id: number, state: object): void {
+  viewStates.set(stateKey(group, id), state as monaco.editor.ICodeEditorViewState);
+}
+
 /** A group that gets a tab of another one starts where that one is. */
 export function copyViewState(id: number, from: number, to: number): void {
   const source = views.get(from);
