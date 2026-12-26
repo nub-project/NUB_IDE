@@ -112,3 +112,12 @@ document symbols.
   `к` at its prompt for `Ctrl+C` and `Ctrl+R`. Running programs do receive both chords.
 - What a `drive.mjs` run types into a terminal lands in the user's PowerShell history: run
   `Remove-Module PSReadLine` in it first.
+
+## Not verified by the usability pass
+
+Checked on Windows only, in the built app.
+
+- Linux: nothing was run there (`$SHELL` terminal, trash, server and runner processes, packages).
+- A real Ukrainian keyboard layout: shortcuts were tried with synthetic `keydown` events.
+- Screen reader output.
+- The native "Open File" and "Open Folder" dialogs ("Save As" and both install dialogs were driven).
