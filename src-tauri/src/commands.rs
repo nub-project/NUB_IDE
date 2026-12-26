@@ -3,7 +3,7 @@ use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
 use serde::Serialize;
-use tauri::ipc::Channel;
+use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{AppHandle, Manager, State, WebviewWindow, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
@@ -11,6 +11,7 @@ use crate::files::{self, Entry, FileError, Listing, Result};
 use crate::recent;
 use crate::search::{self, Found, OpenFile, Query, Replaced, SearchError};
 use crate::servers::{self, Event, Servers};
+use crate::terminals::{self, Terminals};
 use crate::watch::{self, Changes, Watching};
 
 // `async` keeps disk access and the blocking dialog off the UI thread.
@@ -254,4 +255,48 @@ pub fn send_to_server(servers: State<'_, Servers>, id: u32, message: String) {
 #[tauri::command(async)]
 pub fn stop_server(servers: State<'_, Servers>, id: u32) {
     servers.stop(id);
+}
+
+/// The channel carries the output as bytes and, last of all, the exit code as a number.
+#[tauri::command(async)]
+pub fn start_terminal(
+    app: AppHandle,
+    state: State<'_, Terminals>,
+    folder: Option<PathBuf>,
+    cols: u16,
+    rows: u16,
+    events: Channel<InvokeResponseBody>,
+) -> std::result::Result<(u32, String), String> {
+    let cwd = match folder.filter(|folder| folder.is_dir()) {
+        Some(folder) => folder,
+        None => home(&app)?,
+    };
+    let (command, name) = terminals::shell();
+    let id = state
+        .start(command, &cwd, (cols, rows), move |event| {
+            let body = match event {
+                terminals::Event::Output(bytes) => InvokeResponseBody::Raw(bytes),
+                terminals::Event::Exit(code) => InvokeResponseBody::Json(code.to_string()),
+            };
+            // It fails only when the window has gone.
+            let _ = events.send(body);
+        })
+        .map_err(|error| error.to_string())?;
+    Ok((id, name))
+}
+
+// Not `async`, which could reorder the keystrokes.
+#[tauri::command]
+pub fn write_terminal(state: State<'_, Terminals>, id: u32, data: String) {
+    state.write(id, data);
+}
+
+#[tauri::command]
+pub fn resize_terminal(state: State<'_, Terminals>, id: u32, cols: u16, rows: u16) {
+    state.resize(id, cols, rows);
+}
+
+#[tauri::command(async)]
+pub fn close_terminal(state: State<'_, Terminals>, id: u32) {
+    state.close(id);
 }

@@ -89,7 +89,7 @@ fn command(program: &Path, args: &[String], cwd: &Path) -> Command {
 }
 
 // A wrapper script runs the real program as its child, which outlives a plain kill.
-fn kill_tree(pid: u32) {
+pub fn kill_tree(pid: u32) {
     #[cfg(windows)]
     let mut kill = {
         let system = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());

@@ -1,0 +1,301 @@
+use std::collections::HashMap;
+use std::io::{self, Read, Write};
+use std::path::Path;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::mpsc::{self, Sender};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::thread;
+use std::time::Duration;
+
+use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
+
+#[derive(Debug, PartialEq)]
+pub enum Event {
+    Output(Vec<u8>),
+    Exit(u32),
+}
+
+/// The shell of the system and its name.
+pub fn shell() -> (CommandBuilder, String) {
+    #[cfg(windows)]
+    let (command, name) = {
+        let system = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+        // By its full path: a bare name would be looked up in the opened folder first.
+        let program = Path::new(&system).join("System32\\WindowsPowerShell\\v1.0\\powershell.exe");
+        let mut command = CommandBuilder::new(program);
+        command.arg("-NoLogo");
+        (command, "PowerShell".to_string())
+    };
+    #[cfg(not(windows))]
+    let (command, name) = {
+        let program = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".to_string());
+        let name = Path::new(&program).file_name().map_or_else(
+            || program.clone(),
+            |name| name.to_string_lossy().into_owned(),
+        );
+        let mut command = CommandBuilder::new(program);
+        command.env("TERM", "xterm-256color");
+        (command, name)
+    };
+    (command, name)
+}
+
+struct Running {
+    master: Box<dyn MasterPty + Send>,
+    input: Sender<String>,
+    kill: Box<dyn FnOnce() + Send>,
+}
+
+#[cfg(windows)]
+fn killer(child: &dyn Child) -> Box<dyn FnOnce() + Send> {
+    let pid = child.process_id();
+    // Closing the console leaves what the shell started outside of it.
+    Box::new(move || pid.into_iter().for_each(crate::servers::kill_tree))
+}
+
+#[cfg(not(windows))]
+fn killer(child: &dyn Child) -> Box<dyn FnOnce() + Send> {
+    let mut killer = child.clone_killer();
+    // It fails when the shell has already gone.
+    Box::new(move || drop(killer.kill()))
+}
+
+#[derive(Default)]
+pub struct Terminals {
+    running: Arc<Mutex<HashMap<u32, Running>>>,
+    last: AtomicU32,
+}
+
+fn lock(running: &Mutex<HashMap<u32, Running>>) -> MutexGuard<'_, HashMap<u32, Running>> {
+    running.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn size(cols: u16, rows: u16) -> PtySize {
+    PtySize {
+        cols: cols.max(1),
+        rows: rows.max(1),
+        pixel_width: 0,
+        pixel_height: 0,
+    }
+}
+
+impl Terminals {
+    /// `emit` receives everything the program writes and, last of all, its exit code.
+    pub fn start(
+        &self,
+        mut command: CommandBuilder,
+        cwd: &Path,
+        (cols, rows): (u16, u16),
+        emit: impl Fn(Event) + Send + Sync + 'static,
+    ) -> io::Result<u32> {
+        command.cwd(cwd);
+        let pair = native_pty_system()
+            .openpty(size(cols, rows))
+            .map_err(io::Error::other)?;
+        let mut reader = pair.master.try_clone_reader().map_err(io::Error::other)?;
+        let mut writer = pair.master.take_writer().map_err(io::Error::other)?;
+        let mut child = pair
+            .slave
+            .spawn_command(command)
+            .map_err(io::Error::other)?;
+        // Otherwise the output never ends.
+        drop(pair.slave);
+        let id = self.last.fetch_add(1, Ordering::Relaxed) + 1;
+        let (input, typed) = mpsc::channel::<String>();
+        lock(&self.running).insert(
+            id,
+            Running {
+                master: pair.master,
+                input,
+                kill: killer(child.as_ref()),
+            },
+        );
+        // A program that stops reading must not block the caller of `write`.
+        thread::spawn(move || {
+            for data in typed {
+                if writer.write_all(data.as_bytes()).is_err() {
+                    break;
+                }
+            }
+        });
+        let emit = Arc::new(emit);
+        let output = emit.clone();
+        let (ended, end) = mpsc::channel::<()>();
+        thread::spawn(move || {
+            let mut buffer = [0; 16 * 1024];
+            while let Ok(read @ 1..) = reader.read(&mut buffer) {
+                output(Event::Output(buffer[..read].to_vec()));
+            }
+            drop(ended);
+        });
+        let running = self.running.clone();
+        thread::spawn(move || {
+            let code = child.wait().map_or(1, |status| status.exit_code());
+            // On Windows the output ends only when the console is closed.
+            let closed = lock(&running).remove(&id);
+            drop(closed);
+            // A background job may keep the console of a Unix shell open for ever.
+            let _ = end.recv_timeout(Duration::from_secs(1));
+            emit(Event::Exit(code));
+        });
+        Ok(id)
+    }
+
+    pub fn write(&self, id: u32, data: String) {
+        if let Some(terminal) = lock(&self.running).get(&id) {
+            // It fails only when the program is going away, which its exit reports.
+            let _ = terminal.input.send(data);
+        }
+    }
+
+    pub fn resize(&self, id: u32, cols: u16, rows: u16) {
+        if let Some(terminal) = lock(&self.running).get(&id) {
+            // It fails only when the program is going away.
+            let _ = terminal.master.resize(size(cols, rows));
+        }
+    }
+
+    pub fn close(&self, id: u32) {
+        let closed = lock(&self.running).remove(&id);
+        if let Some(terminal) = closed {
+            (terminal.kill)();
+        }
+    }
+
+    pub fn close_all(&self) {
+        let closed: Vec<Running> = lock(&self.running).drain().map(|(_, one)| one).collect();
+        for terminal in closed {
+            (terminal.kill)();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::mpsc::Receiver;
+
+    use super::*;
+
+    const WAIT: Duration = Duration::from_secs(60);
+
+    struct Session {
+        terminals: Terminals,
+        id: u32,
+        events: Receiver<Event>,
+        seen: String,
+    }
+
+    impl Session {
+        fn start() -> Session {
+            #[cfg(windows)]
+            let command = shell().0;
+            #[cfg(not(windows))]
+            let command = CommandBuilder::new("/bin/sh");
+            let terminals = Terminals::default();
+            let (sender, events) = mpsc::channel();
+            let dir = std::env::temp_dir();
+            let id = terminals
+                .start(command, &dir, (200, 30), move |event| {
+                    let _ = sender.send(event);
+                })
+                .unwrap();
+            Session {
+                terminals,
+                id,
+                events,
+                seen: String::new(),
+            }
+        }
+
+        fn send(&self, line: &str) {
+            self.terminals.write(self.id, format!("{line}\r"));
+        }
+
+        fn next(&mut self) -> Event {
+            let event = self
+                .events
+                .recv_timeout(WAIT)
+                .unwrap_or_else(|_| panic!("nothing more after: {}", self.seen));
+            if let Event::Output(bytes) = &event {
+                let text = String::from_utf8_lossy(bytes);
+                // ConPTY waits to be told where the cursor is, as a real terminal would.
+                if text.contains("\u{1b}[6n") {
+                    self.terminals.write(self.id, "\u{1b}[1;1R".to_string());
+                }
+                self.seen.push_str(&text);
+            }
+            event
+        }
+
+        fn wait_for(&mut self, text: &str) {
+            while !self.seen.contains(text) {
+                assert!(matches!(self.next(), Event::Output(_)), "{}", self.seen);
+            }
+        }
+
+        fn exit_code(&mut self) -> u32 {
+            loop {
+                if let Event::Exit(code) = self.next() {
+                    return code;
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn passes_cyrillic_both_ways_and_reports_the_exit() {
+        let mut session = Session::start();
+        // Joined by the shell, so that the echo of the typed line does not count.
+        #[cfg(windows)]
+        session.send("'При' + 'віт'");
+        #[cfg(not(windows))]
+        session.send("echo 'При''віт'");
+        session.wait_for("Привіт");
+        session.terminals.resize(session.id, 100, 20);
+        session.send("exit 3");
+        assert_eq!(session.exit_code(), 3);
+    }
+
+    #[test]
+    fn closing_ends_the_shell() {
+        let mut session = Session::start();
+        session.terminals.close(session.id);
+        session.exit_code();
+        assert!(lock(&session.terminals.running).is_empty());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn closing_ends_what_the_shell_started_elsewhere() {
+        let mut session = Session::start();
+        session.send(
+            "$p = Start-Process ping '-n 90 127.0.0.1' -WindowStyle Hidden -PassThru; \
+             'pid=' + $p.Id + ';'",
+        );
+        let pid = loop {
+            let found = session.seen.match_indices("pid=").find_map(|(at, _)| {
+                let digits = session.seen[at + 4..].split_once(';')?.0;
+                digits.parse::<u32>().ok()
+            });
+            match found {
+                Some(pid) => break pid,
+                None => drop(session.next()),
+            }
+        };
+        let alive = || {
+            let output = std::process::Command::new("tasklist")
+                .args(["/FI", &format!("PID eq {pid}"), "/NH"])
+                .output()
+                .unwrap();
+            String::from_utf8_lossy(&output.stdout)
+                .to_lowercase()
+                .contains("ping.exe")
+        };
+        assert!(alive());
+
+        session.terminals.close_all();
+
+        session.exit_code();
+        assert!(!alive());
+    }
+}
