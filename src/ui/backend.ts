@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { appDataDir, join, resourceDir } from "@tauri-apps/api/path";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Entry, FileSystem } from "../core/explorer";
 import { t, type MessageKey } from "../core/i18n";
@@ -8,6 +9,11 @@ export const backend = {
   listFiles: (path: string) =>
     invoke<{ files: string[]; truncated: boolean }>("list_files", { path }),
   readFile: (path: string) => invoke<string>("read_file", { path }),
+  resolveInside: (folder: string, relative: string) =>
+    invoke<string>("resolve_inside", { folder, relative }),
+  // Built-in ones first: of two extensions with one name the first wins.
+  extensionRoots: async () =>
+    Promise.all([resourceDir(), appDataDir()].map(async (dir) => join(await dir, "extensions"))),
   writeFile: (path: string, contents: string) => invoke<void>("write_file", { path, contents }),
   createFile: (parent: string, name: string) => invoke<string>("create_file", { parent, name }),
   createDir: (parent: string, name: string) => invoke<string>("create_dir", { parent, name }),

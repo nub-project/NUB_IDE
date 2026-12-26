@@ -38,7 +38,10 @@
     border-radius: 6px;
     background: var(--inputValidation-errorBackground);
     box-shadow: 0 8px 24px var(--widget-shadow);
+    max-height: 50vh;
+    overflow-y: auto;
     overflow-wrap: anywhere;
+    white-space: pre-line;
     user-select: text;
   }
 

@@ -16,9 +16,11 @@ import {
   type Documents,
 } from "../core/documents";
 import * as explorer from "../core/explorer";
+import type { Registry } from "../core/extensions";
 import { t } from "../core/i18n";
 import { backend, describeError, isNotFound } from "./backend";
 import { content, createModel, disposeModel, focusEditor, version } from "./editor";
+import { describeProblem, loadInstalledExtensions } from "./extensions";
 
 export interface Choice {
   id: string;
@@ -41,6 +43,7 @@ export const workspace = $state({
   draft: undefined as Draft | undefined,
   documents: { list: [], active: undefined, lastId: 0 } as Documents,
   recent: [] as string[],
+  extensions: undefined as Registry | undefined,
   question: undefined as Question | undefined,
   notice: undefined as string | undefined,
 });
@@ -240,6 +243,18 @@ export async function start(): Promise<void> {
     else if (target) await openFile(target.path, true);
   });
   workspace.notice ??= failure;
+  await loadRegistry();
+}
+
+async function loadRegistry(): Promise<void> {
+  // `attempt` clears the notice, which must not lose what went wrong before.
+  const earlier = workspace.notice;
+  await attempt(async () => {
+    workspace.extensions = await loadInstalledExtensions();
+  });
+  const problems = workspace.extensions?.problems.map(describeProblem) ?? [];
+  const notices = new Set([earlier, workspace.notice, ...problems].filter(Boolean));
+  workspace.notice = [...notices].join("\n") || undefined;
 }
 
 export async function activate(entry: explorer.Entry): Promise<void> {
