@@ -5,6 +5,8 @@ import { t, type MessageKey } from "../core/i18n";
 
 export const backend = {
   listDir: (path: string) => invoke<Entry[]>("list_dir", { path }),
+  listFiles: (path: string) =>
+    invoke<{ files: string[]; truncated: boolean }>("list_files", { path }),
   readFile: (path: string) => invoke<string>("read_file", { path }),
   writeFile: (path: string, contents: string) => invoke<void>("write_file", { path, contents }),
   createFile: (parent: string, name: string) => invoke<string>("create_file", { parent, name }),

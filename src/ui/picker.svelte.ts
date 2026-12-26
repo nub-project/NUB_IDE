@@ -1,4 +1,4 @@
-export type PickerMode = "commands";
+export type PickerMode = "commands" | "files";
 
 export const picker = $state({ mode: undefined as PickerMode | undefined, query: "" });
 

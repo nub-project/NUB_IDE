@@ -15,11 +15,19 @@
     query = $bindable(),
     placeholder,
     items,
+    paths,
+    empty = t("quickPick.noMatches"),
+    note,
     onclose,
   }: {
     query: string;
     placeholder: string;
     items: PickItem[];
+    // The texts are file paths: the name is shown first, its folder after it.
+    paths: boolean;
+    // Said instead of the rows when there are none.
+    empty?: string | undefined;
+    note?: string | undefined;
     onclose: () => void;
   } = $props();
 
@@ -121,13 +129,24 @@
           onmousedown={(event) => event.preventDefault()}
           onclick={() => accept(item)}
         >
-          <span class="label">{@render marked(item.text, positions)}</span>
+          {#if paths}
+            {const name = $derived(
+              Math.max(item.text.lastIndexOf("/"), item.text.lastIndexOf("\\")) + 1,
+            )}
+            <span class="label">{@render marked(item.text, positions, name)}</span>
+            <span class="folder">{@render marked(item.text, positions, 0, name - 1)}</span>
+          {:else}
+            <span class="label">{@render marked(item.text, positions)}</span>
+          {/if}
           {#if item.hint}<kbd>{item.hint}</kbd>{/if}
         </button>
       {/each}
     </div>
     {#if !rows.length}
-      <p role="status">{t("quickPick.noMatches")}</p>
+      <p role="status">{empty}</p>
+    {/if}
+    {#if note}
+      <p>{note}</p>
     {/if}
   </div>
 </dialog>
@@ -205,6 +224,21 @@
     text-overflow: ellipsis;
   }
 
+  /* The folder gives way to the name. */
+  .folder {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--descriptionForeground);
+    font-size: 12px;
+    text-overflow: ellipsis;
+  }
+
+  .label:has(+ .folder) {
+    flex: none;
+    max-width: 100%;
+  }
+
   mark {
     background: none;
     color: var(--focusBorder);
@@ -218,7 +252,7 @@
     font-size: 12px;
   }
 
-  button[aria-selected="true"] :is(mark, kbd) {
+  button[aria-selected="true"] :is(mark, kbd, .folder) {
     color: var(--foreground);
   }
 

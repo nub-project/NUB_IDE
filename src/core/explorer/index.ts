@@ -39,6 +39,11 @@ export function baseName(path: string): string {
   return path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
 }
 
+export function joinPath(folder: string, relative: string): string {
+  const separator = folder.includes("\\") ? "\\" : "/";
+  return folder.replace(/[\\/]$/, "") + separator + relative;
+}
+
 export function parentPath(path: string): string {
   const parent = path.replace(/[\\/][^\\/]*$/, "");
   // A root keeps its separator: "C:" alone means something else.

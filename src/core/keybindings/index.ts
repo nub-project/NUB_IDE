@@ -11,6 +11,7 @@ export type KeyStroke = Pick<KeyboardEvent, "code" | "ctrlKey" | "shiftKey" | "a
 
 export const keybindings: Keybinding[] = [
   { command: "workbench.showCommands", code: "KeyP", ctrl: true, shift: true },
+  { command: "workbench.quickOpen", code: "KeyP", ctrl: true },
   { command: "workbench.searchFolder", code: "KeyF", ctrl: true, shift: true },
   { command: "workbench.toggleSideBar", code: "KeyB", ctrl: true },
   { command: "workbench.togglePanel", code: "Backquote", ctrl: true },

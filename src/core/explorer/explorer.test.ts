@@ -121,3 +121,13 @@ describe("explorer", () => {
     expect(tree.selected).toBe("/r/b");
   });
 });
+
+describe("joinPath", () => {
+  it.each([
+    ["C:\\work", "src\\a.ts", "C:\\work\\src\\a.ts"],
+    ["C:\\", "a.ts", "C:\\a.ts"],
+    ["/home/me", "a.ts", "/home/me/a.ts"],
+  ])("joins %s and %s", (folder, relative, path) => {
+    expect(explorer.joinPath(folder, relative)).toBe(path);
+  });
+});

@@ -9,6 +9,7 @@
 
   const actions = [
     "workbench.showCommands",
+    "workbench.quickOpen",
     "file.newUntitled",
     "file.open",
     "workbench.openFolder",

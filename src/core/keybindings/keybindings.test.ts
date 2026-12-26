@@ -13,6 +13,7 @@ describe("keybindings", () => {
   // Code, the keys it types on the US and Ukrainian layouts, Shift.
   it.each([
     ["file.save", "KeyS", ["s", "і"], false],
+    ["workbench.quickOpen", "KeyP", ["p", "з"], false],
     ["workbench.showCommands", "KeyP", ["P", "З"], true],
     ["workbench.searchFolder", "KeyF", ["F", "А"], true],
     ["editor.closeTab", "KeyW", ["w", "ц"], false],
@@ -32,6 +33,7 @@ describe("keybindings", () => {
   it("formats chords for tooltips", () => {
     expect(keybindings.map(formatKeybinding)).toEqual([
       "Ctrl+Shift+P",
+      "Ctrl+P",
       "Ctrl+Shift+F",
       "Ctrl+B",
       "Ctrl+`",

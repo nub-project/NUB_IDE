@@ -31,7 +31,7 @@
   const panelHeight = $derived(clamp(layout.panelHeight, heightRange));
 
   // With the picker open, the others would act on what it covers.
-  const pickerCommands = new Set(["workbench.showCommands"]);
+  const pickerCommands = new Set(["workbench.showCommands", "workbench.quickOpen"]);
 
   function handleShortcut(event: KeyboardEvent) {
     // Reloading the page would silently drop unsaved text.

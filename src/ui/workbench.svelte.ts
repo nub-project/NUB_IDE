@@ -48,6 +48,7 @@ export const commands = createCommandRegistry([
     title: "command.showCommands",
     run: () => showPicker("commands"),
   },
+  { id: "workbench.quickOpen", title: "command.quickOpen", run: () => showPicker("files") },
   { id: "workbench.searchFolder", title: "command.searchFolder", run: () => showView("search") },
   {
     id: "workbench.toggleSideBar",
