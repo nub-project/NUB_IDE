@@ -238,6 +238,12 @@
       flex-wrap: wrap;
     }
 
+    h1 {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 18px;
+    }
+
     .row > div {
       flex-basis: 100%;
     }
