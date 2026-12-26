@@ -91,7 +91,7 @@
 
   ul {
     flex: none;
-    width: 180px;
+    width: min(180px, 35%);
     margin: 0;
     padding: 4px;
     overflow-y: auto;
