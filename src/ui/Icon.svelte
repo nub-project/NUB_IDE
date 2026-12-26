@@ -16,6 +16,7 @@
     folder: "M3 5h6l2 2.5h10V19H3z",
     newFile: "M13 3H6v18h6M13 3l5 5v4M13 3v5h5M17 14v7M13.5 17.5h7",
     newFolder: "M11 19H3V5h6l2 2.5h10V12M17 14v7M13.5 17.5h7",
+    archive: "M4 4h16v5H4zM5 9v11h14V9M10 13h4",
     openFolder: "M3 19V5h6l2 2.5h8V11M3 19l3-8h16l-3 8z",
   };
   export type IconName = keyof typeof paths;

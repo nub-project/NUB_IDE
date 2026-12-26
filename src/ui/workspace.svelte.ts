@@ -75,6 +75,7 @@ export interface Choice {
 export interface Question {
   title: string;
   message: string;
+  items?: string[];
   // The first choice has the focus, so it must be the harmless one.
   choices: Choice[];
   answer: (id: string | undefined) => void;

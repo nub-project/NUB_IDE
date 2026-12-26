@@ -21,7 +21,7 @@ export const files = {
     }),
 };
 
-const reason = (error: unknown) =>
+export const reason = (error: unknown) =>
   error instanceof ManifestError ? t(error.key, error.params) : describeError(error);
 
 export const brokenFile = ({ extension, file, error }: FileProblem) =>

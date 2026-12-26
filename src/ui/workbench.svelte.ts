@@ -3,6 +3,7 @@ import { createCommandRegistry } from "../core/commands";
 import { t } from "../core/i18n";
 import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
+import { installFromFolder, installFromZip } from "./manage.svelte";
 import { showPicker } from "./picker.svelte";
 import { focusSearch } from "./search.svelte";
 import { runFile, runnerOf } from "./run.svelte";
@@ -69,6 +70,12 @@ function createInExplorer(isDir: boolean): void {
   void startCreating(isDir);
 }
 
+// What was installed is shown in the list.
+function installExtension(install: () => Promise<void>): void {
+  showView("extensions");
+  void install();
+}
+
 function searchInFolder(): void {
   showView("search");
   void tick().then(focusSearch);
@@ -83,6 +90,16 @@ export const commands = createCommandRegistry([
   { id: "view.explorer", title: "view.explorer", run: () => selectView(layout, "explorer") },
   { id: "view.search", title: "view.search", run: () => selectView(layout, "search") },
   { id: "view.extensions", title: "view.extensions", run: () => selectView(layout, "extensions") },
+  {
+    id: "extensions.installFolder",
+    title: "command.installFromFolder",
+    run: () => installExtension(installFromFolder),
+  },
+  {
+    id: "extensions.installZip",
+    title: "command.installFromZip",
+    run: () => installExtension(installFromZip),
+  },
   { id: "panel.terminal", title: "panel.terminal", run: () => showPanel("terminal") },
   { id: "panel.problems", title: "panel.problems", run: () => showPanel("problems") },
   {

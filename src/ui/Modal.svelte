@@ -19,10 +19,19 @@
 >
   <h2 id="modal-title">{question.title}</h2>
   <p>{question.message}</p>
+  {#if question.items}
+    <ul>
+      {#each question.items as item, at (at)}
+        <li>{item}</li>
+      {/each}
+    </ul>
+  {/if}
   <div>
-    {#each question.choices as choice (choice.id)}
+    {#each question.choices as choice, at (choice.id)}
+      <!-- svelte-ignore a11y_autofocus -->
       <button
         type="button"
+        autofocus={at === 0}
         class={{ danger: choice.danger }}
         onclick={() => question.answer(choice.id)}
       >
@@ -56,6 +65,19 @@
   p {
     margin-top: 8px;
     color: var(--descriptionForeground);
+  }
+
+  /* A long list scrolls, so that the buttons stay on screen. */
+  ul {
+    max-height: 40vh;
+    margin: 8px 0 0;
+    padding-left: 18px;
+    overflow: auto;
+    user-select: text;
+  }
+
+  li {
+    margin-top: 4px;
   }
 
   div {
