@@ -42,6 +42,17 @@ document symbols.
 
 - `drive.mjs` runs use the real app data folder: opening a folder adds it to
   `%APPDATA%/io.github.nikitaberezhnyj.nubide/recent.json`, so remove test entries afterwards.
-- The read-only `<pre>` in `EditorArea.svelte` is a stopgap until Monaco and tabs replace it.
-- Nothing can be unsaved yet: the editing task has to add the unsaved-changes prompt, using the
-  same modal as the delete confirmation (`ask` in `workspace.svelte.ts`).
+
+## Editor
+
+- Monaco's colour variables exist only under `.monaco-editor`: with `fixedOverflowWidgets` the context
+  menu lands outside it and loses every style.
+- Monaco's own strings (context menu, find widget) are English and do not go through `t()`; the
+  translation task has to feed Monaco its own messages.
+- Testing with `tools/drive.mjs`: without a `dialog` listener Playwright accepts `beforeunload`, so a
+  reload looks unguarded when it is not. It force-kills the app; to test closing the window, send
+  `taskkill /PID <pid>` without `/F`. Monaco reports a broken worker only as a console warning, which
+  the script does not print. Native file dialogs can be answered by window messages to the app's
+  `#32770` window.
+- The unsaved-changes prompt on switching folders is reachable only through the native folder dialog
+  and was not tried in the app.
