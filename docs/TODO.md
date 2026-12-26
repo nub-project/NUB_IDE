@@ -118,7 +118,7 @@
 - [x] fix: polish the workbench after a full usability pass
   - Do: go through every feature of docs/SPEC.md in the built app with `tools/drive.mjs`, as a user working on a real folder with many files and a large file; fix what breaks or looks unfinished; run the `impeccable` audit; note in docs/PROGRESS.md what could not be verified.
   - Done when: no known defect from the pass remains.
-- [ ] docs: rewrite the README for the new editor
+- [x] docs: rewrite the README for the new editor
   - Do: English only: what it is, install, features, shortcuts, language setup, extensions, build from source. Remove Ukrainian duplicate.
   - Done when: every command in it works.
 - [ ] chore: add the release workflow and package settings
