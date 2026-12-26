@@ -63,11 +63,11 @@
 
 ## feat: palette history and closing all tabs
 
-- [ ] feat: show the last used command first in the command palette
+- [x] feat: show the last used command first in the command palette
   - Do: when the palette opens with an empty query, the command last run from it is first and selected, the rest keep their order; typing filters as before. Remembered across restarts; a command that no longer exists is ignored. Only the command palette, not quick open or the theme picker.
   - Done when: run a command, reopen with `Ctrl+Shift+P`, press Enter, and the same command runs, also after a restart.
   - Check: `npx vitest run src/core/palette && npm run check`
-- [ ] feat: close all tabs at once
+- [x] feat: close all tabs at once
   - Do: a "Close All Tabs" command in the palette and in a tab's context menu, closing the tabs of every group, with the usual prompt for each unsaved document; cancel stops and keeps the remaining tabs. Translate it in the Ukrainian pack.
   - Done when: several clean and unsaved tabs close as described.
   - Check: `npx vitest run src/core/documents/close-all && npm run check`

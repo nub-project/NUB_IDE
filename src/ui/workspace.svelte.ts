@@ -3,6 +3,7 @@ import {
   activeDocument,
   cleanWithin,
   close,
+  closeAll,
   confirmClose,
   createUntitled,
   findByPath,
@@ -285,6 +286,13 @@ export async function closeDocument(doc = activeDocument(workspace.documents)): 
     return;
   }
   if (await settle([doc])) discard(doc);
+  focusSoon();
+}
+
+export async function closeAllTabs(): Promise<void> {
+  if (await closeAll(workspace.documents, chooseForClose, saveDocument, discard)) {
+    workspace.settingsOpen = false;
+  }
   focusSoon();
 }
 

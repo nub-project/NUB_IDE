@@ -42,6 +42,7 @@
   "command.save": "Зберегти",
   "command.saveAs": "Зберегти як…",
   "command.closeTab": "Закрити вкладку",
+  "command.closeAllTabs": "Закрити всі вкладки",
   "tabs.label": "Відкриті файли",
   "tab.untitled": "Без назви-{number}",
   "tab.close": "Закрити {name}",
