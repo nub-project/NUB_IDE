@@ -69,5 +69,8 @@
   "extension.invalidJson": "“{file}” is not valid JSON.",
   "extension.invalidField": "“{field}” in extension.json is missing or invalid.",
   "extension.pathOutside": "“{field}” in extension.json leads outside the extension folder.",
-  "extension.duplicate": "An extension named “{name}” is already loaded."
+  "extension.duplicate": "An extension named “{name}” is already loaded.",
+  "extension.invalidGrammar": "It is not a TextMate grammar.",
+  "extension.brokenFile": "Extension “{name}”: “{file}” was not used. {reason}",
+  "statusBar.plainText": "Plain Text"
 }
