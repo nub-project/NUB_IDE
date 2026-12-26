@@ -72,5 +72,15 @@
   "extension.duplicate": "An extension named “{name}” is already loaded.",
   "extension.invalidGrammar": "It is not a TextMate grammar.",
   "extension.brokenFile": "Extension “{name}”: “{file}” was not used. {reason}",
-  "statusBar.plainText": "Plain Text"
+  "statusBar.plainText": "Plain Text",
+  "command.openSettings": "Open Settings",
+  "settings.title": "Settings",
+  "settings.editor": "Editor",
+  "settings.openFile": "Open settings.json",
+  "settings.damaged": "settings.json is damaged, so it is left as it is and changes are not saved. Fix the file and save it.",
+  "settings.unreadable": "Settings could not be read. {reason}",
+  "setting.editor.fontSize": "Font size",
+  "setting.editor.tabSize": "Tab size",
+  "setting.editor.wordWrap": "Wrap long lines",
+  "setting.editor.minimap": "Show minimap"
 }

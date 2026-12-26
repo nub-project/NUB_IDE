@@ -5,6 +5,9 @@
   import { keybindings, matchKeybinding } from "../core/keybindings";
   import { clamp, panelRange, sideBarRange } from "../core/layout";
   import { onMount } from "svelte";
+  import { editorFields, valueOf } from "../core/settings";
+  import { setEditorOptions } from "./editor";
+  import { settings } from "./settings.svelte";
   import ActivityBar from "./ActivityBar.svelte";
   import EditorArea from "./EditorArea.svelte";
   import Panel from "./Panel.svelte";
@@ -17,6 +20,18 @@
   import StatusBar from "./StatusBar.svelte";
   import { commands, layout } from "./workbench.svelte";
   import { start, workspace } from "./workspace.svelte";
+
+  const [fontSize, tabSize, wordWrap, minimap] = editorFields;
+
+  // Before the effects of the children, which create the editor.
+  $effect.pre(() =>
+    setEditorOptions({
+      fontSize: valueOf(fontSize, settings.stored) as number,
+      tabSize: valueOf(tabSize, settings.stored) as number,
+      wordWrap: valueOf(wordWrap, settings.stored) as boolean,
+      minimap: valueOf(minimap, settings.stored) as boolean,
+    }),
+  );
 
   onMount(() => void start());
 

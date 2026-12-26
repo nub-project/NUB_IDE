@@ -19,6 +19,7 @@ import * as explorer from "../core/explorer";
 import type { Registry } from "../core/extensions";
 import { languageFor, type Language } from "../core/highlight";
 import { t } from "../core/i18n";
+import type { Value } from "../core/settings";
 import { backend, describeError, isNotFound } from "./backend";
 import {
   content,
@@ -30,6 +31,7 @@ import {
   version,
 } from "./editor";
 import { loadInstalledExtensions } from "./extensions";
+import { loadSettings, settings, writeSetting } from "./settings.svelte";
 import { applyTheme } from "./theme";
 
 export interface Choice {
@@ -52,6 +54,8 @@ export const workspace = $state({
   tree: undefined as explorer.Tree | undefined,
   draft: undefined as Draft | undefined,
   documents: { list: [], active: undefined, lastId: 0 } as Documents,
+  // A tab without a document, shown while no document is active.
+  settingsOpen: false,
   recent: [] as string[],
   extensions: undefined as Registry | undefined,
   languages: [] as Language[],
@@ -112,6 +116,28 @@ export function showDocument(id: number): void {
   focusSoon();
 }
 
+export const settingsShown = () =>
+  workspace.settingsOpen && workspace.documents.active === undefined;
+
+export async function openSettings(): Promise<void> {
+  workspace.settingsOpen = true;
+  workspace.documents.active = undefined;
+  // The file may have been edited outside the editor.
+  await loadSettings();
+}
+
+export function closeSettings(): void {
+  workspace.settingsOpen = false;
+  workspace.documents.active ??= workspace.documents.list.at(-1)?.id;
+  focusSoon();
+}
+
+export function saveSetting(key: string, value: Value): Promise<boolean> {
+  return attempt(async () => {
+    await writeSetting(key, value);
+  });
+}
+
 export function newUntitled(): void {
   track(createUntitled(workspace.documents), "");
   focusSoon();
@@ -151,6 +177,9 @@ async function write(doc: Document, pickPath: boolean): Promise<boolean> {
     } catch (error) {
       workspace.notice = t("error.save", { name, reason: describeError(error) });
     }
+    if (saved !== undefined && settings.path !== undefined && samePath(saved, settings.path)) {
+      await loadSettings();
+    }
     // Outside the `try`: the file is on disk even if its folder cannot be listed.
     if (saved !== undefined && workspace.tree) {
       await explorer.reveal(workspace.tree, backend, saved);
@@ -186,7 +215,10 @@ async function chooseForClose(doc: Document): Promise<CloseChoice> {
 const settle = (docs: Document[]) => confirmClose(docs, chooseForClose, saveDocument);
 
 export async function closeDocument(doc = activeDocument(workspace.documents)): Promise<void> {
-  if (!doc) return;
+  if (!doc) {
+    if (settingsShown()) closeSettings();
+    return;
+  }
   if (await settle([doc])) discard(doc);
   focusSoon();
 }
@@ -249,13 +281,15 @@ export async function start(): Promise<void> {
   await attempt(async () => {
     workspace.recent = await backend.recentFolders();
   });
+  await loadSettings();
   const failure = workspace.notice;
   await attempt(async () => {
     const target = await backend.launchTarget();
     if (target?.isDir) await openFolder(target.path);
     else if (target) await openFile(target.path, true);
   });
-  workspace.notice ??= failure;
+  const notices = [workspace.notice ?? failure, settings.problem].filter(Boolean);
+  workspace.notice = notices.join("\n") || undefined;
   await loadRegistry();
 }
 

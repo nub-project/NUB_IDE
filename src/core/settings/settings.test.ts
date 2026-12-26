@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Extension } from "../extensions";
+import type { Contributions, Extension } from "../extensions";
 import {
   createSettings,
   DamagedSettings,
@@ -90,7 +90,7 @@ describe("settings fields", () => {
 
   it("builds sections from extension configurations", () => {
     const extension = { name: "demo", displayName: "Demo" } as Extension;
-    const sections = extensionSections([
+    const configurations = [
       {
         extension,
         properties: {
@@ -104,7 +104,8 @@ describe("settings fields", () => {
         extension: { name: "late" } as Extension,
         properties: { "demo.path": { type: "string", default: "x" } },
       },
-    ]);
+    ] as unknown as Contributions["configuration"];
+    const sections = extensionSections(configurations);
     expect(sections).toEqual([
       {
         title: "Demo",

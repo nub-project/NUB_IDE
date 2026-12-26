@@ -42,6 +42,7 @@ describe("keybindings", () => {
       "Ctrl+S",
       "Ctrl+Shift+S",
       "Ctrl+W",
+      "Ctrl+,",
     ]);
   });
 });

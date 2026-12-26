@@ -27,6 +27,32 @@ self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 // Monaco starts light; this holds until the theme of an extension has loaded.
 monaco.editor.setTheme("vs-dark");
 
+export interface EditorOptions {
+  fontSize: number;
+  tabSize: number;
+  wordWrap: boolean;
+  minimap: boolean;
+}
+
+// Kept here: the editor is not mounted while the settings tab is shown.
+let options: EditorOptions;
+
+const viewOptions = () => ({
+  fontSize: options.fontSize,
+  wordWrap: options.wordWrap ? ("on" as const) : ("off" as const),
+  minimap: { enabled: options.minimap },
+});
+
+// The indentation a file already has wins over the configured tab size.
+const indent = (model: monaco.editor.ITextModel) => model.detectIndentation(true, options.tabSize);
+
+export function setEditorOptions(next: EditorOptions): void {
+  const tabSizeChanged = next.tabSize !== options?.tabSize;
+  options = next;
+  editor?.updateOptions(viewOptions());
+  if (tabSizeChanged) models.forEach(indent);
+}
+
 const models = new Map<number, monaco.editor.ITextModel>();
 const viewStates = new Map<number, monaco.editor.ICodeEditorViewState | null>();
 let editor: monaco.editor.IStandaloneCodeEditor | undefined;
@@ -36,6 +62,7 @@ export function createModel(id: number, text: string, onChange: (version: number
   const model = monaco.editor.createModel(text, "plaintext");
   model.onDidChangeContent(() => onChange(model.getAlternativeVersionId()));
   models.set(id, model);
+  indent(model);
   // The tab may have been drawn before its text was ready.
   if (shown === id) editor?.setModel(model);
 }
@@ -116,7 +143,7 @@ export function mountEditor(element: HTMLElement, label: string): () => void {
     ariaLabel: label,
     automaticLayout: true,
     fontFamily: '"Cascadia Code", monospace',
-    fontSize: 13,
+    ...viewOptions(),
     // The standalone default ignores the indentation rules of a language.
     autoIndent: "full",
     // The default asks to remove U+2028 and U+2029, which would change the file.
