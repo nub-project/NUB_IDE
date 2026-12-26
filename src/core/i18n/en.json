@@ -386,5 +386,10 @@
   "monaco.symbolCountIn": "{0} symbols in {1}, full path {2}",
   "monaco.foundOneSymbol": "Found 1 symbol in {0}",
   "monaco.foundSymbols": "Found {0} symbols in {1}",
-  "monaco.foundSymbolsInFiles": "Found {0} symbols in {1} files"
+  "monaco.foundSymbolsInFiles": "Found {0} symbols in {1} files",
+  "extension.unsafeEntry": "Unsafe file name: {file}",
+  "extension.noManifest": "No extension.json was found.",
+  "extension.badArchive": "This is not a zip archive, or it is damaged.",
+  "extension.tooBig": "The extension is too large.",
+  "extension.missingFile": "{file} is named in the manifest but is missing."
 }

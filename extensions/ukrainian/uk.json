@@ -386,5 +386,10 @@
   "monaco.symbolCountIn": "Символів у {1}: {0}, повний шлях {2}",
   "monaco.foundOneSymbol": "Знайдено 1 символ у {0}",
   "monaco.foundSymbols": "Знайдено символів у {1}: {0}",
-  "monaco.foundSymbolsInFiles": "Знайдено символів: {0}, файлів: {1}"
+  "monaco.foundSymbolsInFiles": "Знайдено символів: {0}, файлів: {1}",
+  "extension.unsafeEntry": "Небезпечна назва файлу: {file}",
+  "extension.noManifest": "Не знайдено extension.json.",
+  "extension.badArchive": "Це не zip-архів або він пошкоджений.",
+  "extension.tooBig": "Розширення завелике.",
+  "extension.missingFile": "{file} названо в маніфесті, але файлу немає."
 }
