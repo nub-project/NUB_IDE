@@ -2,11 +2,12 @@
   import "./base.css";
   import { isDirty } from "../core/documents";
   import { t } from "../core/i18n";
-  import { keybindings, matchKeybinding } from "../core/keybindings";
+  import { matchKeybinding } from "../core/keybindings";
   import { clamp, panelRange, sideBarRange } from "../core/layout";
   import { onMount } from "svelte";
   import { autoSaveField, editorFields, valueOf } from "../core/settings";
   import { setEditorOptions } from "./editor";
+  import { syncExtensions } from "./extension-host.svelte";
   import { session } from "./session.svelte";
   import { settings } from "./settings.svelte";
   import ActivityBar from "./ActivityBar.svelte";
@@ -20,7 +21,7 @@
   import { picker } from "./picker.svelte";
   import StatusBar from "./StatusBar.svelte";
   import { syncWatched } from "./watching.svelte";
-  import { commands, layout } from "./workbench.svelte";
+  import { allKeybindings, commands, layout } from "./workbench.svelte";
   import {
     autoSave,
     start,
@@ -46,6 +47,7 @@
   $effect(syncWatched);
   // Closed and renamed files, loaded extensions, changed settings.
   $effect(syncServers);
+  $effect(syncExtensions);
   $effect(syncTheme);
   $effect(() => void syncLanguage());
 
@@ -72,7 +74,7 @@
   function handleShortcut(event: KeyboardEvent) {
     // Reloading the page would silently drop unsaved text.
     if (event.code === "F5" || (event.ctrlKey && event.code === "KeyR")) event.preventDefault();
-    const binding = matchKeybinding(keybindings, event);
+    const binding = matchKeybinding(allKeybindings(), event);
     if (!binding) return;
     // Even when ignored, or the webview would act on the chord, such as printing on Ctrl+P.
     event.preventDefault();

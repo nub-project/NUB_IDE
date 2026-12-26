@@ -172,6 +172,21 @@ export function documentOf(uri: monaco.Uri): number | undefined {
   return [...models].find(([, model]) => model.uri.toString() === wanted)?.[0];
 }
 
+const toPosition = ({ lineNumber, column }: monaco.Position) => ({ line: lineNumber, column });
+
+/** The primary selection of the group, or the start of a document it has not drawn. */
+export function selectionOf(group: number, id: number) {
+  const { editor, shown } = viewOf(group);
+  const selection = shown === id ? editor?.getSelection() : undefined;
+  const origin = { line: 1, column: 1 };
+  return selection
+    ? {
+        start: toPosition(selection.getStartPosition()),
+        end: toPosition(selection.getEndPosition()),
+      }
+    : { start: origin, end: origin };
+}
+
 export type Target = monaco.IRange | monaco.IPosition;
 
 export function reveal(group: number, id: number, target: Target): void {

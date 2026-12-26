@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { titleOf } from "../core/commands";
   import { baseName } from "../core/explorer";
   import { t } from "../core/i18n";
   import CodeEditor from "./CodeEditor.svelte";
@@ -76,7 +77,7 @@
       {#each actions as action (action)}
         <li>
           <button type="button" onclick={() => commands.execute(action)}>
-            <span>{t(commands.get(action).title)}</span>
+            <span>{titleOf(commands.get(action))}</span>
             <kbd>{shortcutLabel(action)}</kbd>
           </button>
         </li>

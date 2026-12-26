@@ -2,6 +2,7 @@
   import { baseName } from "../core/explorer";
   import { languageFor } from "../core/highlight";
   import { t } from "../core/i18n";
+  import { hosted, runExtensionCommand } from "./extension-host.svelte";
   import IconButton from "./IconButton.svelte";
   import { layout } from "./workbench.svelte";
   import { activeDocument, workspace } from "./workspace.svelte";
@@ -18,6 +19,21 @@
     {workspace.tree ? baseName(workspace.tree.root) : t("statusBar.noFolder")}
   </span>
   <span class="actions">
+    {#each hosted.status as item (item.folder)}
+      {const title = $derived(item.tooltip ?? item.extension)}
+      {#if item.command}
+        <button
+          type="button"
+          class="item"
+          {title}
+          onclick={() => runExtensionCommand(item.command!)}
+        >
+          {item.text}
+        </button>
+      {:else}
+        <span class="item" {title}>{item.text}</span>
+      {/if}
+    {/each}
     {#if document}
       <span class="language">{language ?? t("statusBar.plainText")}</span>
     {/if}
@@ -50,6 +66,18 @@
     display: flex;
     align-items: center;
     gap: 2px;
+  }
+
+  .item {
+    max-width: 240px;
+    overflow: hidden;
+    padding: 0 6px;
+    border-radius: 3px;
+    text-overflow: ellipsis;
+  }
+
+  button.item:hover {
+    background: var(--list-hoverBackground);
   }
 
   .language {

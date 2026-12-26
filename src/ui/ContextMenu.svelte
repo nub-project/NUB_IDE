@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { titleOf } from "../core/commands";
   import { commands, shortcutLabel } from "./workbench.svelte";
   import { t } from "../core/i18n";
 
@@ -64,7 +65,7 @@
 >
   {#each items as { command, key } (command)}
     <button type="button" role="menuitem" onclick={() => run(command)}>
-      <span>{t(commands.get(command).title)}</span>
+      <span>{titleOf(commands.get(command))}</span>
       <kbd>{key ?? shortcutLabel(command) ?? ""}</kbd>
     </button>
   {/each}

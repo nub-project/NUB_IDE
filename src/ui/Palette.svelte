@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { titleOf } from "../core/commands";
   import { joinPath } from "../core/explorer";
   import { t } from "../core/i18n";
   import { putFirst } from "../core/palette";
@@ -22,13 +23,13 @@
     commands
       .available()
       .filter(({ id }) => !hidden.has(id))
-      .map(({ id, title }) => ({
-        id,
-        text: t(title),
-        hint: shortcutLabel(id),
+      .map((command) => ({
+        id: command.id,
+        text: titleOf(command),
+        hint: shortcutLabel(command.id),
         run: () => {
-          localStorage.setItem(lastKey, id);
-          commands.execute(id);
+          localStorage.setItem(lastKey, command.id);
+          commands.execute(command.id);
         },
       })),
   );
@@ -68,7 +69,14 @@
     return () => (stale = true);
   });
 
+  // Kept after the list closes, which is before the chosen row runs.
+  const request = $derived(picker.mode === "extension" ? picker.request : undefined);
+
   const view = $derived.by(() => {
+    if (picker.mode === "extension") {
+      const { items = [], placeholder = "", settle } = request ?? {};
+      return { placeholder, items: items.map((text) => ({ text, run: () => settle?.(text) })) };
+    }
     if (picker.mode === "themes") {
       const stored = valueOf(themeField(workspace.themes), settings.stored);
       const current = themeItems.find(({ id }) => id === stored);
@@ -93,6 +101,7 @@
   paths={picker.mode === "files"}
   onclose={(accepted) => {
     picker.mode = undefined;
+    if (!accepted) picker.request?.settle();
     // An accepted theme stays on screen until it is saved.
     if (!accepted) picker.themePreview = undefined;
   }}

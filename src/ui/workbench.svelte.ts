@@ -1,9 +1,9 @@
 import { tick } from "svelte";
-import { createCommandRegistry } from "../core/commands";
-import { t } from "../core/i18n";
+import { createCommandRegistry, titleOf } from "../core/commands";
 import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
 import { installFromFolder, installFromZip } from "./manage.svelte";
+import { hosted } from "./extension-host.svelte";
 import { showPicker } from "./picker.svelte";
 import { focusSearch } from "./search.svelte";
 import { runFile, runnerOf } from "./run.svelte";
@@ -144,13 +144,16 @@ export const commands = createCommandRegistry([
   { id: "explorer.delete", title: "command.delete", run: () => void deleteSelected() },
 ]);
 
+// The editor's own come first, so they win.
+export const allKeybindings = () => [...keybindings, ...hosted.keybindings];
+
 export function shortcutLabel(command: string): string | undefined {
-  const binding = keybindings.find((candidate) => candidate.command === command);
+  const binding = allKeybindings().find((candidate) => candidate.command === command);
   return binding && formatKeybinding(binding);
 }
 
 export function commandTooltip(command: string): string {
-  const title = t(commands.get(command).title);
+  const title = titleOf(commands.get(command));
   const shortcut = shortcutLabel(command);
   return shortcut ? `${title} (${shortcut})` : title;
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from "../core/i18n";
+  import { titleOf } from "../core/commands";
   import Icon, { type IconName } from "./Icon.svelte";
   import { commands, commandTooltip } from "./workbench.svelte";
 
@@ -12,7 +12,7 @@
 
 <button
   type="button"
-  aria-label={t(commands.get(command).title)}
+  aria-label={titleOf(commands.get(command))}
   aria-pressed={pressed}
   title={commandTooltip(command)}
   onclick={() => commands.execute(command)}

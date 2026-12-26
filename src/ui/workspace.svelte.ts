@@ -56,6 +56,7 @@ import {
   version,
   type Target,
 } from "./editor";
+import { didSave } from "./extension-host.svelte";
 import { brokenFile, files, loadInstalledExtensions, type Icons } from "./extensions";
 import { startLanguage, useLanguage } from "./language.svelte";
 import { createEditorServers } from "./lsp";
@@ -308,6 +309,7 @@ async function write(doc: Document, pickPath: boolean): Promise<boolean> {
       await save(doc, backend, content(doc.id), path);
       if (other && other !== doc) discard(other);
       saved = path;
+      didSave(path);
     } catch (error) {
       workspace.notice = t("error.save", { name, reason: describeError(error) });
     }
