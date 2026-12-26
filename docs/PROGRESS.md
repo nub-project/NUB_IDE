@@ -72,3 +72,15 @@ document symbols.
 - A theme's `include` and a `tokenColors` path to a `.tmTheme` file are not supported.
 - To try the theme of a test extension, put it in `target/<profile>/extensions/` under a folder name
   that sorts before `themes`; a user extension's theme never comes first.
+
+## Settings
+
+- The tab offers only the core fields that already do something. The theme, interface language and
+  autosave tasks each add their own field (their choice list is not a `Field.options` with labels
+  yet) and pass it on at startup: `loadExtensions` still gets the locale `"en"`.
+- Features save choices with `writeSetting` in `src/ui/settings.svelte.ts`; a new one must not
+  assume the file is writable, since a damaged one rejects.
+- An open `settings.json` tab goes stale when the settings tab writes the file; the watching task
+  should reload it like any external change.
+- `drive.mjs` runs read the real `%APPDATA%/io.github.nikitaberezhnyj.nubide/settings.json`: remove
+  what a test writes there.
