@@ -25,11 +25,21 @@ export interface Workbench {
   diagnostics(id: number, problems: ReturnType<typeof toMarkers>): void;
   showDocument(id: number, target: Target | undefined): void;
   openPath(path: string, target: Target | undefined): void;
+  languageOf(path: string): string;
 }
 
 export function createEditorServers(workbench: Workbench) {
   // Monaco spells a URI its own way, so the server's spelling is kept for opening the file.
   const elsewhere = new Map<string, string>();
+  const previews = new WeakSet<monaco.editor.ITextModel>();
+
+  // What is typed into a preview would never be saved.
+  monaco.editor.onDidCreateEditor((editor) => {
+    editor.onDidChangeModel(() => {
+      const model = editor.getModel() as monaco.editor.ITextModel | null;
+      editor.updateOptions({ readOnly: !!model && previews.has(model) });
+    });
+  });
 
   const servers = createLanguageServers(
     { find: backend.findProgram, start: backend.startServer },
@@ -91,7 +101,7 @@ export function createEditorServers(workbench: Workbench) {
     const text = await backend.readFile(path).catch(() => undefined);
     if (text === undefined) return;
     const model = monaco.editor.getModel(uri);
-    if (!model) monaco.editor.createModel(text, undefined, uri);
+    if (!model) previews.add(monaco.editor.createModel(text, workbench.languageOf(path), uri));
     else if (model.getValue() !== text) model.setValue(text);
   }
 

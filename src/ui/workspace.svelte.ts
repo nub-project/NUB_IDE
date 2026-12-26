@@ -147,6 +147,7 @@ export function documentName(doc: Document): string {
 
 const servers = createEditorServers({
   report: (message) => tell(message),
+  languageOf: (path) => languageFor(path, workspace.languages),
   diagnostics(id, problems) {
     if (problems.length) workspace.problems[id] = problems;
     else delete workspace.problems[id];

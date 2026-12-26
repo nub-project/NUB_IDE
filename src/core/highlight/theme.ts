@@ -111,6 +111,20 @@ function complete(type: ThemeType, own: Record<string, string>): Record<string, 
   set("editor.selectionBackground", colors["selection.background"]);
   set("editorLineNumber.foreground", tint(0.5));
   set("editorLineNumber.activeForeground", text);
+  // Monaco's own are a blue that belongs to none of the themes.
+  set("peekView.border", accent);
+  set("peekViewTitle.background", menu);
+  set("peekViewTitleLabel.foreground", text);
+  set("peekViewTitleDescription.foreground", colors.descriptionForeground);
+  set("peekViewEditor.background", editor);
+  set("peekViewEditorGutter.background", colors["peekViewEditor.background"]);
+  set("peekViewEditor.matchHighlightBackground", colors["selection.background"]);
+  set("peekViewResult.background", colors["sideBar.background"]);
+  set("peekViewResult.fileForeground", text);
+  set("peekViewResult.lineForeground", colors.descriptionForeground);
+  set("peekViewResult.matchHighlightBackground", colors["selection.background"]);
+  set("peekViewResult.selectionBackground", colors["list.activeSelectionBackground"]);
+  set("peekViewResult.selectionForeground", text);
   set("terminal.background", colors["panel.background"]);
   set("terminal.foreground", text);
   ansiNames.forEach((name, i) => set(`terminal.ansi${name}`, ansiColors[type][i]));
