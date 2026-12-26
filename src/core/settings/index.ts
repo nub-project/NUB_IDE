@@ -1,0 +1,103 @@
+import { applyEdits, modify, parse, type ParseError } from "jsonc-parser";
+import type { Contributions } from "../extensions";
+import { isObject } from "../highlight/json";
+
+export type Value = string | number | boolean;
+
+export interface Field {
+  key: string;
+  type: "string" | "boolean" | "number" | "integer";
+  default: Value;
+  options?: string[];
+  min?: number;
+  max?: number;
+  description?: string;
+}
+
+export const editorFields = [
+  { key: "editor.fontSize", type: "integer", default: 13, min: 8, max: 40 },
+  { key: "editor.tabSize", type: "integer", default: 4, min: 1, max: 16 },
+  { key: "editor.wordWrap", type: "boolean", default: false },
+  { key: "editor.minimap", type: "boolean", default: true },
+] as const satisfies Field[];
+
+export interface Section {
+  title: string;
+  fields: Field[];
+}
+
+function fits({ type, options, min = -Infinity, max = Infinity }: Field, value: unknown): boolean {
+  if (type === "boolean") return typeof value === "boolean";
+  if (type === "string") {
+    return typeof value === "string" && (!options || options.includes(value));
+  }
+  if (type === "integer" && !Number.isInteger(value)) return false;
+  return typeof value === "number" && value >= min && value <= max;
+}
+
+/** The stored value, or the default when there is none or it does not suit the field. */
+export function valueOf(field: Field, stored: Record<string, unknown>): Value {
+  const value = stored[field.key];
+  return fits(field, value) ? (value as Value) : field.default;
+}
+
+/** One section per extension; a key that is already taken is left out. */
+export function extensionSections(configurations: Contributions["configuration"]): Section[] {
+  const taken = new Set<string>(editorFields.map((field) => field.key));
+  return (configurations ?? []).flatMap(({ title, properties, extension }) => {
+    const fields: Field[] = [];
+    for (const [key, property] of Object.entries(properties)) {
+      if (taken.has(key)) continue;
+      taken.add(key);
+      const { type, description } = property;
+      const options = type === "string" ? property.enum : undefined;
+      const empty = type === "string" ? (options?.[0] ?? "") : type === "boolean" ? false : 0;
+      const field: Field = { key, type, default: empty, options, description };
+      if (fits(field, property.default)) field.default = property.default as Value;
+      fields.push(field);
+    }
+    if (!fields.length) return [];
+    return [{ title: title ?? extension.displayName ?? extension.name, fields }];
+  });
+}
+
+export interface SettingsFile {
+  /** Resolves to `undefined` when there is no file yet. */
+  read(): Promise<string | undefined>;
+  write(text: string): Promise<void>;
+}
+
+export class DamagedSettings extends Error {}
+
+export function createSettings(file: SettingsFile) {
+  async function load() {
+    const text = (await file.read())?.replace(/^\uFEFF/, "").trim() || "{}";
+    const errors: ParseError[] = [];
+    const values: unknown = parse(text, errors, { allowTrailingComma: true });
+    if (errors.length || !isObject(values)) throw new DamagedSettings();
+    return { text, values };
+  }
+
+  let writing: Promise<unknown> = Promise.resolve();
+
+  return {
+    read: async () => (await load()).values,
+    /**
+     * Changes one key of the file as it is now, keeping comments and unknown keys. Rejects and
+     * writes nothing when the file cannot be understood.
+     */
+    set(key: string, value: Value): Promise<Record<string, unknown>> {
+      const next = writing.then(async () => {
+        const { text, values } = await load();
+        const edits = modify(text, [key], value, {
+          formattingOptions: { insertSpaces: true, tabSize: 2, eol: "\n" },
+        });
+        await file.write(applyEdits(text, edits) + "\n");
+        return { ...values, [key]: value };
+      });
+      // A failed change must not fail the ones queued after it.
+      writing = next.catch(() => undefined);
+      return next;
+    },
+  };
+}
