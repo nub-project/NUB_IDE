@@ -39,6 +39,7 @@ test("a language configuration gets expressions, pair objects and indent actions
   });
   expect(found).not.toHaveProperty("wordPattern");
   expect(() => languageConfiguration({ wordPattern: "(" })).toThrow();
+  expect(() => languageConfiguration({ brackets: ["("] })).toThrow();
 });
 
 test("a snippet may have several prefixes and a body of several lines", () => {

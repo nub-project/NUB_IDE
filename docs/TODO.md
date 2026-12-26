@@ -33,7 +33,7 @@
   - Do: parse and validate `extension.json` (format in docs/SPEC.md) from the bundled `extensions/` and the user extension folder; `%key%` with per-extension `l10n`; a registry of contributions; a broken extension reports an error and is skipped; paths in a manifest cannot leave the extension folder.
   - Done when: tests cover valid, broken and path-escaping manifests and built-in extensions are bundled into the app build.
   - Check: `npx vitest run src/core/extensions && npm run check`
-- [ ] feat: highlight languages and apply themes from extensions
+- [x] feat: highlight languages and apply themes from extensions
   - Do: verify in the built app as well as dev (CSP, wasm). Shiki with `@shikijs/monaco` fed from contributed grammars and themes; file extension to language; language configuration (brackets, pairs, comments, indentation) and snippets in VS Code format; theme `colors` also drive the interface variables; language shown in the status bar. Replace the temporary palette with a built-in theme extension containing `standard-dark`.
   - Done when: a test extension with a grammar, snippets and a theme works in the running app.
   - Check: `npx vitest run src/core/highlight && npm run check`

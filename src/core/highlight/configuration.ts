@@ -17,12 +17,23 @@ function regExps(source: unknown, keys: string[]): Json {
   return Object.fromEntries(found.filter(([, value]) => value));
 }
 
+// Monaco throws on anything else, which would leave every language without colours.
+function checkBrackets(value: unknown): void {
+  const isPair = (item: unknown) =>
+    Array.isArray(item) && item.length === 2 && item.every((end) => typeof end === "string");
+  if (value !== undefined && !(Array.isArray(value) && value.every(isPair))) {
+    throw new Error("brackets must be pairs of strings");
+  }
+}
+
 const pair = (value: unknown) =>
   Array.isArray(value) ? { open: String(value[0]), close: String(value[1]) } : (value as Json);
 
 /** A VS Code language configuration in the shape Monaco takes. */
 export function languageConfiguration(json: Json): Json {
   const { comments, brackets, colorizedBracketPairs, autoCloseBefore } = json;
+  checkBrackets(brackets);
+  checkBrackets(colorizedBracketPairs);
   const result: Json = { comments, brackets, colorizedBracketPairs, autoCloseBefore };
   for (const key of ["autoClosingPairs", "surroundingPairs"]) {
     const pairs = json[key];
