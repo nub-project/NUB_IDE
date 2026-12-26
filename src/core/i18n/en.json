@@ -42,6 +42,7 @@
   "command.save": "Save",
   "command.saveAs": "Save As…",
   "command.closeTab": "Close Tab",
+  "command.closeAllTabs": "Close All Tabs",
   "tabs.label": "Open files",
   "tab.untitled": "Untitled-{number}",
   "tab.close": "Close {name}",

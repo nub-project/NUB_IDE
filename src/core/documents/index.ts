@@ -163,3 +163,17 @@ export async function confirmClose(
   }
   return true;
 }
+
+/** Closes one by one and stops at the first document that has to stay open. */
+export async function closeAll(
+  documents: Documents,
+  choose: (document: Document) => Promise<CloseChoice>,
+  save: (document: Document) => Promise<boolean>,
+  discard: (document: Document) => void,
+): Promise<boolean> {
+  for (const document of [...documents.list]) {
+    if (!(await confirmClose([document], choose, save))) return false;
+    discard(document);
+  }
+  return true;
+}
