@@ -10,12 +10,16 @@ const commandFor = (event: ReturnType<typeof stroke>) =>
   matchKeybinding(keybindings, event)?.command;
 
 describe("keybindings", () => {
-  it.each(["b", "и"])("toggles the side bar when KeyB types %s", (key) => {
-    expect(commandFor(stroke("KeyB", key))).toBe("workbench.toggleSideBar");
-  });
-
-  it.each(["`", "'", "ґ"])("toggles the panel when Backquote types %s", (key) => {
-    expect(commandFor(stroke("Backquote", key))).toBe("workbench.togglePanel");
+  // Code, the keys it types on the US and Ukrainian layouts, Shift.
+  it.each([
+    ["file.save", "KeyS", ["s", "і"], false],
+    ["workbench.showCommands", "KeyP", ["P", "З"], true],
+    ["workbench.searchFolder", "KeyF", ["F", "А"], true],
+    ["editor.closeTab", "KeyW", ["w", "ц"], false],
+    ["workbench.togglePanel", "Backquote", ["`", "'", "ґ"], false],
+    ["workbench.toggleSideBar", "KeyB", ["b", "и"], false],
+  ])("runs %s with %s on both layouts", (command, code, keys, shiftKey) => {
+    for (const key of keys) expect(commandFor(stroke(code, key, { shiftKey }))).toBe(command);
   });
 
   it("requires exactly the declared modifiers", () => {
@@ -27,6 +31,8 @@ describe("keybindings", () => {
 
   it("formats chords for tooltips", () => {
     expect(keybindings.map(formatKeybinding)).toEqual([
+      "Ctrl+Shift+P",
+      "Ctrl+Shift+F",
       "Ctrl+B",
       "Ctrl+`",
       "Ctrl+N",

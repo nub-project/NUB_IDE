@@ -2,6 +2,7 @@ import { createCommandRegistry } from "../core/commands";
 import { t } from "../core/i18n";
 import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
+import { showPicker } from "./picker.svelte";
 import {
   closeDocument,
   deleteSelected,
@@ -20,11 +21,20 @@ function showPanel(tab: Layout["panelTab"]): void {
   layout.panelVisible = true;
 }
 
-// The name of a new entry is typed into the tree, so the tree has to be on screen.
-function createInExplorer(isDir: boolean): void {
-  layout.view = "explorer";
+function showView(view: Layout["view"]): void {
+  layout.view = view;
   layout.sideBarVisible = true;
+}
+
+// Names are typed into the tree, so the tree has to be on screen.
+function createInExplorer(isDir: boolean): void {
+  showView("explorer");
   void startCreating(isDir);
+}
+
+function renameInExplorer(): void {
+  showView("explorer");
+  startRenaming();
 }
 
 export const commands = createCommandRegistry([
@@ -33,6 +43,12 @@ export const commands = createCommandRegistry([
   { id: "view.extensions", title: "view.extensions", run: () => selectView(layout, "extensions") },
   { id: "panel.terminal", title: "panel.terminal", run: () => showPanel("terminal") },
   { id: "panel.problems", title: "panel.problems", run: () => showPanel("problems") },
+  {
+    id: "workbench.showCommands",
+    title: "command.showCommands",
+    run: () => showPicker("commands"),
+  },
+  { id: "workbench.searchFolder", title: "command.searchFolder", run: () => showView("search") },
   {
     id: "workbench.toggleSideBar",
     title: "command.toggleSideBar",
@@ -51,7 +67,7 @@ export const commands = createCommandRegistry([
   { id: "editor.closeTab", title: "command.closeTab", run: () => void closeDocument() },
   { id: "explorer.newFile", title: "command.newFile", run: () => createInExplorer(false) },
   { id: "explorer.newFolder", title: "command.newFolder", run: () => createInExplorer(true) },
-  { id: "explorer.rename", title: "command.rename", run: startRenaming },
+  { id: "explorer.rename", title: "command.rename", run: renameInExplorer },
   { id: "explorer.delete", title: "command.delete", run: () => void deleteSelected() },
 ]);
 

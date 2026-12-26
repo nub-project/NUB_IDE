@@ -13,6 +13,8 @@
   import Splitter from "./Splitter.svelte";
   import Modal from "./Modal.svelte";
   import Notice from "./Notice.svelte";
+  import Palette from "./Palette.svelte";
+  import { picker } from "./picker.svelte";
   import StatusBar from "./StatusBar.svelte";
   import { commands, layout } from "./workbench.svelte";
   import { start, workspace } from "./workspace.svelte";
@@ -28,15 +30,20 @@
   const sideBarWidth = $derived(clamp(layout.sideBarWidth, widthRange));
   const panelHeight = $derived(clamp(layout.panelHeight, heightRange));
 
+  // With the picker open, the others would act on what it covers.
+  const pickerCommands = new Set(["workbench.showCommands"]);
+
   function handleShortcut(event: KeyboardEvent) {
     // Reloading the page would silently drop unsaved text.
     if (event.code === "F5" || (event.ctrlKey && event.code === "KeyR")) event.preventDefault();
-    if (workspace.question) return;
     const binding = matchKeybinding(keybindings, event);
     if (!binding) return;
+    // Even when ignored, or the webview would act on the chord, such as printing on Ctrl+P.
     event.preventDefault();
     event.stopPropagation();
-    if (!event.repeat) commands.execute(binding.command);
+    if (event.repeat || workspace.question) return;
+    if (picker.mode && !pickerCommands.has(binding.command)) return;
+    commands.execute(binding.command);
   }
 
   // The webview's own menu offers to reload; text fields keep it for the clipboard.
@@ -88,6 +95,9 @@
   <StatusBar />
 </div>
 
+{#if picker.mode}
+  <Palette />
+{/if}
 {#if workspace.question}
   <Modal question={workspace.question} />
 {/if}

@@ -8,6 +8,7 @@
   import { openFolder, workspace } from "./workspace.svelte";
 
   const actions = [
+    "workbench.showCommands",
     "file.newUntitled",
     "file.open",
     "workbench.openFolder",
