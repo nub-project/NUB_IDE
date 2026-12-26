@@ -115,7 +115,8 @@ test("an edit keeps both ends and does not cut a character in two", () => {
   ] as const) {
     const edit = difference(from, to)!;
     expect(apply(from, edit)).toBe(to);
-    expect(edit.text.isWellFormed()).toBe(true);
+    // A lone half of a surrogate pair.
+    expect(edit.text).not.toMatch(/\p{Surrogate}/u);
   }
 });
 
