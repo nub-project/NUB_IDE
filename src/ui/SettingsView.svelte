@@ -3,6 +3,7 @@
   import {
     editorFields,
     extensionSections,
+    languageField,
     themeField,
     valueOf,
     type Field,
@@ -11,14 +12,19 @@
   import { openSettingsFile, saveSetting, workspace } from "./workspace.svelte";
 
   const sections: { title: string; fields: (Field & { label: string })[] }[] = $derived([
-    ...(workspace.themes.length
-      ? [
-          {
-            title: t("settings.appearance"),
-            fields: [{ ...themeField(workspace.themes), label: t("setting.workbench.colorTheme") }],
-          },
-        ]
-      : []),
+    {
+      title: t("settings.appearance"),
+      fields: [
+        ...(workspace.themes.length
+          ? [{ ...themeField(workspace.themes), label: t("setting.workbench.colorTheme") }]
+          : []),
+        {
+          ...languageField(workspace.extensions?.contributions.localizations ?? []),
+          label: t("setting.workbench.language"),
+          description: t("setting.workbench.language.restart"),
+        },
+      ],
+    },
     {
       title: t("settings.editor"),
       fields: editorFields.map((field) => ({

@@ -11,7 +11,7 @@ import "monaco-editor/editor/common/standaloneStrings.js";
 import * as monaco from "monaco-editor/editor/editor.api.js";
 import { shikiToMonaco } from "@shikijs/monaco";
 import EditorWorker from "monaco-editor/editor/editor.worker.js?worker";
-import type { Highlighting } from "../core/highlight";
+import type { Highlighting, Snippet } from "../core/highlight";
 
 // Left out: Monaco's own command palette and help, theme switch, diff editor and dev tools.
 import.meta.glob(
@@ -134,7 +134,14 @@ export function setEditorTheme(name: string): void {
   monaco.editor.setTheme(name);
 }
 
+let snippets = new Map<string, Snippet[]>();
+
+export function setSnippets(next: Map<string, Snippet[]>): void {
+  snippets = next;
+}
+
 export function setHighlighting(found: Highlighting): void {
+  setSnippets(found.snippets);
   for (const { id, name } of found.languages) monaco.languages.register({ id, aliases: [name] });
   for (const [id, configuration] of found.configurations) {
     monaco.languages.setLanguageConfiguration(id, configuration);
@@ -150,7 +157,7 @@ export function setHighlighting(found: Highlighting): void {
         position.lineNumber,
         position.column,
       );
-      const suggestions = (found.snippets.get(model.getLanguageId()) ?? []).map((snippet) => ({
+      const suggestions = (snippets.get(model.getLanguageId()) ?? []).map((snippet) => ({
         label: snippet.prefix,
         detail: snippet.description,
         kind: monaco.languages.CompletionItemKind.Snippet,

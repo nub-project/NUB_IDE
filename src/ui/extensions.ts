@@ -1,12 +1,17 @@
-import { loadExtensions, ManifestError, type Registry } from "../core/extensions";
-import { loadHighlighting, type Highlighting, type ThemeType } from "../core/highlight";
+import { ManifestError, type Registry } from "../core/extensions";
+import {
+  loadHighlighting,
+  type FileProblem,
+  type Highlighting,
+  type ThemeType,
+} from "../core/highlight";
 import { t } from "../core/i18n";
 import { backend, describeError, isNotFound } from "./backend";
 
 /** The pictures of every language that has them, by its id. */
 export type Icons = Map<string, Record<ThemeType, string | undefined>>;
 
-const files = {
+export const files = {
   ...backend,
   // The user has no extension folder until they add an extension.
   listDir: (path: string) =>
@@ -17,26 +22,25 @@ const files = {
 };
 
 const reason = (error: unknown) =>
-  error instanceof ManifestError ? error.message : describeError(error);
+  error instanceof ManifestError ? t(error.key, error.params) : describeError(error);
 
-export async function loadInstalledExtensions(): Promise<{
-  registry: Registry;
+export const brokenFile = ({ extension, file, error }: FileProblem) =>
+  t("extension.brokenFile", { name: extension, file, reason: reason(error) });
+
+export async function loadInstalledExtensions(registry: Registry): Promise<{
   highlighting: Highlighting;
   icons: Icons;
   problems: string[];
 }> {
-  const registry = await loadExtensions(files, await backend.extensionRoots(), "en");
   const highlighting = await loadHighlighting(files, registry.contributions);
   const problems = [
     ...registry.problems.map(({ folder, error }) =>
       t("extension.notLoaded", { name: folder, reason: reason(error) }),
     ),
-    ...highlighting.problems.map(({ extension, file, error }) =>
-      t("extension.brokenFile", { name: extension, file, reason: reason(error) }),
-    ),
+    ...highlighting.problems.map(brokenFile),
   ];
   const icons = await loadIcons(highlighting);
-  return { registry, highlighting, icons, problems };
+  return { highlighting, icons, problems };
 }
 
 async function loadIcons({ languages }: Highlighting): Promise<Icons> {
