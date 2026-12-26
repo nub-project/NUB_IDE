@@ -61,3 +61,5 @@ document symbols.
 - Built-in extensions are Tauri resources, read from `extensions/` next to the executable (in
   `target/release` or `target/debug` for local runs), so the portable zip must carry that folder.
   Files removed from `extensions/` stay in `target/` until it is cleaned.
+- The manifest check drops unknown fields. The VS Code manifests describe settings with
+  `markdownDescription`: use `description` when porting them, or extend the schema.

@@ -29,7 +29,7 @@
 
 ## feat: extension system
 
-- [ ] feat: load extension manifests and register their contributions
+- [x] feat: load extension manifests and register their contributions
   - Do: parse and validate `extension.json` (format in docs/SPEC.md) from the bundled `extensions/` and the user extension folder; `%key%` with per-extension `l10n`; a registry of contributions; a broken extension reports an error and is skipped; paths in a manifest cannot leave the extension folder.
   - Done when: tests cover valid, broken and path-escaping manifests and built-in extensions are bundled into the app build.
   - Check: `npx vitest run src/core/extensions && npm run check`
