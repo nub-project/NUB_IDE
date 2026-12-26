@@ -63,6 +63,10 @@ document symbols.
   Files removed from `extensions/` stay in `target/` until it is cleaned.
 - The manifest check drops unknown fields. The VS Code manifests describe settings with
   `markdownDescription`: use `description` when porting them, or extend the schema.
+- `drive.mjs` runs install into the real `%APPDATA%/io.github.nikitaberezhnyj.nubide/extensions/`:
+  remove what a test installs, and `extensions.disabled` from `settings.json`.
+- A page cannot replace `__TAURI_INTERNALS__.invoke` to fake a native dialog: answer the real one.
+- The session restores the side bar view, so a click on that view's icon hides the side bar.
 
 ## Highlighting and themes
 

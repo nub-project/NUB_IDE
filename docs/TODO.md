@@ -100,7 +100,7 @@
 
 ## feat: third-party extensions
 
-- [ ] feat: manage and install extensions
+- [x] feat: manage and install extensions
   - Do: Extensions view with built-in and user extensions, details, enable and disable; install from a folder or zip (reject path escapes), uninstall; warning that lists the programs for any extension with `main`, `languageServers` or `runners`.
   - Done when: tests cover zip path escapes and an extension can be installed, disabled and removed in the app.
   - Check: `npx vitest run src/core/install && npm run check`
