@@ -83,7 +83,7 @@
         </li>
       {/each}
     </ul>
-    {#if workspace.recent.length}
+    {#if !workspace.tree && workspace.recent.length}
       <h2>{t("welcome.recent")}</h2>
       <ul class="folders">
         {#each workspace.recent as folder (folder)}
