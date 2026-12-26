@@ -2,7 +2,7 @@
   import { t, type MessageKey } from "../core/i18n";
   import { editorFields, extensionSections, valueOf, type Field } from "../core/settings";
   import { settings } from "./settings.svelte";
-  import { openFile, saveSetting, workspace } from "./workspace.svelte";
+  import { openSettingsFile, saveSetting, workspace } from "./workspace.svelte";
 
   const sections: { title: string; fields: (Field & { label: string })[] }[] = $derived([
     {
@@ -37,7 +37,7 @@
     <header>
       <h1>{t("settings.title")}</h1>
       {#if settings.path !== undefined}
-        <button type="button" onclick={() => openFile(settings.path!, true)}>
+        <button type="button" onclick={openSettingsFile}>
           {t("settings.openFile")}
         </button>
       {/if}

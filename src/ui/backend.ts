@@ -47,6 +47,10 @@ export function isNotFound(error: unknown): boolean {
   return isFileError(error) && error.kind === "notFound";
 }
 
+export function alreadyExists(error: unknown): boolean {
+  return isFileError(error) && error.kind === "exists";
+}
+
 export function describeError(error: unknown): string {
   if (!isFileError(error)) return t("error.unexpected", { message: String(error) });
   const key: MessageKey = `error.${error.kind}`;

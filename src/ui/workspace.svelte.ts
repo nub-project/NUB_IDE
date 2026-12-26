@@ -20,7 +20,7 @@ import type { Registry } from "../core/extensions";
 import { languageFor, type Language } from "../core/highlight";
 import { t } from "../core/i18n";
 import type { Value } from "../core/settings";
-import { backend, describeError, isNotFound } from "./backend";
+import { alreadyExists, backend, describeError, isNotFound } from "./backend";
 import {
   content,
   createModel,
@@ -124,6 +124,18 @@ export async function openSettings(): Promise<void> {
   workspace.documents.active = undefined;
   // The file may have been edited outside the editor.
   await loadSettings();
+}
+
+export async function openSettingsFile(): Promise<void> {
+  const { path } = settings;
+  if (path === undefined) return;
+  await attempt(async () => {
+    // Creating never overwrites, and an empty file means no settings.
+    await backend.createFile(explorer.parentPath(path), explorer.baseName(path)).catch((error) => {
+      if (!alreadyExists(error)) throw error;
+    });
+    await openFile(path, true);
+  });
 }
 
 export function closeSettings(): void {
