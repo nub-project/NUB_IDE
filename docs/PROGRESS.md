@@ -120,4 +120,3 @@ Checked on Windows only, in the built app.
 - Linux: nothing was run there (`$SHELL` terminal, trash, server and runner processes, packages).
 - A real Ukrainian keyboard layout: shortcuts were tried with synthetic `keydown` events.
 - Screen reader output.
-- The native "Open File" and "Open Folder" dialogs ("Save As" and both install dialogs were driven).

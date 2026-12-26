@@ -115,7 +115,7 @@
 
 ## chore: release
 
-- [ ] fix: polish the workbench after a full usability pass
+- [x] fix: polish the workbench after a full usability pass
   - Do: go through every feature of docs/SPEC.md in the built app with `tools/drive.mjs`, as a user working on a real folder with many files and a large file; fix what breaks or looks unfinished; run the `impeccable` audit; note in docs/PROGRESS.md what could not be verified.
   - Done when: no known defect from the pass remains.
 - [ ] docs: rewrite the README for the new editor
