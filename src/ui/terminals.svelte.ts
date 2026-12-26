@@ -19,6 +19,8 @@ interface View {
   typed: string;
   /** Absent for a shell. */
   run?: Run | undefined;
+  /** The name of the shell to start; the default one without it. */
+  shell?: string | undefined;
   ended?: boolean;
 }
 
@@ -58,7 +60,7 @@ export function focusTerminal(): void {
 // Asked before anything is removed: what leaves the page has already lost the focus.
 export const panelHasFocus = () => !!document.activeElement?.closest("[data-panel]");
 
-export function newTerminal(run?: Run): void {
+export function newTerminal(run?: Run, shell?: string): void {
   // The output of an earlier run of the file has been read, or is about to be replaced.
   for (const [key, view] of views) {
     if (run && view.ended && view.run?.file === run.file) closeTerminal(key);
@@ -75,7 +77,7 @@ export function newTerminal(run?: Run): void {
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
-  const view: View = { term, fit, element, typed: "", run };
+  const view: View = { term, fit, element, typed: "", run, shell };
   term.attachCustomKeyEventHandler((event) => !isClipboardChord(event, term.hasSelection()));
   // What is typed before the program has started must reach it.
   term.onData((data) => {
@@ -111,6 +113,7 @@ async function start(key: number, view: View): Promise<void> {
     const { id, name } = await backend.startTerminal(
       view.run?.cwd ?? workspace.tree?.root ?? null,
       view.run,
+      view.shell,
       { cols: term.cols, rows: term.rows },
       (event) => {
         if (views.get(key) !== view) return;

@@ -303,13 +303,26 @@ pub struct Run {
     args: Vec<String>,
 }
 
-/// Starts `run`, or the shell when there is none. The channel carries the output as bytes and, last of all, the exit code as a number.
+fn shells() -> Vec<terminals::Shell> {
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    terminals::shells(&std::env::split_paths(&path).collect::<Vec<_>>())
+}
+
+/// The names of the shells a terminal can start, the default one first.
 #[tauri::command(async)]
+pub fn list_shells() -> Vec<String> {
+    shells().into_iter().map(|shell| shell.name).collect()
+}
+
+/// Starts `run`, or the shell of that name when there is none: the default one without a name. The channel carries the output as bytes and, last of all, the exit code as a number.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
 pub fn start_terminal(
     app: AppHandle,
     state: State<'_, Terminals>,
     folder: Option<PathBuf>,
     run: Option<Run>,
+    shell: Option<String>,
     cols: u16,
     rows: u16,
     events: Channel<InvokeResponseBody>,
@@ -323,7 +336,13 @@ pub fn start_terminal(
             terminals::program(&path, &args).map_err(|error| error.to_string())?,
             String::new(),
         ),
-        None => terminals::shell(),
+        None => {
+            let found = shells()
+                .into_iter()
+                .find(|found| shell.as_ref().is_none_or(|name| *name == found.name))
+                .ok_or("no such shell")?;
+            (found.command(), found.name)
+        }
     };
     let id = state
         .start(command, &cwd, (cols, rows), move |event| {

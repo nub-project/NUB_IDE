@@ -48,6 +48,7 @@ fn main() {
             commands::start_server,
             commands::send_to_server,
             commands::stop_server,
+            commands::list_shells,
             commands::start_terminal,
             commands::write_terminal,
             commands::resize_terminal,

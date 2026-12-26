@@ -12,6 +12,7 @@
     warning: "M12 4l9 16H3zM12 10v4M12 17h.01",
     info: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 11v5M12 8h.01",
     chevron: "M9 5l7 7-7 7",
+    chevronDown: "M5 9l7 7 7-7",
     file: "M6 3h8l4 4v14H6zM14 3v5h4",
     folder: "M3 5h6l2 2.5h10V19H3z",
     newFile: "M13 3H6v18h6M13 3l5 5v4M13 3v5h5M17 14v7M13.5 17.5h7",

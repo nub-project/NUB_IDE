@@ -34,6 +34,7 @@ export const backend = {
   startTerminal: async (
     folder: string | null,
     run: Program | undefined,
+    shell: string | undefined,
     size: { cols: number; rows: number },
     on: (event: ArrayBuffer | number) => void,
   ) => {
@@ -42,11 +43,13 @@ export const backend = {
     const [id, name] = await invoke<[number, string]>("start_terminal", {
       folder,
       run: run && { path: run.path, args: run.args },
+      shell,
       ...size,
       events,
     });
     return { id, name };
   },
+  listShells: () => invoke<string[]>("list_shells"),
   writeTerminal: (id: number, data: string) => invoke<void>("write_terminal", { id, data }),
   resizeTerminal: (id: number, cols: number, rows: number) =>
     invoke<void>("resize_terminal", { id, cols, rows }),

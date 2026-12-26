@@ -31,6 +31,7 @@
     <span class="actions">
       {#if layout.panelTab === "terminal"}
         <IconButton command="terminal.new" icon="plus" />
+        <IconButton command="terminal.newWithShell" icon="chevronDown" />
       {/if}
       <IconButton command="workbench.togglePanel" icon="close" />
     </span>

@@ -1,10 +1,12 @@
 import { tick } from "svelte";
 import { createCommandRegistry, titleOf } from "../core/commands";
+import { t } from "../core/i18n";
 import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
+import { backend, describeError } from "./backend";
 import { installFromFolder, installFromZip } from "./manage.svelte";
 import { hosted } from "./extension-host.svelte";
-import { showPicker } from "./picker.svelte";
+import { pickFrom, showPicker } from "./picker.svelte";
 import { focusSearch } from "./search.svelte";
 import { runFile, runnerOf } from "./run.svelte";
 import {
@@ -29,6 +31,7 @@ import {
   splitEditor,
   startCreating,
   startRenaming,
+  tell,
 } from "./workspace.svelte";
 
 export const layout: Layout = $state({ ...initialLayout });
@@ -53,10 +56,21 @@ function togglePanel(): void {
   } else if (focused) focusSoon();
 }
 
-function openTerminal(): void {
+function openTerminal(shell?: string): void {
   layout.panelTab = "terminal";
   layout.panelVisible = true;
-  newTerminal();
+  newTerminal(undefined, shell);
+}
+
+async function openShell(): Promise<void> {
+  try {
+    const shells = await backend.listShells();
+    const signal = new AbortController().signal;
+    const shell = await pickFrom(shells, t("terminal.chooseShell"), signal);
+    if (shell !== undefined) openTerminal(shell);
+  } catch (error) {
+    tell(describeError(error));
+  }
 }
 
 function showView(view: Layout["view"]): void {
@@ -119,7 +133,12 @@ export const commands = createCommandRegistry([
     title: "command.togglePanel",
     run: togglePanel,
   },
-  { id: "terminal.new", title: "command.newTerminal", run: openTerminal },
+  { id: "terminal.new", title: "command.newTerminal", run: () => openTerminal() },
+  {
+    id: "terminal.newWithShell",
+    title: "command.newTerminalWith",
+    run: () => void openShell(),
+  },
   { id: "terminal.close", title: "command.closeTerminal", run: () => closeTerminal() },
   { id: "workbench.selectTheme", title: "command.selectTheme", run: () => showPicker("themes") },
   { id: "workbench.openSettings", title: "command.openSettings", run: () => void openSettings() },

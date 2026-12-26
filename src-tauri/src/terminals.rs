@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::io::{self, Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -15,29 +15,91 @@ pub enum Event {
     Exit(u32),
 }
 
-/// The shell of the system and its name.
-pub fn shell() -> (CommandBuilder, String) {
-    #[cfg(windows)]
-    let (command, name) = {
-        let system = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
-        // By its full path: a bare name would be looked up in the opened folder first.
-        let program = Path::new(&system).join("System32\\WindowsPowerShell\\v1.0\\powershell.exe");
-        let mut command = CommandBuilder::new(program);
-        command.arg("-NoLogo");
-        (command, "PowerShell".to_string())
-    };
-    #[cfg(not(windows))]
-    let (command, name) = {
-        let program = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".to_string());
-        let name = Path::new(&program).file_name().map_or_else(
-            || program.clone(),
-            |name| name.to_string_lossy().into_owned(),
-        );
-        let mut command = CommandBuilder::new(program);
+pub struct Shell {
+    pub name: String,
+    program: PathBuf,
+    args: &'static [&'static str],
+}
+
+impl Shell {
+    pub fn command(&self) -> CommandBuilder {
+        let mut command = CommandBuilder::new(&self.program);
+        command.args(self.args);
+        #[cfg(windows)]
+        // Git Bash would otherwise leave the folder of the terminal for the home one.
+        command.env("CHERE_INVOKING", "1");
         command.env("TERM", "xterm-256color");
-        (command, name)
-    };
-    (command, name)
+        command
+    }
+}
+
+/// The shells found on the computer, the default one first. `search` is the `PATH`.
+#[cfg(windows)]
+pub fn shells(search: &[PathBuf]) -> Vec<Shell> {
+    let folder = |variable| std::env::var_os(variable).map(PathBuf::from);
+    let system = folder("SystemRoot")
+        .unwrap_or_else(|| "C:\\Windows".into())
+        .join("System32");
+    // Not `bash` from the `PATH`: that is often the launcher of WSL.
+    let git = crate::servers::resolve("git", None, search);
+    let installed = [("ProgramFiles", "Git"), ("LOCALAPPDATA", "Programs\\Git")]
+        .into_iter()
+        .filter_map(|(variable, path)| Some(folder(variable)?.join(path)));
+    let bash = git
+        .iter()
+        .flat_map(|git| git.ancestors().skip(2).take(2).map(Path::to_path_buf))
+        .chain(installed)
+        .map(|root| root.join("bin\\bash.exe"))
+        .find(|bash| bash.is_file());
+    // Full paths: a bare name would be looked up in the opened folder first.
+    [
+        (
+            "PowerShell",
+            Some(system.join("WindowsPowerShell\\v1.0\\powershell.exe")),
+            &["-NoLogo"][..],
+        ),
+        (
+            "PowerShell 7",
+            crate::servers::resolve("pwsh", None, search),
+            &["-NoLogo"],
+        ),
+        ("Git Bash", bash, &["--login", "-i"]),
+        ("Command Prompt", Some(system.join("cmd.exe")), &[]),
+    ]
+    .into_iter()
+    .filter_map(|(name, program, args)| {
+        Some(Shell {
+            name: name.to_string(),
+            program: program?,
+            args,
+        })
+    })
+    .collect()
+}
+
+/// The shells found on the computer, the default one first.
+#[cfg(not(windows))]
+pub fn shells(_search: &[PathBuf]) -> Vec<Shell> {
+    let default = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".to_string());
+    let listed = std::fs::read_to_string("/etc/shells").unwrap_or_default();
+    let mut found: Vec<Shell> = Vec::new();
+    for path in std::iter::once(default.as_str()).chain(listed.lines()) {
+        let program = PathBuf::from(path.trim());
+        let Some(name) = program.file_name() else {
+            continue;
+        };
+        let name = name.to_string_lossy().into_owned();
+        // `/bin` and `/usr/bin` often list the same shell twice.
+        let known = found.iter().any(|shell| shell.name == name);
+        if !known && program.is_absolute() && program.is_file() {
+            found.push(Shell {
+                name,
+                program,
+                args: &[],
+            });
+        }
+    }
+    found
 }
 
 /// Runs `program` itself, with no shell that would read `args` as commands.
@@ -256,7 +318,7 @@ mod tests {
         fn start() -> Session {
             #[cfg(windows)]
             let command = {
-                let mut command = shell().0;
+                let mut command = shells(&[])[0].command();
                 // Without PSReadLine, what the tests type stays out of the user's history.
                 command.args([
                     "-NoProfile",
