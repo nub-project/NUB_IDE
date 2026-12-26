@@ -63,7 +63,7 @@
 
 ## feat: palette history and closing all tabs
 
-- [ ] feat: show the last used command first in the command palette
+- [x] feat: show the last used command first in the command palette
   - Do: when the palette opens with an empty query, the command last run from it is first and selected, the rest keep their order; typing filters as before. Remembered across restarts; a command that no longer exists is ignored. Only the command palette, not quick open or the theme picker.
   - Done when: run a command, reopen with `Ctrl+Shift+P`, press Enter, and the same command runs, also after a restart.
   - Check: `npx vitest run src/core/palette && npm run check`
