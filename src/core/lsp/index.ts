@@ -103,6 +103,12 @@ export function createLanguageServers(host: ServerHost, editor: Editor) {
     return typeof value === "string" && value.trim() ? value.trim() : undefined;
   }
 
+  // Only what shapes the process: the rest of a spec changes with the interface language.
+  const keyOf = (spec: ServerSpec, root: string | undefined) => {
+    const { command, args, minVersion, versionPattern } = spec;
+    return JSON.stringify([setting(spec), root, command, args, minVersion, versionPattern]);
+  };
+
   async function locate(spec: ServerSpec, configured: string | undefined): Promise<string> {
     const { command, minVersion } = spec;
     const program = await host.find(command, configured, minVersion ? ["--version"] : undefined);
@@ -217,7 +223,7 @@ export function createLanguageServers(host: ServerHost, editor: Editor) {
     const { documents, specs, root } = workspace;
     for (const [language, server] of servers) {
       const spec = specs.find((known) => known.language === language);
-      if (!spec || server.key !== JSON.stringify([setting(spec), root, spec])) {
+      if (!spec || server.key !== keyOf(spec, root)) {
         shutDown(server);
         servers.delete(language);
         continue;
@@ -236,7 +242,7 @@ export function createLanguageServers(host: ServerHost, editor: Editor) {
       let server = servers.get(spec.language);
       if (!server) {
         server = {
-          key: JSON.stringify([setting(spec), root, spec]),
+          key: keyOf(spec, root),
           stop: () => undefined,
           opened: new Map(),
         };
