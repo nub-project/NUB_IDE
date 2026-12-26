@@ -330,18 +330,17 @@ async function settle(docs: Document[]): Promise<boolean> {
 const unsaveable = new WeakMap<Document, number>();
 
 export async function autoSave(): Promise<void> {
-  const failures: string[] = [];
   for (const doc of [...workspace.documents.list]) {
     if (settling || workspace.question) break;
     // Without a path there would be a dialog.
     if (doc.path === undefined || !isDirty(doc) || unsaveable.get(doc) === doc.version) continue;
     const { version } = doc;
-    if (await saveDocument(doc)) continue;
-    unsaveable.set(doc, version);
-    if (workspace.notice) failures.push(workspace.notice);
+    const earlier = workspace.notice;
+    if (!(await saveDocument(doc))) unsaveable.set(doc, version);
+    // Saving clears the notice, which may be about something else and still unread.
+    const lines = [earlier, workspace.notice].flatMap((text) => text?.split("\n") ?? []);
+    workspace.notice = [...new Set(lines)].join("\n") || undefined;
   }
-  // Saving the next file clears the notice of the one before it.
-  if (failures.length) workspace.notice = failures.join("\n");
 }
 
 export async function closeEditor(

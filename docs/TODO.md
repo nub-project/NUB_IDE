@@ -82,7 +82,7 @@
   - Do: Rust search with `ignore` and `grep`, case, word and regex options, streamed or capped results; replace all with a preview count and confirmation; open documents are changed through their model, not overwritten on disk.
   - Done when: Rust tests cover search and replace, including CRLF and Cyrillic.
   - Check: `npx vitest run src/core/search && npm run check`
-- [ ] feat: restore the last session and autosave
+- [x] feat: restore the last session and autosave
   - Do: restore folder, tabs, groups, cursors and panel sizes, skipping files that no longer exist; autosave with an interval setting, off by default.
   - Done when: restarting the app returns to the same state.
   - Check: `npx vitest run src/core/session && npm run check`
