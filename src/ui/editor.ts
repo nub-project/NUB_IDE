@@ -99,6 +99,33 @@ export function showModel(id: number): void {
   if (state) editor.restoreViewState(state);
 }
 
+export const modelOf = (id: number) => models.get(id);
+
+/** For a language server: unlike `version`, this one grows on undo too. */
+export function snapshot(id: number): { text: string; version: number } | undefined {
+  const model = models.get(id);
+  return (
+    model && {
+      text: model.getValue(monaco.editor.EndOfLinePreference.LF),
+      version: model.getVersionId(),
+    }
+  );
+}
+
+export function documentOf(uri: monaco.Uri): number | undefined {
+  const wanted = uri.toString();
+  return [...models].find(([, model]) => model.uri.toString() === wanted)?.[0];
+}
+
+export type Target = monaco.IRange | monaco.IPosition;
+
+export function reveal(id: number, target: Target): void {
+  if (shown !== id || !editor) return;
+  if ("lineNumber" in target) editor.setPosition(target);
+  else editor.setSelection(target);
+  editor.revealPositionInCenter(editor.getPosition()!);
+}
+
 export function focusEditor(): void {
   editor?.focus();
 }

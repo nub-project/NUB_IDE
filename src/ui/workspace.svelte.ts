@@ -26,11 +26,15 @@ import {
   createModel,
   disposeModel,
   focusEditor,
+  reveal,
+  snapshot,
   setHighlighting,
   setLanguage,
   version,
+  type Target,
 } from "./editor";
 import { loadInstalledExtensions } from "./extensions";
+import { createEditorServers } from "./lsp";
 import { flushSettings, loadSettings, settings, writeSetting } from "./settings.svelte";
 import { applyTheme } from "./theme";
 
@@ -100,11 +104,54 @@ export function documentName(doc: Document): string {
     : explorer.baseName(doc.path);
 }
 
+const servers = createEditorServers({
+  report(message) {
+    workspace.notice = [workspace.notice, message].filter(Boolean).join("\n");
+  },
+  showDocument(id, target) {
+    showDocument(id);
+    void revealSoon(id, target);
+  },
+  openPath(path, target) {
+    void openFile(path, true).then(() => {
+      const doc = activeDocument(workspace.documents);
+      // The file may not have opened, which leaves another one on screen.
+      if (doc?.path !== undefined && samePath(doc.path, path)) return revealSoon(doc.id, target);
+    });
+  },
+});
+
+// The editor shows the document only after the next update of the page.
+async function revealSoon(id: number, target: Target | undefined): Promise<void> {
+  await tick();
+  if (target) reveal(id, target);
+}
+
+/** Tells the language servers what is open; it is safe to call at any time. */
+export function syncServers(): void {
+  servers.update({
+    documents: workspace.documents.list.map((doc) => ({
+      id: doc.id,
+      path: doc.path,
+      name: documentName(doc),
+      language: languageFor(doc.path, workspace.languages),
+      content: () => snapshot(doc.id),
+    })),
+    specs: workspace.extensions?.contributions.languageServers ?? [],
+    settings: settings.stored,
+    root: workspace.tree?.root,
+  });
+}
+
 function track(doc: Document, text: string): void {
-  createModel(doc.id, text, (next) => (doc.version = next));
+  createModel(doc.id, text, (next) => {
+    doc.version = next;
+    servers.change(doc.id);
+  });
   // The tab's own effect may have run before there was a model to set.
   setLanguage(doc.id, languageFor(doc.path, workspace.languages));
   doc.version = doc.savedVersion = version(doc.id);
+  syncServers();
 }
 
 function focusSoon(): void {

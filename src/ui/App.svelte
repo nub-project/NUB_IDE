@@ -19,7 +19,7 @@
   import { picker } from "./picker.svelte";
   import StatusBar from "./StatusBar.svelte";
   import { commands, layout } from "./workbench.svelte";
-  import { start, workspace } from "./workspace.svelte";
+  import { start, syncServers, workspace } from "./workspace.svelte";
 
   const [fontSize, tabSize, wordWrap, minimap] = editorFields;
 
@@ -34,6 +34,8 @@
   );
 
   onMount(() => void start());
+  // Closed and renamed files, loaded extensions, changed settings.
+  $effect(syncServers);
 
   let windowWidth = $state(window.innerWidth);
   let windowHeight = $state(window.innerHeight);

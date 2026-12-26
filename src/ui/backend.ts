@@ -1,8 +1,9 @@
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import { appDataDir, join, resourceDir } from "@tauri-apps/api/path";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Entry, FileSystem } from "../core/explorer";
 import { t, type MessageKey } from "../core/i18n";
+import type { ServerEvent, ServerHost } from "../core/lsp";
 
 export const backend = {
   listDir: (path: string) => invoke<Entry[]>("list_dir", { path }),
@@ -32,6 +33,17 @@ export const backend = {
   recentFolders: () => invoke<string[]>("recent_folders"),
   rememberFolder: (path: string) => invoke<string[]>("remember_folder", { path }),
   forgetFolder: (path: string) => invoke<string[]>("forget_folder", { path }),
+  findProgram: ((command, configured, versionArgs) =>
+    invoke("find_program", { command, configured, versionArgs })) as ServerHost["find"],
+  startServer: (async (path, args, on) => {
+    const events = new Channel<ServerEvent>();
+    events.onmessage = on;
+    const id = await invoke<number>("start_server", { path, args, events });
+    return {
+      send: (message) => invoke<void>("send_to_server", { id, message }),
+      stop: () => invoke<void>("stop_server", { id }),
+    };
+  }) as ServerHost["start"],
 } satisfies FileSystem & Record<string, unknown>;
 
 interface FileError {

@@ -129,12 +129,8 @@ export function createLanguageServers(host: ServerHost, editor: Editor) {
   function publish(server: Server, method: string, params: unknown): void {
     if (method !== "textDocument/publishDiagnostics") return;
     const { uri, diagnostics } = params as { uri: string; diagnostics: Diagnostic[] };
-    const path = fromFileUri(uri);
     for (const [id, document] of server.opened) {
-      const same =
-        document.uri === uri ||
-        (path !== undefined && document.path !== undefined && samePath(path, document.path));
-      if (same) editor.diagnostics(id, toMarkers(diagnostics));
+      if (matches(document, uri)) editor.diagnostics(id, toMarkers(diagnostics));
     }
   }
 
@@ -253,6 +249,14 @@ export function createLanguageServers(host: ServerHost, editor: Editor) {
     }
   }
 
+  function matches(document: { uri: string; path: string | undefined }, uri: string): boolean {
+    const path = fromFileUri(uri);
+    return (
+      document.uri === uri ||
+      (path !== undefined && document.path !== undefined && samePath(path, document.path))
+    );
+  }
+
   function serverOf(id: number) {
     for (const server of servers.values()) {
       const document = server.opened.get(id);
@@ -276,6 +280,12 @@ export function createLanguageServers(host: ServerHost, editor: Editor) {
         textDocument: { uri: found.document.uri, version: content.version },
         contentChanges: [{ text: content.text }],
       });
+    },
+    /** The open document a server means by `uri`. */
+    documentAt(uri: string): number | undefined {
+      return workspace.documents.find(({ path, ...document }) =>
+        matches({ uri: uriOf({ path, ...document }), path }, uri),
+      )?.id;
     },
     session(id: number): Session | undefined {
       const found = serverOf(id);
