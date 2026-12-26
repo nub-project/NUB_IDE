@@ -2,7 +2,16 @@ import { createCommandRegistry } from "../core/commands";
 import { t } from "../core/i18n";
 import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
-import { deleteSelected, pickFolder, startCreating, startRenaming } from "./workspace.svelte";
+import {
+  closeDocument,
+  deleteSelected,
+  newUntitled,
+  pickAndOpenFile,
+  pickFolder,
+  saveActive,
+  startCreating,
+  startRenaming,
+} from "./workspace.svelte";
 
 export const layout: Layout = $state({ ...initialLayout });
 
@@ -35,6 +44,11 @@ export const commands = createCommandRegistry([
     run: () => (layout.panelVisible = !layout.panelVisible),
   },
   { id: "workbench.openFolder", title: "command.openFolder", run: () => void pickFolder() },
+  { id: "file.newUntitled", title: "command.newUntitled", run: newUntitled },
+  { id: "file.open", title: "command.openFile", run: () => void pickAndOpenFile() },
+  { id: "file.save", title: "command.save", run: () => void saveActive() },
+  { id: "file.saveAs", title: "command.saveAs", run: () => void saveActive(true) },
+  { id: "editor.closeTab", title: "command.closeTab", run: () => void closeDocument() },
   { id: "explorer.newFile", title: "command.newFile", run: () => createInExplorer(false) },
   { id: "explorer.newFolder", title: "command.newFolder", run: () => createInExplorer(true) },
   { id: "explorer.rename", title: "command.rename", run: startRenaming },

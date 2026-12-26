@@ -1,27 +1,27 @@
 <script lang="ts">
+  import { activeDocument } from "../core/documents";
   import { baseName } from "../core/explorer";
   import { t } from "../core/i18n";
-  import Icon from "./Icon.svelte";
+  import CodeEditor from "./CodeEditor.svelte";
+  import Tabs from "./Tabs.svelte";
   import { commands, shortcutLabel } from "./workbench.svelte";
   import { openFolder, workspace } from "./workspace.svelte";
 
-  const hints = ["workbench.toggleSideBar", "workbench.togglePanel"];
+  const actions = [
+    "file.newUntitled",
+    "file.open",
+    "workbench.openFolder",
+    "workbench.toggleSideBar",
+    "workbench.togglePanel",
+  ];
+
+  const active = $derived(activeDocument(workspace.documents));
 </script>
 
 <main aria-label={t("editor.label")}>
-  {#if workspace.file}
-    <header>
-      <span title={workspace.file.path}>{baseName(workspace.file.path)}</span>
-      <button
-        type="button"
-        aria-label={t("file.close")}
-        title={t("file.close")}
-        onclick={() => (workspace.file = undefined)}
-      >
-        <Icon name="close" size={14} />
-      </button>
-    </header>
-    <pre aria-label={t("file.label")}>{workspace.file.text}</pre>
+  {#if active}
+    <Tabs />
+    <CodeEditor id={active.id} />
   {:else}
     {@render welcome()}
   {/if}
@@ -36,19 +36,14 @@
     </svg>
     <h1>{t("app.name")}</h1>
     <ul>
-      {#each hints as hint (hint)}
+      {#each actions as action (action)}
         <li>
-          <button type="button" onclick={() => commands.execute(hint)}>
-            <span>{t(commands.get(hint).title)}</span>
-            <kbd>{shortcutLabel(hint)}</kbd>
+          <button type="button" onclick={() => commands.execute(action)}>
+            <span>{t(commands.get(action).title)}</span>
+            <kbd>{shortcutLabel(action)}</kbd>
           </button>
         </li>
       {/each}
-      <li>
-        <button type="button" onclick={() => commands.execute("workbench.openFolder")}>
-          <span>{t("command.openFolder")}</span>
-        </button>
-      </li>
     </ul>
     {#if workspace.recent.length}
       <h2>{t("welcome.recent")}</h2>
@@ -75,44 +70,6 @@
     overflow: auto;
     container-type: size;
     background: var(--editor-background);
-  }
-
-  header {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 8px;
-    height: 34px;
-    padding: 0 8px 0 16px;
-    border-bottom: 1px solid var(--panel-border);
-  }
-
-  header span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  header button {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 24px;
-    height: 22px;
-    padding: 0;
-  }
-
-  pre {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    margin: 0;
-    padding: 8px 16px;
-    font-family: "Cascadia Code", monospace;
-    font-size: 13px;
-    tab-size: 4;
-    user-select: text;
-    cursor: text;
   }
 
   .folders,

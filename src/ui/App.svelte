@@ -1,6 +1,7 @@
 <script lang="ts">
   import "./base.css";
   import "./theme.css";
+  import { isDirty } from "../core/documents";
   import { t } from "../core/i18n";
   import { keybindings, matchKeybinding } from "../core/keybindings";
   import { clamp, panelRange, sideBarRange } from "../core/layout";
@@ -28,12 +29,23 @@
   const panelHeight = $derived(clamp(layout.panelHeight, heightRange));
 
   function handleShortcut(event: KeyboardEvent) {
+    // Reloading the page would silently drop unsaved text.
+    if (event.code === "F5" || (event.ctrlKey && event.code === "KeyR")) event.preventDefault();
     if (workspace.question) return;
     const binding = matchKeybinding(keybindings, event);
     if (!binding) return;
     event.preventDefault();
     event.stopPropagation();
     if (!event.repeat) commands.execute(binding.command);
+  }
+
+  // The webview's own menu offers to reload; text fields keep it for the clipboard.
+  function handleContextMenu(event: MouseEvent) {
+    if (!(event.target instanceof HTMLInputElement)) event.preventDefault();
+  }
+
+  function guardUnload(event: BeforeUnloadEvent) {
+    if (workspace.documents.list.some(isDirty)) event.preventDefault();
   }
 </script>
 
@@ -42,6 +54,8 @@
   bind:innerWidth={windowWidth}
   bind:innerHeight={windowHeight}
   onkeydowncapture={handleShortcut}
+  oncontextmenu={handleContextMenu}
+  onbeforeunload={guardUnload}
 />
 
 <div class="workbench">

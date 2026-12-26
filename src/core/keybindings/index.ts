@@ -12,6 +12,11 @@ export type KeyStroke = Pick<KeyboardEvent, "code" | "ctrlKey" | "shiftKey" | "a
 export const keybindings: Keybinding[] = [
   { command: "workbench.toggleSideBar", code: "KeyB", ctrl: true },
   { command: "workbench.togglePanel", code: "Backquote", ctrl: true },
+  { command: "file.newUntitled", code: "KeyN", ctrl: true },
+  { command: "file.open", code: "KeyO", ctrl: true },
+  { command: "file.save", code: "KeyS", ctrl: true },
+  { command: "file.saveAs", code: "KeyS", ctrl: true, shift: true },
+  { command: "editor.closeTab", code: "KeyW", ctrl: true },
 ];
 
 // Modifiers match exactly: Windows reports AltGr as Ctrl+Alt, which must not fire Ctrl shortcuts.

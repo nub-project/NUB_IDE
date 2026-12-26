@@ -26,6 +26,14 @@ describe("keybindings", () => {
   });
 
   it("formats chords for tooltips", () => {
-    expect(keybindings.map(formatKeybinding)).toEqual(["Ctrl+B", "Ctrl+`"]);
+    expect(keybindings.map(formatKeybinding)).toEqual([
+      "Ctrl+B",
+      "Ctrl+`",
+      "Ctrl+N",
+      "Ctrl+O",
+      "Ctrl+S",
+      "Ctrl+Shift+S",
+      "Ctrl+W",
+    ]);
   });
 });

@@ -39,6 +39,12 @@ export function baseName(path: string): string {
   return path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
 }
 
+export function parentPath(path: string): string {
+  const parent = path.replace(/[\\/][^\\/]*$/, "");
+  // A root keeps its separator: "C:" alone means something else.
+  return parent === "" || /^[a-z]:$/i.test(parent) ? path.slice(0, parent.length + 1) : parent;
+}
+
 export function rows(tree: Tree, dir = tree.root, depth = 0): Row[] {
   return (tree.children[dir] ?? []).flatMap((entry) => {
     const expanded = entry.isDir && !!tree.expanded[entry.path];
@@ -149,6 +155,12 @@ export async function remove(tree: Tree, fs: FileSystem, path: string): Promise<
     const next = left[Math.min(index, left.length - 1)];
     tree.selected = next?.path ?? (parent === tree.root ? undefined : parent);
   }
+}
+
+/** Lists the folder of `path` again, if the tree shows it. */
+export async function refresh(tree: Tree, fs: FileSystem, path: string): Promise<void> {
+  const dir = parentPath(path);
+  if (tree.children[dir]) tree.children[dir] = await fs.listDir(dir);
 }
 
 function forget(tree: Tree, dir: string): void {

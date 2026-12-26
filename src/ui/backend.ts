@@ -1,15 +1,24 @@
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Entry, FileSystem } from "../core/explorer";
 import { t, type MessageKey } from "../core/i18n";
 
 export const backend = {
   listDir: (path: string) => invoke<Entry[]>("list_dir", { path }),
   readFile: (path: string) => invoke<string>("read_file", { path }),
+  writeFile: (path: string, contents: string) => invoke<void>("write_file", { path, contents }),
   createFile: (parent: string, name: string) => invoke<string>("create_file", { parent, name }),
   createDir: (parent: string, name: string) => invoke<string>("create_dir", { parent, name }),
   rename: (path: string, name: string) => invoke<string>("rename", { path, name }),
   moveToTrash: (path: string) => invoke<void>("move_to_trash", { path }),
   pickFolder: () => invoke<string | null>("pick_folder"),
+  pickFile: () => invoke<string | null>("pick_file"),
+  pickSavePath: (folder: string | null, name: string) =>
+    invoke<string | null>("pick_save_path", { folder, name }),
+  onCloseRequested: (confirm: () => Promise<boolean>) =>
+    getCurrentWindow().onCloseRequested(async (event) => {
+      if (!(await confirm())) event.preventDefault();
+    }),
   launchTarget: () => invoke<Entry | null>("launch_target"),
   recentFolders: () => invoke<string[]>("recent_folders"),
   rememberFolder: (path: string) => invoke<string[]>("remember_folder", { path }),
