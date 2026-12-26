@@ -21,6 +21,7 @@ import {
   documentName,
   forgetFailedSave,
   queued,
+  tell,
   warnOfMixedEndings,
   workspace,
 } from "./workspace.svelte";
@@ -42,11 +43,6 @@ const read = (path: string): Promise<Found> =>
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const isOpen = (doc: Document) => workspace.documents.list.includes(doc);
-
-// Appended: what is on screen may not have been read yet.
-function tell(message: string): void {
-  workspace.notice = [...new Set([workspace.notice, message].filter(Boolean))].join("\n");
-}
 
 async function reloaded(doc: Document, mixed: boolean): Promise<void> {
   if (mixed) warnOfMixedEndings(doc);

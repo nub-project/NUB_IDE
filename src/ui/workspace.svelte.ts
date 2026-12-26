@@ -134,9 +134,7 @@ export function documentName(doc: Document): string {
 }
 
 const servers = createEditorServers({
-  report(message) {
-    workspace.notice = [workspace.notice, message].filter(Boolean).join("\n");
-  },
+  report: (message) => tell(message),
   showDocument(id, target) {
     showDocument(id);
     void revealSoon(id, target);
@@ -433,8 +431,13 @@ async function load(path: string): Promise<Document> {
 
 export function warnOfMixedEndings(doc: Document): void {
   const eol = doc.eol === "\r\n" ? "CRLF" : doc.eol === "\r" ? "CR" : "LF";
-  const warning = t("file.mixedEndings", { name: documentName(doc), eol });
-  workspace.notice = [workspace.notice, warning].filter(Boolean).join("\n");
+  tell(t("file.mixedEndings", { name: documentName(doc), eol }));
+}
+
+/** Appends to the notice, which may not have been read yet, unless it says this already. */
+export function tell(message: string): void {
+  const lines = workspace.notice?.split("\n") ?? [];
+  if (!lines.includes(message)) workspace.notice = [...lines, message].join("\n");
 }
 
 /** For the session: a file that is gone or cannot be read is left out without a word. */
