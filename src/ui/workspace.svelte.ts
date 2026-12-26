@@ -498,9 +498,6 @@ export async function start(session: SessionHooks): Promise<void> {
       return closing;
     });
   });
-  await attempt(async () => {
-    workspace.recent = await backend.recentFolders();
-  });
   await loadSettings();
   const failure = workspace.notice;
   await attempt(async () => {
@@ -511,6 +508,12 @@ export async function start(session: SessionHooks): Promise<void> {
       if (!restored) await openFolder(target.path);
     } else if (target) await openFile(target.path, true);
   });
+  // After the restore: the welcome screen lists them only when no folder came back.
+  const restoring = workspace.notice;
+  await attempt(async () => {
+    workspace.recent = await backend.recentFolders();
+  });
+  workspace.notice ??= restoring;
   const notices = [workspace.notice ?? failure, settings.problem].filter(Boolean);
   workspace.notice = notices.join("\n") || undefined;
   await loadRegistry();
