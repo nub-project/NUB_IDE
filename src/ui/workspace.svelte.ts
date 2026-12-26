@@ -17,7 +17,7 @@ import {
 } from "../core/documents";
 import * as explorer from "../core/explorer";
 import type { Registry } from "../core/extensions";
-import type { Language } from "../core/highlight";
+import { languageFor, type Language } from "../core/highlight";
 import { t } from "../core/i18n";
 import { backend, describeError, isNotFound } from "./backend";
 import {
@@ -26,6 +26,7 @@ import {
   disposeModel,
   focusEditor,
   setHighlighting,
+  setLanguage,
   version,
 } from "./editor";
 import { loadInstalledExtensions } from "./extensions";
@@ -97,6 +98,8 @@ export function documentName(doc: Document): string {
 
 function track(doc: Document, text: string): void {
   createModel(doc.id, text, (next) => (doc.version = next));
+  // The tab's own effect may have run before there was a model to set.
+  setLanguage(doc.id, languageFor(doc.path, workspace.languages));
   doc.version = doc.savedVersion = version(doc.id);
 }
 
