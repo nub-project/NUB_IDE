@@ -67,8 +67,6 @@ document symbols.
 ## Highlighting and themes
 
 - A theme's `include` and a `tokenColors` path to a `.tmTheme` file are not supported.
-- The terminal has no code yet, but every built-in theme already defines `terminal.background`,
-  `terminal.foreground` and the 16 `terminal.ansi*` colours.
 
 ## Settings
 
@@ -105,3 +103,10 @@ document symbols.
 
 - A `drive.mjs` run restores and then overwrites the real
   `%APPDATA%/io.github.nikitaberezhnyj.nubide/session.json`: move it away first and put it back.
+
+## Terminal
+
+- Windows PowerShell 5.1 ships PSReadLine 2.0.0, which with a Ukrainian system layout types `с` and
+  `к` at its prompt for `Ctrl+C` and `Ctrl+R`. Running programs do receive both chords.
+- What a `drive.mjs` run types into a terminal lands in the user's PowerShell history: run
+  `Remove-Module PSReadLine` in it first.
