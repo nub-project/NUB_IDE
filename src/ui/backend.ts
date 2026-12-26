@@ -4,12 +4,52 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Entry, FileSystem } from "../core/explorer";
 import { t, type MessageKey } from "../core/i18n";
 import type { ServerEvent, ServerHost } from "../core/lsp";
+import type { Program } from "../core/runners";
+import type { Changes } from "../core/watching";
+import type { Found, OpenFile, Query, Replaced, ReplaceIO } from "../core/search";
 
 export const backend = {
   listDir: (path: string) => invoke<Entry[]>("list_dir", { path }),
   listFiles: (path: string) =>
     invoke<{ files: string[]; truncated: boolean }>("list_files", { path }),
+  search: (root: string, query: Query, open: OpenFile[]) =>
+    invoke<Found>("search_folder", { root, query, open }),
+  replace: (({ root, query, replacement }, open, write) =>
+    invoke<Replaced>("replace_in_folder", {
+      root,
+      query,
+      replacement,
+      open,
+      write,
+    })) as ReplaceIO["replace"],
   readFile: (path: string) => invoke<string>("read_file", { path }),
+  startWatching: (on: (changes: Changes) => void) => {
+    const changes = new Channel<Changes>();
+    changes.onmessage = on;
+    return invoke<void>("start_watching", { changes });
+  },
+  setWatched: (folder: string | null, others: string[]) =>
+    invoke<void>("set_watched", { folder, others }),
+  startTerminal: async (
+    folder: string | null,
+    run: Program | undefined,
+    size: { cols: number; rows: number },
+    on: (event: ArrayBuffer | number) => void,
+  ) => {
+    const events = new Channel<ArrayBuffer | number>();
+    events.onmessage = on;
+    const [id, name] = await invoke<[number, string]>("start_terminal", {
+      folder,
+      run: run && { path: run.path, args: run.args },
+      ...size,
+      events,
+    });
+    return { id, name };
+  },
+  writeTerminal: (id: number, data: string) => invoke<void>("write_terminal", { id, data }),
+  resizeTerminal: (id: number, cols: number, rows: number) =>
+    invoke<void>("resize_terminal", { id, cols, rows }),
+  closeTerminal: (id: number) => invoke<void>("close_terminal", { id }),
   readBytes: (path: string) => invoke<ArrayBuffer>("read_bytes", { path }),
   resolveInside: (folder: string, relative: string) =>
     invoke<string>("resolve_inside", { folder, relative }),

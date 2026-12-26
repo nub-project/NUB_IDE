@@ -67,8 +67,6 @@ document symbols.
 ## Highlighting and themes
 
 - A theme's `include` and a `tokenColors` path to a `.tmTheme` file are not supported.
-- The terminal has no code yet, but every built-in theme already defines `terminal.background`,
-  `terminal.foreground` and the 16 `terminal.ansi*` colours.
 
 ## Settings
 
@@ -76,8 +74,6 @@ document symbols.
   A field shows `labels` for its options (see `themeField`).
 - Features save choices with `writeSetting` in `src/ui/settings.svelte.ts`; a new one must not
   assume the file is writable, since a damaged one rejects.
-- An open `settings.json` tab goes stale when the settings tab writes the file; the watching task
-  should reload it like any external change.
 - `drive.mjs` runs read the real `%APPDATA%/io.github.nikitaberezhnyj.nubide/settings.json`: remove
   what a test writes there.
 
@@ -102,3 +98,15 @@ document symbols.
 
 - The last used command is history, kept in `localStorage`, not in `settings.json`. WebView2 writes it
   with a delay: a `drive.mjs` run needs `wait:10000` at its end for a fresh value to survive the kill.
+
+## Session
+
+- A `drive.mjs` run restores and then overwrites the real
+  `%APPDATA%/io.github.nikitaberezhnyj.nubide/session.json`: move it away first and put it back.
+
+## Terminal
+
+- Windows PowerShell 5.1 ships PSReadLine 2.0.0, which with a Ukrainian system layout types `с` and
+  `к` at its prompt for `Ctrl+C` and `Ctrl+R`. Running programs do receive both chords.
+- What a `drive.mjs` run types into a terminal lands in the user's PowerShell history: run
+  `Remove-Module PSReadLine` in it first.

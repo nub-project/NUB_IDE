@@ -1,17 +1,31 @@
+import { tick } from "svelte";
 import { createCommandRegistry } from "../core/commands";
 import { t } from "../core/i18n";
 import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
 import { showPicker } from "./picker.svelte";
+import { focusSearch } from "./search.svelte";
+import { runFile, runnerOf } from "./run.svelte";
 import {
+  closeTerminal,
+  focusTerminal,
+  newTerminal,
+  panelHasFocus,
+  terminals,
+} from "./terminals.svelte";
+import {
+  activeDocument,
   closeAllTabs,
-  closeDocument,
+  closeEditor,
   deleteSelected,
+  focusSoon,
+  moveTab,
   newUntitled,
   openSettings,
   pickAndOpenFile,
   pickFolder,
   saveActive,
+  splitEditor,
   startCreating,
   startRenaming,
 } from "./workspace.svelte";
@@ -21,6 +35,27 @@ export const layout: Layout = $state({ ...initialLayout });
 function showPanel(tab: Layout["panelTab"]): void {
   layout.panelTab = tab;
   layout.panelVisible = true;
+  if (tab === "terminal") enterTerminal();
+}
+
+// A shell starts when one is first asked for, not with the editor.
+function enterTerminal(): void {
+  if (terminals.active === undefined) newTerminal();
+  else focusTerminal();
+}
+
+function togglePanel(): void {
+  const focused = panelHasFocus();
+  layout.panelVisible = !layout.panelVisible;
+  if (layout.panelVisible) {
+    if (layout.panelTab === "terminal") enterTerminal();
+  } else if (focused) focusSoon();
+}
+
+function openTerminal(): void {
+  layout.panelTab = "terminal";
+  layout.panelVisible = true;
+  newTerminal();
 }
 
 function showView(view: Layout["view"]): void {
@@ -32,6 +67,11 @@ function showView(view: Layout["view"]): void {
 function createInExplorer(isDir: boolean): void {
   showView("explorer");
   void startCreating(isDir);
+}
+
+function searchInFolder(): void {
+  showView("search");
+  void tick().then(focusSearch);
 }
 
 function renameInExplorer(): void {
@@ -51,7 +91,7 @@ export const commands = createCommandRegistry([
     run: () => showPicker("commands"),
   },
   { id: "workbench.quickOpen", title: "command.quickOpen", run: () => showPicker("files") },
-  { id: "workbench.searchFolder", title: "command.searchFolder", run: () => showView("search") },
+  { id: "workbench.searchFolder", title: "command.searchFolder", run: searchInFolder },
   {
     id: "workbench.toggleSideBar",
     title: "command.toggleSideBar",
@@ -60,8 +100,10 @@ export const commands = createCommandRegistry([
   {
     id: "workbench.togglePanel",
     title: "command.togglePanel",
-    run: () => (layout.panelVisible = !layout.panelVisible),
+    run: togglePanel,
   },
+  { id: "terminal.new", title: "command.newTerminal", run: openTerminal },
+  { id: "terminal.close", title: "command.closeTerminal", run: () => closeTerminal() },
   { id: "workbench.selectTheme", title: "command.selectTheme", run: () => showPicker("themes") },
   { id: "workbench.openSettings", title: "command.openSettings", run: () => void openSettings() },
   { id: "workbench.openFolder", title: "command.openFolder", run: () => void pickFolder() },
@@ -69,7 +111,15 @@ export const commands = createCommandRegistry([
   { id: "file.open", title: "command.openFile", run: () => void pickAndOpenFile() },
   { id: "file.save", title: "command.save", run: () => void saveActive() },
   { id: "file.saveAs", title: "command.saveAs", run: () => void saveActive(true) },
-  { id: "editor.closeTab", title: "command.closeTab", run: () => void closeDocument() },
+  {
+    id: "file.run",
+    title: "command.runFile",
+    run: () => void runFile(activeDocument()),
+    when: () => !!runnerOf(activeDocument()),
+  },
+  { id: "editor.closeTab", title: "command.closeTab", run: () => void closeEditor() },
+  { id: "editor.split", title: "command.splitEditor", run: splitEditor },
+  { id: "editor.moveToOtherGroup", title: "command.moveToOtherGroup", run: () => moveTab() },
   { id: "editor.closeAllTabs", title: "command.closeAllTabs", run: () => void closeAllTabs() },
   { id: "explorer.newFile", title: "command.newFile", run: () => createInExplorer(false) },
   { id: "explorer.newFolder", title: "command.newFolder", run: () => createInExplorer(true) },

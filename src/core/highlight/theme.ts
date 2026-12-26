@@ -45,6 +45,22 @@ function readableOn(background: string, preferred: string): string {
   return contrast("#000000", background) > contrast("#ffffff", background) ? "#000000" : "#ffffff";
 }
 
+const ansiNames = ["Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White"].flatMap(
+  (name) => [name, `Bright${name}`],
+);
+
+// In the order of `ansiNames`; the defaults of VS Code.
+const ansiColors: Record<ThemeType, string[]> = {
+  dark: (
+    "#000000 #666666 #cd3131 #f14c4c #0dbc79 #23d18b #e5e510 #f5f543 " +
+    "#2472c8 #3b8eea #bc3fbc #d670d6 #11a8cd #29b8db #e5e5e5 #e5e5e5"
+  ).split(" "),
+  light: (
+    "#000000 #666666 #cd3131 #cd3131 #00bc00 #14ce14 #949800 #b5ba00 " +
+    "#0451a5 #0451a5 #bc05bc #bc05bc #0598bc #0598bc #555555 #a5a5a5"
+  ).split(" "),
+};
+
 /** Fills every colour a theme file leaves out. */
 function complete(type: ThemeType, own: Record<string, string>): Record<string, string> {
   const colors = { ...own };
@@ -95,6 +111,9 @@ function complete(type: ThemeType, own: Record<string, string>): Record<string, 
   set("editor.selectionBackground", colors["selection.background"]);
   set("editorLineNumber.foreground", tint(0.5));
   set("editorLineNumber.activeForeground", text);
+  set("terminal.background", colors["panel.background"]);
+  set("terminal.foreground", text);
+  ansiNames.forEach((name, i) => set(`terminal.ansi${name}`, ansiColors[type][i]));
   return colors;
 }
 

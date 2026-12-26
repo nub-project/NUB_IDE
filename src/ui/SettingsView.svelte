@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t, type MessageKey } from "../core/i18n";
   import {
+    autoSaveField,
     editorFields,
     extensionSections,
     languageField,
@@ -27,10 +28,17 @@
     },
     {
       title: t("settings.editor"),
-      fields: editorFields.map((field) => ({
-        ...field,
-        label: t(`setting.${field.key}` as MessageKey),
-      })),
+      fields: [
+        ...editorFields.map((field) => ({
+          ...field,
+          label: t(`setting.${field.key}` as MessageKey),
+        })),
+        {
+          ...autoSaveField,
+          label: t("setting.files.autoSaveInterval"),
+          description: t("setting.files.autoSaveInterval.about"),
+        },
+      ],
     },
     ...extensionSections(workspace.extensions?.contributions.configuration ?? []).map(
       ({ title, fields }) => ({

@@ -1,14 +1,18 @@
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
-use serde::Serialize;
-use tauri::ipc::Channel;
+use serde::{Deserialize, Serialize};
+use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{AppHandle, Manager, State, WebviewWindow, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
 use crate::files::{self, Entry, FileError, Listing, Result};
 use crate::recent;
+use crate::search::{self, Found, OpenFile, Query, Replaced, SearchError};
 use crate::servers::{self, Event, Servers};
+use crate::terminals::{self, Terminals};
+use crate::watch::{self, Changes, Watching};
 
 // `async` keeps disk access and the blocking dialog off the UI thread.
 
@@ -21,6 +25,58 @@ pub fn list_dir(path: PathBuf) -> Result<Vec<Entry>> {
 pub fn list_files(path: PathBuf) -> Result<Listing> {
     // Enough for a large project, and it ends the walk of a whole drive.
     files::list_files(&path, 50_000)
+}
+
+#[tauri::command(async)]
+pub fn search_folder(
+    root: PathBuf,
+    query: Query,
+    open: Vec<OpenFile>,
+) -> std::result::Result<Found, SearchError> {
+    // More rows than anyone reads, and each one is an element of the page.
+    search::search(&root, &query, &open, 2_000)
+}
+
+#[tauri::command(async)]
+pub fn replace_in_folder(
+    root: PathBuf,
+    query: Query,
+    replacement: String,
+    open: Vec<OpenFile>,
+    write: bool,
+) -> std::result::Result<Replaced, SearchError> {
+    search::replace(&root, &query, &replacement, &open, write)
+}
+
+#[derive(Default)]
+pub struct Watch(Mutex<Option<Watching>>);
+
+#[tauri::command(async)]
+pub fn start_watching(
+    state: State<'_, Watch>,
+    changes: Channel<Changes>,
+) -> std::result::Result<(), String> {
+    let watching = watch::start(move |found| {
+        // It fails only when the window has gone.
+        let _ = changes.send(found);
+    })
+    .map_err(|error| error.to_string())?;
+    *state.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(watching);
+    Ok(())
+}
+
+#[tauri::command(async)]
+pub fn set_watched(
+    state: State<'_, Watch>,
+    folder: Option<PathBuf>,
+    others: Vec<PathBuf>,
+) -> std::result::Result<(), String> {
+    match &mut *state.0.lock().unwrap_or_else(PoisonError::into_inner) {
+        Some(watching) => watching
+            .set(folder.as_deref(), &others)
+            .map_err(|error| error.to_string()),
+        None => Ok(()),
+    }
 }
 
 #[tauri::command(async)]
@@ -199,4 +255,61 @@ pub fn send_to_server(servers: State<'_, Servers>, id: u32, message: String) {
 #[tauri::command(async)]
 pub fn stop_server(servers: State<'_, Servers>, id: u32) {
     servers.stop(id);
+}
+
+#[derive(Deserialize)]
+pub struct Run {
+    path: PathBuf,
+    args: Vec<String>,
+}
+
+/// Starts `run`, or the shell when there is none. The channel carries the output as bytes and, last of all, the exit code as a number.
+#[tauri::command(async)]
+pub fn start_terminal(
+    app: AppHandle,
+    state: State<'_, Terminals>,
+    folder: Option<PathBuf>,
+    run: Option<Run>,
+    cols: u16,
+    rows: u16,
+    events: Channel<InvokeResponseBody>,
+) -> std::result::Result<(u32, String), String> {
+    let cwd = match folder.filter(|folder| folder.is_dir()) {
+        Some(folder) => folder,
+        None => home(&app)?,
+    };
+    let (command, name) = match run {
+        Some(Run { path, args }) => (
+            terminals::program(&path, &args).map_err(|error| error.to_string())?,
+            String::new(),
+        ),
+        None => terminals::shell(),
+    };
+    let id = state
+        .start(command, &cwd, (cols, rows), move |event| {
+            let body = match event {
+                terminals::Event::Output(bytes) => InvokeResponseBody::Raw(bytes),
+                terminals::Event::Exit(code) => InvokeResponseBody::Json(code.to_string()),
+            };
+            // It fails only when the window has gone.
+            let _ = events.send(body);
+        })
+        .map_err(|error| error.to_string())?;
+    Ok((id, name))
+}
+
+// Not `async`, which could reorder the keystrokes.
+#[tauri::command]
+pub fn write_terminal(state: State<'_, Terminals>, id: u32, data: String) {
+    state.write(id, data);
+}
+
+#[tauri::command]
+pub fn resize_terminal(state: State<'_, Terminals>, id: u32, cols: u16, rows: u16) {
+    state.resize(id, cols, rows);
+}
+
+#[tauri::command(async)]
+pub fn close_terminal(state: State<'_, Terminals>, id: u32) {
+    state.close(id);
 }

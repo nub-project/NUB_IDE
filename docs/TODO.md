@@ -74,26 +74,26 @@
 
 ## feat: workbench tools
 
-- [ ] feat: split the editor into two groups
+- [x] feat: split the editor into two groups
   - Do: `Ctrl+\`, move tabs between groups by drag and by command, the same document in both groups shares content and dirty state.
   - Done when: tests of the group model pass and the split works in the app.
   - Check: `npx vitest run src/core/groups && npm run check`
-- [ ] feat: search and replace across the folder
+- [x] feat: search and replace across the folder
   - Do: Rust search with `ignore` and `grep`, case, word and regex options, streamed or capped results; replace all with a preview count and confirmation; open documents are changed through their model, not overwritten on disk.
   - Done when: Rust tests cover search and replace, including CRLF and Cyrillic.
   - Check: `npx vitest run src/core/search && npm run check`
-- [ ] feat: restore the last session and autosave
+- [x] feat: restore the last session and autosave
   - Do: restore folder, tabs, groups, cursors and panel sizes, skipping files that no longer exist; autosave with an interval setting, off by default.
   - Done when: restarting the app returns to the same state.
   - Check: `npx vitest run src/core/session && npm run check`
-- [ ] feat: react to file changes made outside the editor
+- [x] feat: react to file changes made outside the editor
   - Do: watch the open folder and files with `notify`; refresh the tree; reload clean documents; ask for dirty ones; keep deleted files in their tabs.
   - Done when: each case behaves as docs/SPEC.md says.
   - Check: `npx vitest run src/core/watching && npm run check`
-- [ ] feat: add a real terminal
+- [x] feat: add a real terminal
   - Do: `portable-pty` and `xterm.js` in the bottom panel, several terminals, resize, theme colours, processes killed on close.
   - Done when: an interactive program works in it, including Cyrillic input and output.
-- [ ] feat: run the current file and list problems
+- [x] feat: run the current file and list problems
   - Do: run button and command only when a runner exists for the language; save first; spawn the program directly in a PTY with `${file}` as an argument; Problems tab with all diagnostics, click jumps to the place.
   - Done when: a `.udav` file with a space in its name runs from the button; the button is absent for a plain text file.
   - Check: `npx vitest run src/core/runners && npm run check`

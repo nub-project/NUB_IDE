@@ -28,7 +28,7 @@ function setup(initial: Record<string, string> = {}) {
       disk.set(path, contents);
     },
   };
-  const documents: Documents = { list: [], active: undefined, lastId: 0 };
+  const documents: Documents = { list: [], lastId: 0 };
   return { disk, files, documents };
 }
 
@@ -118,18 +118,6 @@ describe("documents", () => {
     expect(createUntitled(documents).untitled).toBe(2);
     close(documents, first.id);
     expect(createUntitled(documents).untitled).toBe(1);
-  });
-
-  test("closing the active tab activates its neighbour", () => {
-    const { documents } = setup();
-    const [a, b, c] = [1, 2, 3].map(() => createUntitled(documents));
-    documents.active = b!.id;
-    close(documents, b!.id);
-    expect(documents.active).toBe(c!.id);
-    close(documents, c!.id);
-    expect(documents.active).toBe(a!.id);
-    close(documents, a!.id);
-    expect(documents.active).toBeUndefined();
   });
 
   test("renaming a folder moves its documents and deleting keeps unsaved ones", async () => {

@@ -1,49 +1,83 @@
 <script lang="ts">
   import { isDirty, type Document } from "../core/documents";
+  import { show as showTab, type Group, type Tab } from "../core/groups";
   import { baseName, parentPath } from "../core/explorer";
   import { t } from "../core/i18n";
   import ContextMenu from "./ContextMenu.svelte";
   import Icon from "./Icon.svelte";
   import {
-    closeDocument,
-    closeSettings,
+    closeEditor,
+    documentById,
     documentName,
+    moveTab,
     openSettings,
-    settingsShown,
     showDocument,
     workspace,
   } from "./workspace.svelte";
 
-  const list = $derived(workspace.documents.list);
+  let { group }: { group: Group } = $props();
 
-  const tabs = $derived([
-    ...list.map((doc) => ({
-      key: doc.id,
-      name: documentName(doc),
-      title: doc.path ?? documentName(doc),
-      hint: folderHint(doc),
-      active: doc.id === workspace.documents.active,
-      dirty: isDirty(doc),
-      show: () => showDocument(doc.id),
-      select: () => (workspace.documents.active = doc.id),
-      close: () => void closeDocument(doc),
-    })),
-    ...(workspace.settingsOpen
-      ? [
-          {
-            key: "settings",
-            name: t("settings.title"),
-            title: t("settings.title"),
-            hint: undefined,
-            active: settingsShown(),
-            dirty: false,
-            show: () => void openSettings(),
-            select: () => void openSettings(),
-            close: closeSettings,
-          },
-        ]
-      : []),
-  ]);
+  const list = $derived(workspace.documents.list);
+  const unfocused = $derived(workspace.groups.focused !== group.id);
+
+  const tabs = $derived(
+    group.tabs.map((key) => {
+      const doc = documentById(key);
+      const name = doc ? documentName(doc) : t("settings.title");
+      return {
+        key,
+        name,
+        title: doc?.deleted ? t("tab.deleted", { name: doc.path! }) : (doc?.path ?? name),
+        deleted: !!doc?.deleted,
+        hint: doc && folderHint(doc),
+        active: key === group.active,
+        dirty: !!doc && isDirty(doc),
+        show: () => {
+          if (doc) return showDocument(doc.id, group.id);
+          showTab(workspace.groups, key, group.id);
+          void openSettings();
+        },
+        select: () => showTab(workspace.groups, key, group.id),
+        close: () => void closeEditor(key, group.id),
+      };
+    }),
+  );
+
+  // A tab follows the pointer once it has moved far enough not to be a click.
+  let drag: { tab: Tab; x: number; y: number; moved: boolean } | undefined;
+
+  function begin(event: PointerEvent, tab: Tab) {
+    const onClose = (event.target as Element).closest(".close");
+    if (event.button === 0 && !onClose) {
+      drag = { tab, x: event.clientX, y: event.clientY, moved: false };
+    }
+  }
+
+  function groupAt({ clientX, clientY }: PointerEvent): number | undefined {
+    const found = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("[data-group]");
+    const id = Number(found?.dataset.group);
+    return found && id !== group.id ? id : undefined;
+  }
+
+  function move(event: PointerEvent) {
+    if (!drag) return;
+    // Released where no event reached the page.
+    if (!(event.buttons & 1)) return cancel();
+    drag.moved ||= Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 5;
+    if (drag.moved) workspace.dropGroup = groupAt(event);
+  }
+
+  function drop(event: PointerEvent) {
+    const tab = drag?.moved && groupAt(event) !== undefined ? drag.tab : undefined;
+    cancel();
+    if (tab !== undefined) moveTab(tab, group.id);
+  }
+
+  function cancel() {
+    if (!drag) return;
+    drag = undefined;
+    workspace.dropGroup = undefined;
+  }
 
   let menu = $state<{ x: number; y: number; tab: HTMLElement }>();
 
@@ -91,16 +125,19 @@
   }
 </script>
 
-<div class="tabs" role="tablist" aria-label={t("tabs.label")}>
+<svelte:window onpointermove={move} onpointerup={drop} onpointercancel={cancel} />
+
+<div class={["tabs", { unfocused }]} role="tablist" aria-label={t("tabs.label")}>
   {#each tabs as tab, index (tab.key)}
     {const active = $derived(tab.active)}
     {const label = $derived(t(tab.dirty ? "tab.closeUnsaved" : "tab.close", { name: tab.name }))}
     <div
-      class={["tab", { active, dirty: tab.dirty }]}
+      class={["tab", { active, dirty: tab.dirty, deleted: tab.deleted }]}
       role="presentation"
       {@attach (element) => reveal(element, active)}
       onmousedown={(event) => event.button === 1 && event.preventDefault()}
       onauxclick={(event) => event.button === 1 && tab.close()}
+      onpointerdown={(event) => begin(event, tab.key)}
       oncontextmenu={openMenu}
     >
       <button
@@ -164,6 +201,10 @@
     color: var(--foreground);
   }
 
+  .unfocused .tab.active {
+    box-shadow: inset 0 2px 0 var(--descriptionForeground);
+  }
+
   .tab:not(.active):hover {
     background: var(--list-hoverBackground);
   }
@@ -181,6 +222,10 @@
   .label span {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .deleted .label span:first-child {
+    text-decoration: line-through;
   }
 
   .hint {

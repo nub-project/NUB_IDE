@@ -3,6 +3,7 @@
   import { t } from "../core/i18n";
   import Explorer from "./Explorer.svelte";
   import IconButton from "./IconButton.svelte";
+  import SearchView from "./SearchView.svelte";
   import { layout } from "./workbench.svelte";
   import { workspace } from "./workspace.svelte";
 
@@ -28,8 +29,10 @@
   </header>
   {#if layout.view === "explorer"}
     <Explorer />
+  {:else if layout.view === "search"}
+    <SearchView />
   {:else}
-    <p>{t(`${layout.view}.empty`)}</p>
+    <p>{t("extensions.empty")}</p>
   {/if}
 </aside>
 

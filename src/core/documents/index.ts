@@ -15,12 +15,15 @@ export interface Document extends Format {
   untitled: number | undefined;
   version: number;
   savedVersion: number;
+  /** The file as it was last read or written, which tells outside changes from our own. */
+  disk?: string | undefined;
+  /** The file is gone, so the tab holds the only copy of the text. */
+  deleted?: boolean;
 }
 
 // Plain records, so that the UI can make them reactive. The text lives in the editor.
 export interface Documents {
   list: Document[];
-  active: number | undefined;
   lastId: number;
 }
 
@@ -53,11 +56,7 @@ export function encode(text: string, { bom, eol }: Format): string {
 }
 
 export function isDirty(document: Document): boolean {
-  return document.version !== document.savedVersion;
-}
-
-export function activeDocument(documents: Documents): Document | undefined {
-  return documents.list.find((document) => document.id === documents.active);
+  return !!document.deleted || document.version !== document.savedVersion;
 }
 
 // Windows paths name the same file in any letter case and with either separator.
@@ -75,11 +74,10 @@ export function findByPath(documents: Documents, path: string): Document | undef
 
 function add(
   documents: Documents,
-  fields: Pick<Document, "path" | "untitled" | "bom" | "eol">,
+  fields: Pick<Document, "path" | "untitled" | "bom" | "eol" | "disk">,
 ): Document {
   const id = ++documents.lastId;
   documents.list.push({ ...fields, id, version: 1, savedVersion: 1 });
-  documents.active = id;
   // Read back, so that the caller gets the reactive record when the list is reactive.
   return documents.list[documents.list.length - 1]!;
 }
@@ -104,11 +102,10 @@ export async function open(
     existing = findByPath(documents, path);
     if (!existing) {
       const { text, mixed, bom, eol } = decode(raw);
-      const document = add(documents, { path, untitled: undefined, bom, eol });
+      const document = add(documents, { path, untitled: undefined, bom, eol, disk: raw });
       return { document, opened: { text, mixed } };
     }
   }
-  documents.active = existing.id;
   return { document: existing };
 }
 
@@ -119,7 +116,10 @@ export async function save(
   { text, version }: Content,
   path: string,
 ): Promise<void> {
-  await files.writeFile(path, encode(text, document));
+  const contents = encode(text, document);
+  await files.writeFile(path, contents);
+  document.disk = contents;
+  document.deleted = false;
   document.path = path;
   document.untitled = undefined;
   // Not the current version: the text may have changed while it was being written.
@@ -128,10 +128,7 @@ export async function save(
 
 export function close(documents: Documents, id: number): void {
   const index = documents.list.findIndex((document) => document.id === id);
-  if (index < 0) return;
-  documents.list.splice(index, 1);
-  if (documents.active !== id) return;
-  documents.active = (documents.list[index] ?? documents.list[index - 1])?.id;
+  if (index >= 0) documents.list.splice(index, 1);
 }
 
 export function renamePaths(documents: Documents, from: string, to: string): void {

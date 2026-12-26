@@ -3,7 +3,7 @@ import { close, closeAll, createUntitled, type CloseChoice, type Documents } fro
 
 /** One document per name; the ones starting with "*" have unsaved changes. */
 function setup(...names: string[]) {
-  const documents: Documents = { list: [], active: undefined, lastId: 0 };
+  const documents: Documents = { list: [], lastId: 0 };
   for (const name of names) {
     const document = createUntitled(documents);
     if (name.startsWith("*")) document.version++;
@@ -36,7 +36,6 @@ describe("closeAll", () => {
       asked: [2, 4],
       left: [],
     });
-    expect(documents.active).toBeUndefined();
   });
 
   test("stops at a cancel and keeps the remaining tabs", async () => {

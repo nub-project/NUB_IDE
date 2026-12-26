@@ -20,7 +20,7 @@
 
   const commandItems = $derived(
     commands
-      .list()
+      .available()
       .filter(({ id }) => !hidden.has(id))
       .map(({ id, title }) => ({
         id,

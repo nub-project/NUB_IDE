@@ -6,6 +6,7 @@ import {
   toEdits,
   toHover,
   toLocations,
+  toMarkers,
   toPosition,
   toSymbols,
   type Capabilities,
@@ -20,6 +21,8 @@ import { documentOf, modelOf, type Target } from "./editor";
 
 export interface Workbench {
   report(message: string): void;
+  /** Everything known about a document, which replaces what was known before. */
+  diagnostics(id: number, problems: ReturnType<typeof toMarkers>): void;
   showDocument(id: number, target: Target | undefined): void;
   openPath(path: string, target: Target | undefined): void;
 }
@@ -33,6 +36,7 @@ export function createEditorServers(workbench: Workbench) {
     {
       ready,
       diagnostics(id, markers) {
+        workbench.diagnostics(id, markers);
         const model = modelOf(id);
         if (model) monaco.editor.setModelMarkers(model, "lsp", markers);
       },
