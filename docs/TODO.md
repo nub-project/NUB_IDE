@@ -41,7 +41,7 @@
   - Do: `settings.json` in the app data folder, core fields and extension `configuration` fields, a settings tab; a damaged file is not overwritten silently. Other features save their choices here.
   - Done when: a changed setting survives a restart.
   - Check: `npx vitest run src/core/settings && npm run check`
-- [ ] feat: run language servers declared by extensions
+- [x] feat: run language servers declared by extensions
   - Do: Rust spawns the server (executable from `pathSetting`, else `PATH`, `.cmd` handled, cwd is the home folder, version checked against `minVersion`) and relays framed JSON-RPC; a small LSP client in `src/core/lsp` with Monaco providers for diagnostics, hover, definition (opens other files), formatting, completion and symbols, each only when the server offers it; positions are UTF-16, test with Cyrillic text; a crashed or missing server gives a clear message and is stopped with the app.
   - Done when: client tests pass against a fake server and `python ../Udav/tools/udav.py lsp` through a wrapper shows a diagnostic in the running app.
   - Check: `npx vitest run src/core/lsp && npm run check`

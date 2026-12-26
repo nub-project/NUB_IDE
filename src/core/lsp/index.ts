@@ -71,7 +71,13 @@ export function versionIn(
 }
 
 export function isOlder(version: string, minimum: string): boolean {
-  return version.localeCompare(minimum, "en", { numeric: true }) < 0;
+  const parts = (text: string) => text.split(".").map((part) => parseInt(part, 10) || 0);
+  const [found, needed] = [parts(version), parts(minimum)];
+  for (let i = 0; i < Math.max(found.length, needed.length); i++) {
+    const difference = (found[i] ?? 0) - (needed[i] ?? 0);
+    if (difference) return difference < 0;
+  }
+  return false;
 }
 
 class Problem extends Error {}

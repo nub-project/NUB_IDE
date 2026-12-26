@@ -306,6 +306,8 @@ describe("protocol", () => {
     expect(versionIn("build 7, release 1.2", String.raw`release (\S+)`)).toBe("1.2");
     expect(isOlder("4.9.0", "4.10.0")).toBe(true);
     expect(isOlder("4.10.0", "4.10.0")).toBe(false);
+    expect(isOlder("1.1", "1.1.0")).toBe(false);
+    expect(isOlder("1.0", "1.1.0")).toBe(true);
   });
 
   it("reads every shape of a hover", () => {
