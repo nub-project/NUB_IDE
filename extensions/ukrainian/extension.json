@@ -1,0 +1,15 @@
+{
+  "name": "nub-ukrainian",
+  "version": "1.0.0",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "contributes": {
+    "localizations": [
+      {
+        "locale": "uk",
+        "name": "Українська",
+        "path": "uk.json"
+      }
+    ]
+  }
+}
