@@ -56,7 +56,7 @@
   - Do: convert the old CSS themes (see docs/SPEC.md) to VS Code theme JSON in one built-in extension with full interface and token colours; a test checks every theme defines the required keys and main text contrast of 4.5:1; picker command with live preview.
   - Done when: every theme is readable in the editor, tree, tabs, panels and terminal area; screenshots checked.
   - Check: `npx vitest run src/core/bundled-themes && npm run check`
-- [ ] feat: translate the interface through language pack extensions
+- [x] feat: translate the interface through language pack extensions
   - Do: `localizations` contribution, built-in Ukrainian language pack, interface language picker that applies without restart where practical; also translate the manifest strings of built-in extensions; a test asserts the Ukrainian catalogue has every English key.
   - Done when: switching to Ukrainian leaves no English strings in the workbench.
   - Check: `npx vitest run src/core/bundled-locales && npm run check`
