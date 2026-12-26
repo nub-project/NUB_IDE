@@ -1,137 +1,83 @@
-# <img src="assets/icon.svg" alt="" width="40" align="top"> NUB IDE
+# NUB IDE
 
-A light desktop code editor with a small core that extensions fill in. Out of the box it supports
-the [Nickel](https://github.com/nub-project/Nickel), [Udav](https://github.com/nub-project/Udav) and
-[Basil](https://github.com/nub-project/Basil) languages, and you can add your own language, theme or
-interface translation without changing the editor. It runs on Windows and Linux.
+<p align='center'>
+  <img src='assets/icon.svg' alt='NUB IDE icon' style="width:50%">
+</p>
 
-## Install
+A lightweight desktop code editor with a small core and extensions, ready for Nickel, Udav and
+Basil from the first start.
 
-Download a file from the [releases page](https://github.com/NikitaBerezhnyj/NUB_IDE/releases):
+## Overview
 
-| Platform | File |
-| --- | --- |
-| Windows, installer | `nub-ide-v<version>-windows-x64-setup.exe` |
-| Windows, portable | `nub-ide-v<version>-windows-x64.zip` |
-| Linux, any distribution | `nub-ide-v<version>-linux-x64.AppImage` |
-| Debian, Ubuntu | `nub-ide-v<version>-linux-x64.deb` |
-| Fedora | `nub-ide-v<version>-linux-x64.rpm` |
-
-- Unpack the portable zip whole: the `extensions` folder has to stay next to the program.
-- Make the AppImage executable before the first start. Install a `.deb` or `.rpm` with your package
-  manager.
-
-If there is no release yet, [build from source](#build-from-source).
+NUB IDE is the editor for the [Nickel](https://github.com/nub-project/Nickel),
+[Udav](https://github.com/nub-project/Udav) and [Basil](https://github.com/nub-project/Basil)
+programming languages, and a general code editor you can shape to your own needs. The core knows
+nothing about any particular language or theme: all of that comes from extensions, and the built-in
+ones are loaded the same way as yours. It runs on Windows and Linux.
 
 ## Features
 
-- **Files.** Open a folder or a single file; create, rename and move to the trash from the
-  Explorer. Line endings and the BOM are kept as they were. Binary files and files that are not
-  UTF-8 are not opened, so they cannot be damaged.
-- **No lost work.** You are asked before unsaved changes are closed, a failed save is reported, and
-  changes made outside the editor are picked up. Autosave is available and off by default.
-- **Editing.** Tabs, two editor groups, find and replace, several cursors, folding, search and
-  replace across the folder (case, whole word, regular expressions, respects `.gitignore`), command
-  palette and quick open.
-- **Languages.** Highlighting and snippets for every language an extension adds. With a language
-  server also diagnostics and hover, and, where the server offers them, go to definition,
-  formatting, completion and symbols.
-- **Run and terminal.** A real terminal (PowerShell on Windows, `$SHELL` on Linux), and a button
-  that runs the current file when its language says how.
-- **Appearance.** Fifteen themes; the interface in English and Ukrainian.
-- **Session.** The folder, tabs, cursors and panel sizes come back after a restart.
+- Open a folder or a single file, and create and rename files or move them to the trash from the Explorer.
+- Tabs, two editor groups, several cursors, folding, command palette and quick open.
+- Search and replace in a file or across the whole folder, with regular expressions.
+- Syntax highlighting and snippets, plus diagnostics, hover and more through language servers.
+- Built-in terminal and a button that runs the current file.
+- Fifteen themes and an interface in English and Ukrainian.
+- Protection from lost work: unsaved changes are confirmed, external changes are picked up, and
+  autosave can be turned on.
+- Extensions that add languages, themes, translations and JavaScript commands, installed from a
+  folder or a zip.
 
-## Shortcuts
+## Technologies Used
 
-These work on any keyboard layout, the Ukrainian one included, because they follow the physical key.
+- [Tauri 2](https://tauri.app/) and [Rust](https://www.rust-lang.org/) — the desktop shell, files,
+  processes, terminal, search and file watching.
+- [Svelte 5](https://svelte.dev/) and [TypeScript](https://www.typescriptlang.org/) — the interface
+  and the editor logic.
+- [Monaco Editor](https://microsoft.github.io/monaco-editor/) — text editing.
+- [Shiki](https://shiki.style/) — highlighting with TextMate grammars.
+- [xterm.js](https://xtermjs.org/) — the terminal view.
+- [Vite](https://vite.dev/) and [Vitest](https://vitest.dev/) — building and testing.
 
-| Shortcut | Action |
-| --- | --- |
-| `Ctrl+Shift+P` | Command palette |
-| `Ctrl+P` | Go to file |
-| `Ctrl+Shift+F` | Search in folder |
-| `Ctrl+N` | New untitled file |
-| `Ctrl+O` | Open file |
-| `Ctrl+S` | Save |
-| `Ctrl+Shift+S` | Save as |
-| `Ctrl+W` | Close tab |
-| `Ctrl+\` | Split editor |
-| `Ctrl+B` | Show or hide the side bar |
-| ``Ctrl+` `` | Show or hide the bottom panel |
-| `Ctrl+,` | Settings |
-| `F2`, `Delete` | In the Explorer: rename, move to the trash |
+## Getting Started
 
-In the editor:
+To get started with NUB IDE, follow these steps:
 
-| Shortcut | Action |
-| --- | --- |
-| `Ctrl+F`, `Ctrl+H` | Find, replace |
-| `Ctrl+D` | Add the next match to the selection |
-| `Alt+Click` | Add a cursor |
-| `Ctrl+/` | Comment or uncomment the line |
-| `Ctrl+]`, `Ctrl+[` | Indent, outdent |
-| `Ctrl+G` | Go to line |
-| `F12` | Go to definition |
-| `Shift+Alt+F` | Format the file |
-| `Ctrl+Shift+O` | Go to symbol |
-| `F8` | Go to the next problem |
+1. Download a build for your system from the
+   [releases page](https://github.com/NikitaBerezhnyj/NUB_IDE/releases). If there is no release yet,
+   build from source with the steps below.
+2. Install [Node.js](https://nodejs.org/) 22.12 or newer, [Rust](https://rustup.rs/) 1.97 or newer
+   and the [Tauri system packages](https://tauri.app/start/prerequisites/) for your platform.
+3. Clone the repository and install the dependencies:
 
-## Settings
+   ```sh
+   git clone https://github.com/NikitaBerezhnyj/NUB_IDE.git
+   cd NUB_IDE
+   npm ci
+   ```
 
-`Ctrl+,` opens the settings: theme, interface language, font size, tab size, line wrapping, minimap,
-autosave and whatever settings extensions add. They are stored in `settings.json` in the
-application data folder, and the settings tab can open that file. There are no per-folder settings,
-so a project cannot change which programs the editor runs.
+4. Start the editor with `npm run tauri dev`, or build the packages with `npm run tauri build`.
+5. To check, format or run programs, install the compiler of your language:
+   [Nickel](https://github.com/nub-project/Nickel#install) 1.1.0,
+   [Udav](https://github.com/nub-project/Udav#installation) 4.1.0 or
+   [Basil](https://github.com/nub-project/Basil#installation) 3.0.0, or newer. Put it in `PATH` or
+   set its path in Settings.
 
-The theme can also be chosen, with a preview, by the **Color Theme…** command.
+## Usage
 
-## Language setup
+Once the project is running, you can:
 
-The compilers are not part of the editor. Highlighting and snippets work without them; diagnostics,
-hover, formatting and running need the compiler.
+1. Open a folder from the Explorer or a file with `Ctrl+O`, and jump between files with `Ctrl+P`.
+2. Find any command in the command palette, `Ctrl+Shift+P`.
+3. Search the whole folder with `Ctrl+Shift+F`.
+4. Run the current file with the run button, or work in the terminal, ``Ctrl+` ``.
+5. Change the theme, language, font and autosave in Settings, `Ctrl+,`.
+6. Install extensions in the Extensions view, or write your own with the
+   [author guide](docs/extensions/README.md).
 
-| Language | Files | Minimum version | Setting | What it needs |
-| --- | --- | --- | --- | --- |
-| [Nickel](https://github.com/nub-project/Nickel#install) | `.nl` | 1.1.0 | `nickel.path` | to run programs, also clang 15 or later and a C compiler (MinGW-w64 gcc on Windows) |
-| [Udav](https://github.com/nub-project/Udav#installation) | `.udav` | 4.1.0 | `udav.path` | Python 3.12 or later |
-| [Basil](https://github.com/nub-project/Basil#installation) | `.basil` | 3.0.0 | `basil.path` | Python 3.12 or later |
+## License & Community Guidelines
 
-Either put the compiler in `PATH` or set its full path in Settings. The setting takes one program,
-not a command with arguments; on Windows a `.cmd` file works too. Restart the editor after changing
-`PATH`. If a compiler is missing or too old, the editor says so.
-
-## Extensions
-
-An extension is a folder with an `extension.json` that adds a language, a theme, a translation or
-JavaScript commands. Data uses the VS Code formats, so grammars, snippets and themes can be copied
-over, but VS Code extensions do not run as they are.
-
-Install one from a folder or a zip in the Extensions view. Before installing an extension that runs
-code, the editor lists what it will run and asks.
-
-To write one, start with the [author guide and examples](docs/extensions/README.md).
-
-## Build from source
-
-You need:
-
-- [Node.js](https://nodejs.org/) 22.12 or newer;
-- [Rust](https://rustup.rs/) 1.97 or newer;
-- the [Tauri system packages](https://tauri.app/start/prerequisites/) for your platform.
-
-```sh
-git clone https://github.com/NikitaBerezhnyj/NUB_IDE.git
-cd NUB_IDE
-npm ci
-npm run tauri dev
-```
-
-| Command | What it does |
-| --- | --- |
-| `npm run tauri dev` | start the editor for development |
-| `npm run check` | type checks, formatting, lints and all tests |
-| `npm run tauri build` | build the program and packages into `src-tauri/target/release` |
-
-## License
-
-[MIT](LICENSE)
+- [License](LICENSE) — project license.
+- [Code of Conduct](CODE_OF_CONDUCT.md) — expected behavior for contributors.
+- [Contributing Guide](CONTRIBUTING.md) — how to help the project.
+- [Security Policy](SECURITY.md) — reporting security issues.
