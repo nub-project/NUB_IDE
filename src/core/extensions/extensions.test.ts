@@ -99,6 +99,33 @@ describe("a valid extension", () => {
   });
 });
 
+test("a disabled extension is listed and contributes nothing", async () => {
+  const theme = { label: "T", uiTheme: "vs", path: "t.json" };
+  const files = fileSystem({
+    "root/a/extension.json": manifest({ themes: [theme] }),
+    "root/a/t.json": {},
+  });
+  const { extensions, contributions } = await loadExtensions(
+    files,
+    ["root"],
+    "en",
+    new Set(["sample"]),
+  );
+  expect(extensions).toMatchObject([{ name: "sample", enabled: false, root: "root" }]);
+  expect(extensions[0]!.contributes?.themes).toHaveLength(1);
+  expect(contributions.themes).toEqual([]);
+});
+
+test("a translation cannot change the program that runs", async () => {
+  const { contributions } = await load({
+    "root/a/extension.json": manifest({
+      runners: [{ language: "toy", command: "%run%", args: ["%run%"] }],
+    }),
+    "root/a/l10n/en.json": { run: "other" },
+  });
+  expect(contributions.runners[0]).toMatchObject({ command: "%run%", args: ["%run%"] });
+});
+
 test("a folder without a manifest is not an extension", async () => {
   const registry = await load({ "root/a/readme.md": "", "root/file.txt": "" });
   expect(registry).toMatchObject({ extensions: [], problems: [] });

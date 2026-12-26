@@ -2,7 +2,7 @@ import { loadExtensions, type Registry } from "../core/extensions";
 import type { FileProblem } from "../core/highlight";
 import { useTranslations, type Messages } from "../core/i18n";
 import { loadMessages } from "../core/i18n/packs";
-import { languageField, valueOf } from "../core/settings";
+import { disabledExtensions, languageField, valueOf } from "../core/settings";
 import { baseName } from "../core/explorer";
 import { backend } from "./backend";
 import { files } from "./extensions";
@@ -21,10 +21,11 @@ export interface Localized {
 /** Reads the extensions in `wanted`, or English if no pack offers it, and switches `t()` to it. */
 export async function useLanguage(wanted: string): Promise<Localized> {
   const roots = await backend.extensionRoots();
-  let registry = await loadExtensions(files, roots, wanted);
+  const disabled = new Set(disabledExtensions(settings.stored));
+  let registry = await loadExtensions(files, roots, wanted, disabled);
   const field = languageField(registry.contributions.localizations);
   const locale = valueOf(field, { [field.key]: wanted }) as string;
-  if (locale !== wanted) registry = await loadExtensions(files, roots, locale);
+  if (locale !== wanted) registry = await loadExtensions(files, roots, locale, disabled);
   const found = await loadMessages(files, registry.contributions.localizations, locale);
   messages = found.messages;
   document.documentElement.lang = locale;

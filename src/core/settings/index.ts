@@ -33,6 +33,14 @@ export const autoSaveField = {
   max: 3600,
 } as const satisfies Field;
 
+/** The names of the extensions the user turned off. */
+export const disabledKey = "extensions.disabled";
+
+export function disabledExtensions(stored: Record<string, unknown>): string[] {
+  const value = stored[disabledKey];
+  return Array.isArray(value) ? value.filter((name) => typeof name === "string") : [];
+}
+
 /** The first theme is the default one. */
 export function themeField(themes: { id: string; label: string }[]) {
   return {
@@ -83,6 +91,7 @@ export function extensionSections(configurations: Contributions["configuration"]
     themeField([]).key,
     languageField([]).key,
     autoSaveField.key,
+    disabledKey,
     ...editorFields.map((field) => field.key),
   ]);
   return (configurations ?? []).flatMap(({ title, properties, extension }) => {
@@ -129,7 +138,7 @@ export function createSettings(file: SettingsFile) {
      * Changes one key of the file as it is now, keeping comments and unknown keys. Rejects and
      * writes nothing when the file cannot be understood.
      */
-    set(key: string, value: Value): Promise<Record<string, unknown>> {
+    set(key: string, value: Value | string[]): Promise<Record<string, unknown>> {
       const next = writing.then(async () => {
         const { text, values } = await load();
         const edits = modify(text, [key], value, {

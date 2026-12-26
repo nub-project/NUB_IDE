@@ -10,8 +10,12 @@ export interface ExtensionFiles {
   readFile(path: string): Promise<string>;
 }
 
-export type Extension = Omit<Manifest, "contributes"> & {
+export type Extension = Manifest & {
   folder: string;
+  /** The one of the roots it was found under. */
+  root: string;
+  /** A disabled extension is listed and contributes nothing. */
+  enabled: boolean;
   /** Its `l10n` strings in the loaded locale, for the files that use `%key%`. */
   messages: Record<string, string>;
 };
@@ -26,6 +30,8 @@ export type Contributions = {
 
 export interface Problem {
   folder: string;
+  path: string;
+  root: string;
   // A `ManifestError`, or whatever `ExtensionFiles` rejected with.
   error: unknown;
 }
@@ -101,16 +107,17 @@ function emptyContributions(): Contributions {
 
 function register(
   registry: Registry,
-  { contributes, ...manifest }: Manifest,
-  folder: string,
-  messages: Record<string, string>,
+  manifest: Manifest,
+  location: Pick<Extension, "folder" | "root" | "messages">,
+  disabled: ReadonlySet<string>,
 ): void {
   if (registry.extensions.some((known) => known.name === manifest.name)) {
     fail("extension.duplicate", { name: manifest.name });
   }
-  const extension = { ...manifest, folder, messages };
+  const extension = { ...manifest, ...location, enabled: !disabled.has(manifest.name) };
   registry.extensions.push(extension);
-  for (const [kind, contributed] of Object.entries(contributes ?? {})) {
+  if (!extension.enabled) return;
+  for (const [kind, contributed] of Object.entries(manifest.contributes ?? {})) {
     const target: object[] = registry.contributions[kind as keyof Contributions];
     for (const item of [contributed ?? []].flat()) target.push({ ...item, extension });
   }
@@ -118,24 +125,25 @@ function register(
 
 /**
  * Loads every folder with an `extension.json` under `roots`; a broken one becomes a problem and
- * contributes nothing. Of two extensions with one name the first wins.
+ * contributes nothing, as do the `disabled` names. Of two extensions with one name the first wins.
  */
 export async function loadExtensions(
   files: ExtensionFiles,
   roots: string[],
   locale: string,
+  disabled: ReadonlySet<string> = new Set(),
 ): Promise<Registry> {
   const registry: Registry = {
     extensions: [],
     contributions: emptyContributions(),
     problems: [],
   };
-  const report = (folder: string) => (error: unknown) => {
-    registry.problems.push({ folder: baseName(folder), error });
+  const report = (path: string, root: string) => (error: unknown) => {
+    registry.problems.push({ folder: baseName(path), path, root, error });
   };
   for (const root of roots) {
     const folders = await files.listDir(root).catch((error) => {
-      report(root)(error);
+      report(root, root)(error);
       return [];
     });
     for (const { path: folder, isDir } of folders) {
@@ -144,9 +152,10 @@ export async function loadExtensions(
         const entries = await files.listDir(folder);
         if (!entries.some((entry) => !entry.isDir && entry.name === MANIFEST)) continue;
         const messages = await readMessages(files, folder, entries, locale);
-        register(registry, await loadManifest(files, folder, messages), folder, messages);
+        const manifest = await loadManifest(files, folder, messages);
+        register(registry, manifest, { folder, root, messages }, disabled);
       } catch (error) {
-        report(folder)(error);
+        report(folder, root)(error);
       }
     }
   }
