@@ -14,7 +14,7 @@ or commit them):
 
 For settings that need one executable, make a `.cmd` wrapper outside the repository.
 
-Grammars, snippets and language configurations: `../Nickel_VS_Code`, `../Udav_VS_Code`,
-`../Basil_VS_Code` (MIT, same author). Their `extension.js` shows how the server is found and
+Grammars, snippets, language configurations and icons are copied into `extensions/` from
+`../Nickel_VS_Code`, `../Udav_VS_Code`, `../Basil_VS_Code` (MIT, same author). Their `extension.js` shows how the server is found and
 version-checked. All three servers use full-document sync; none offers completion, Nickel offers no
 document symbols.

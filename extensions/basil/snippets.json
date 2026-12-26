@@ -1,0 +1,138 @@
+{
+  "Variable": {
+    "prefix": "змінна",
+    "description": "Variable",
+    "body": [
+      "ЗМІННА ${1:назва} = ${0:0}"
+    ]
+  },
+  "Print": {
+    "prefix": "друкуй",
+    "description": "Print",
+    "body": [
+      "ДРУКУЙ(${0:\"Привіт\"})"
+    ]
+  },
+  "Read a line": {
+    "prefix": "запитай",
+    "description": "Read a line",
+    "body": [
+      "ЗМІННА ${0:рядок} = ЗАПИТАЙ()"
+    ]
+  },
+  "Read a number": {
+    "prefix": "запитайчисло",
+    "description": "Read a number",
+    "body": [
+      "ЗМІННА ${0:число} = ЦІЛЕ(ЗАПИТАЙ())"
+    ]
+  },
+  "Function": {
+    "prefix": "функція",
+    "description": "Function",
+    "body": [
+      "ФУНКЦІЯ ${1:назва}(${2:параметр})",
+      "\tПОВЕРНИ ${0:параметр}",
+      "КІНЕЦЬ"
+    ]
+  },
+  "One-line function": {
+    "prefix": "функціястрілка",
+    "description": "One-line function",
+    "body": [
+      "ФУНКЦІЯ ${1:назва}(${2:х}) -> ${0:х}"
+    ]
+  },
+  "If": {
+    "prefix": "якщо",
+    "description": "If",
+    "body": [
+      "ЯКЩО ${1:ПРАВДА} ТОДІ",
+      "\t${0:ДРУКУЙ(\"так\")}",
+      "КІНЕЦЬ"
+    ]
+  },
+  "If / else": {
+    "prefix": "якщоінакше",
+    "description": "If / else",
+    "body": [
+      "ЯКЩО ${1:ПРАВДА} ТОДІ",
+      "\t${2:ДРУКУЙ(\"так\")}",
+      "ІНАКШЕ",
+      "\t${0:ДРУКУЙ(\"ні\")}",
+      "КІНЕЦЬ"
+    ]
+  },
+  "If / else if / else": {
+    "prefix": "а_якщо",
+    "description": "If / else if / else",
+    "body": [
+      "ЯКЩО ${1:ПРАВДА} ТОДІ",
+      "\t${2:ДРУКУЙ(1)}",
+      "А_ЯКЩО ${3:НЕПРАВДА} ТОДІ",
+      "\t${4:ДРУКУЙ(2)}",
+      "ІНАКШЕ",
+      "\t${0:ДРУКУЙ(3)}",
+      "КІНЕЦЬ"
+    ]
+  },
+  "Counting loop": {
+    "prefix": "для",
+    "description": "Counting loop",
+    "body": [
+      "ДЛЯ ${1:і} = ${2:0} ДО ${3:10} ТОДІ",
+      "\t${0:ДРУКУЙ(і)}",
+      "КІНЕЦЬ"
+    ]
+  },
+  "Counting loop with a step": {
+    "prefix": "длякрок",
+    "description": "Counting loop with a step",
+    "body": [
+      "ДЛЯ ${1:і} = ${2:0} ДО ${3:10} КРОК ${4:2} ТОДІ",
+      "\t${0:ДРУКУЙ(і)}",
+      "КІНЕЦЬ"
+    ]
+  },
+  "Loop over a list or a string": {
+    "prefix": "длясеред",
+    "description": "Loop over a list or a string",
+    "body": [
+      "ДЛЯ ${1:елемент} СЕРЕД ${2:[1, 2, 3]} ТОДІ",
+      "\t${0:ДРУКУЙ(елемент)}",
+      "КІНЕЦЬ"
+    ]
+  },
+  "While loop": {
+    "prefix": "поки",
+    "description": "While loop",
+    "body": [
+      "ПОКИ ${1:НЕПРАВДА} ТОДІ",
+      "\t${0:ПЕРЕРВИ}",
+      "КІНЕЦЬ"
+    ]
+  },
+  "Include a file": {
+    "prefix": "підключи",
+    "description": "Include a file",
+    "body": [
+      "ПІДКЛЮЧИ \"${0:модуль}.basil\""
+    ]
+  },
+  "Assert": {
+    "prefix": "переконайся",
+    "description": "Assert",
+    "body": [
+      "ПЕРЕКОНАЙСЯ ${1:ПРАВДА}, \"${0:повідомлення}\""
+    ]
+  },
+  "Test block for *.test.basil files": {
+    "prefix": "тест",
+    "description": "Test block for *.test.basil files",
+    "body": [
+      "ТЕСТ \"${1:назва}\" ТОДІ",
+      "\tПЕРЕКОНАЙСЯ ${0:ПРАВДА}",
+      "КІНЕЦЬ"
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "name": "Basil",
+  "scopeName": "source.basil",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#functions"
+    },
+    {
+      "include": "#tests"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#builtins"
+    },
+    {
+      "include": "#calls"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "name": "comment.line.number-sign.basil",
+      "match": "#.*$"
+    },
+    "strings": {
+      "name": "string.quoted.double.basil",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.basil",
+          "match": "\\\\[nt\\\"\\\\]"
+        },
+        {
+          "name": "invalid.illegal.escape.basil",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "functions": {
+      "match": "(?<![\\p{L}\\p{N}_])(ФУНКЦІЯ)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.function.basil"
+        },
+        "2": {
+          "name": "entity.name.function.basil"
+        }
+      }
+    },
+    "tests": {
+      "name": "keyword.other.test.basil",
+      "match": "(?<![\\p{L}\\p{N}_])ТЕСТ(?=\\s*\")"
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.basil",
+          "match": "(?<![\\p{L}\\p{N}_])(ЯКЩО|А_ЯКЩО|ІНАКШЕ|ТОДІ|КІНЕЦЬ|ДЛЯ|ДО|КРОК|СЕРЕД|ПОКИ|ПЕРЕРВИ|ДАЛІ|ПОВЕРНИ|ПІДКЛЮЧИ|ПЕРЕКОНАЙСЯ)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "storage.type.basil",
+          "match": "(?<![\\p{L}\\p{N}_])(ЗМІННА|ФУНКЦІЯ)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "keyword.operator.logical.basil",
+          "match": "(?<![\\p{L}\\p{N}_])(ТА|АБО|НЕ)(?![\\p{L}\\p{N}_])"
+        }
+      ]
+    },
+    "constants": {
+      "name": "constant.language.basil",
+      "match": "(?<![\\p{L}\\p{N}_])(ПРАВДА|НЕПРАВДА|НІЧОГО|ПІ)(?![\\p{L}\\p{N}_])"
+    },
+    "builtins": {
+      "name": "support.function.builtin.basil",
+      "match": "(?<![\\p{L}\\p{N}_])(ДРУКУЙ|ЗАПИТАЙ|ЦІЛЕ|ДІЙСНЕ|РЯДОК|ДОВЖИНА|ДОДАЙ|ВИЛУЧИ|РОЗШИР|ЧИ_ЧИСЛО|ЧИ_РЯДОК|ЧИ_СПИСОК|ЧИ_ФУНКЦІЯ|ВИПАДКОВЕ)(?![\\p{L}\\p{N}_])"
+    },
+    "calls": {
+      "name": "entity.name.function.basil",
+      "match": "(?<![\\p{L}\\p{N}_])[\\p{L}_][\\p{L}\\p{N}_]*(?=\\s*\\()"
+    },
+    "numbers": {
+      "name": "constant.numeric.basil",
+      "match": "(?<![\\p{L}\\p{N}_])\\d+(\\.\\d*)?"
+    },
+    "operators": {
+      "name": "keyword.operator.basil",
+      "match": "->|==|!=|<=|>=|[-+*/%^<>=]"
+    }
+  }
+}

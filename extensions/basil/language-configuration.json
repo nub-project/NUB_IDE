@@ -1,0 +1,51 @@
+{
+  "comments": {
+    "lineComment": "#"
+  },
+  "brackets": [
+    [
+      "[",
+      "]"
+    ],
+    [
+      "(",
+      ")"
+    ]
+  ],
+  "autoClosingPairs": [
+    {
+      "open": "[",
+      "close": "]"
+    },
+    {
+      "open": "(",
+      "close": ")"
+    },
+    {
+      "open": "\"",
+      "close": "\"",
+      "notIn": [
+        "string",
+        "comment"
+      ]
+    }
+  ],
+  "surroundingPairs": [
+    [
+      "[",
+      "]"
+    ],
+    [
+      "(",
+      ")"
+    ],
+    [
+      "\"",
+      "\""
+    ]
+  ],
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*((ЯКЩО|А_ЯКЩО|ДЛЯ|ПОКИ|ТЕСТ)\\s.*ТОДІ\\s*;?|ІНАКШЕ|([^#]*[\\s=(])?ФУНКЦІЯ(\\s[^#()]*)?\\([^#()]*\\))\\s*(#.*)?$",
+    "decreaseIndentPattern": "^\\s*(КІНЕЦЬ|А_ЯКЩО|ІНАКШЕ)(\\s|;|#|$)"
+  }
+}
