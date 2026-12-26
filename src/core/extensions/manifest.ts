@@ -190,7 +190,10 @@ export function checkManifest(json: unknown, path: (relative: string) => string)
   return schema((value, at) => path(relativePath(value, at)))(json, "");
 }
 
-/** Replaces every string of the form `%key%` that `messages` has a translation for. */
+/**
+ * Replaces every string of the form `%key%` that `messages` has a translation for. Not under
+ * `command` and `args`: what an extension runs must not depend on the interface language.
+ */
 export function localize(value: unknown, messages: Record<string, string>): unknown {
   if (typeof value === "string") {
     const key = /^%(.+)%$/.exec(value)?.[1];
@@ -199,6 +202,9 @@ export function localize(value: unknown, messages: Record<string, string>): unkn
   if (Array.isArray(value)) return value.map((item) => localize(item, messages));
   if (!isObject(value)) return value;
   return Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [key, localize(item, messages)]),
+    Object.entries(value).map(([key, item]) => [
+      key,
+      key === "command" || key === "args" ? item : localize(item, messages),
+    ]),
   );
 }

@@ -37,7 +37,7 @@ export async function loadSettings(): Promise<void> {
 export const flushSettings = () => store.flush();
 
 /** Where every feature saves its choices. Throws when the file cannot be written. */
-export async function writeSetting(key: string, value: Value): Promise<void> {
+export async function writeSetting(key: string, value: Value | string[]): Promise<void> {
   try {
     settings.stored = await store.set(key, value);
     settings.problem = undefined;

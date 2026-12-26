@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { loadExtensions, type ExtensionFiles } from "../extensions";
+import { loadExtensions } from "../extensions";
+import { recordFiles } from "../extensions/record-files";
 import { loadHighlighting } from "../highlight";
 
 // The languages are not spelled out: this file is part of the sources it scans.
@@ -14,25 +15,7 @@ const sources = import.meta.glob<string>(["/src/**/*", "/src-tauri/src/**/*"], {
   eager: true,
 });
 
-const files: ExtensionFiles = {
-  async listDir(folder) {
-    const entries = new Map<string, boolean>();
-    for (const path of Object.keys(shipped)) {
-      if (!path.startsWith(`${folder}/`)) continue;
-      const [name, ...rest] = path.slice(folder.length + 1).split("/");
-      entries.set(name!, rest.length > 0);
-    }
-    return [...entries].map(([name, isDir]) => ({ name, isDir, path: `${folder}/${name}` }));
-  },
-  async resolveInside(folder, relative) {
-    const path = `${folder}/${relative}`;
-    if (!(path in shipped)) throw new Error(`${path} does not exist`);
-    return path;
-  },
-  async readFile(path) {
-    return shipped[path]!;
-  },
-};
+const files = recordFiles(shipped);
 
 const load = () => loadExtensions(files, ["/extensions"], "en");
 

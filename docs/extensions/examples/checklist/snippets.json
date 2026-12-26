@@ -1,0 +1,8 @@
+{
+  "Task": { "prefix": "task", "body": "[ ] ${1:what to do}", "description": "A new task" },
+  "Section": {
+    "prefix": "section",
+    "body": ["# ${1:Title}", "[ ] $0"],
+    "description": "A heading with its first task"
+  }
+}

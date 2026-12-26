@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import monacoIndices from "../../ui/monaco-messages.json";
-import { loadExtensions, type Extension, type ExtensionFiles } from "../extensions";
+import { loadExtensions, type Extension } from "../extensions";
+import { recordFiles } from "../extensions/record-files";
 import { loadSnippets } from "../highlight";
 import { t, useTranslations } from "../i18n";
 import en from "../i18n/en.json";
@@ -12,25 +13,7 @@ const shipped = import.meta.glob<string>("/extensions/**/*", {
   eager: true,
 });
 
-const files: ExtensionFiles = {
-  async listDir(folder) {
-    const entries = new Map<string, boolean>();
-    for (const path of Object.keys(shipped)) {
-      if (!path.startsWith(`${folder}/`)) continue;
-      const [name, ...rest] = path.slice(folder.length + 1).split("/");
-      entries.set(name!, rest.length > 0);
-    }
-    return [...entries].map(([name, isDir]) => ({ name, isDir, path: `${folder}/${name}` }));
-  },
-  async resolveInside(folder, relative) {
-    const path = `${folder}/${relative}`;
-    if (!(path in shipped)) throw new Error(`${path} does not exist`);
-    return path;
-  },
-  async readFile(path) {
-    return shipped[path]!;
-  },
-};
+const files = recordFiles(shipped);
 
 const load = (locale: string) => loadExtensions(files, ["/extensions"], locale);
 

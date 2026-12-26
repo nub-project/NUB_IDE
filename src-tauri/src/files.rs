@@ -25,7 +25,7 @@ pub struct FileError {
 }
 
 impl FileError {
-    fn new(kind: ErrorKind, path: &Path, message: impl ToString) -> Self {
+    pub fn new(kind: ErrorKind, path: &Path, message: impl ToString) -> Self {
         Self {
             kind,
             path: text(path),
@@ -158,7 +158,7 @@ pub fn resolve_inside(folder: &Path, relative: &str) -> Result<String> {
     Ok(text(&real))
 }
 
-fn child(parent: &Path, name: &str) -> Result<PathBuf> {
+pub fn child(parent: &Path, name: &str) -> Result<PathBuf> {
     let forbidden = |c: char| {
         c == '/' || c == '\0' || (cfg!(windows) && (c < ' ' || r#"\<>:"|?*"#.contains(c)))
     };

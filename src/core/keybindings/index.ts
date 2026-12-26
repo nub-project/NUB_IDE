@@ -7,7 +7,11 @@ export interface Keybinding {
   alt?: boolean;
 }
 
-export type KeyStroke = Pick<KeyboardEvent, "code" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey">;
+export type KeyStroke = Pick<
+  KeyboardEvent,
+  "code" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey"
+> &
+  Partial<Pick<KeyboardEvent, "getModifierState">>;
 
 export const keybindings: Keybinding[] = [
   { command: "workbench.showCommands", code: "KeyP", ctrl: true, shift: true },
@@ -24,7 +28,7 @@ export const keybindings: Keybinding[] = [
   { command: "workbench.openSettings", code: "Comma", ctrl: true },
 ];
 
-// Modifiers match exactly: Windows reports AltGr as Ctrl+Alt, which must not fire Ctrl shortcuts.
+// Modifiers match exactly, so that AltGr does not fire Ctrl shortcuts.
 export function matchKeybinding(bindings: Keybinding[], stroke: KeyStroke): Keybinding | undefined {
   return bindings.find(
     (binding) =>
@@ -32,7 +36,9 @@ export function matchKeybinding(bindings: Keybinding[], stroke: KeyStroke): Keyb
       !!binding.ctrl === stroke.ctrlKey &&
       !!binding.shift === stroke.shiftKey &&
       !!binding.alt === stroke.altKey &&
-      !stroke.metaKey,
+      !stroke.metaKey &&
+      // Windows reports AltGr, which types letters, as Ctrl+Alt.
+      !(binding.ctrl && binding.alt && stroke.getModifierState?.("AltGraph")),
   );
 }
 
@@ -41,4 +47,56 @@ const keyNames: Record<string, string> = { Backquote: "`", Backslash: "\\", Comm
 export function formatKeybinding({ code, ctrl, shift, alt }: Keybinding): string {
   const key = keyNames[code] ?? code.replace(/^(Key|Digit)/, "");
   return [ctrl && "Ctrl", shift && "Shift", alt && "Alt", key].filter(Boolean).join("+");
+}
+
+const namedCodes: Record<string, string> = {
+  "`": "Backquote",
+  "\\": "Backslash",
+  ",": "Comma",
+  ".": "Period",
+  "/": "Slash",
+  ";": "Semicolon",
+  "'": "Quote",
+  "[": "BracketLeft",
+  "]": "BracketRight",
+  "-": "Minus",
+  "=": "Equal",
+  enter: "Enter",
+  escape: "Escape",
+  space: "Space",
+  tab: "Tab",
+  backspace: "Backspace",
+  delete: "Delete",
+  insert: "Insert",
+  home: "Home",
+  end: "End",
+  pageup: "PageUp",
+  pagedown: "PageDown",
+  up: "ArrowUp",
+  down: "ArrowDown",
+  left: "ArrowLeft",
+  right: "ArrowRight",
+};
+
+/**
+ * A `key` as VS Code manifests write it, such as `ctrl+shift+u`. Nothing for a chord, an unknown
+ * key, or one that would swallow typing: without Ctrl or Alt only F-keys are taken.
+ */
+export function parseKey(text: string): Omit<Keybinding, "command"> | undefined {
+  const parts = text.toLowerCase().split("+");
+  const key = parts.pop()!;
+  if (parts.some((part) => !["ctrl", "shift", "alt"].includes(part))) return undefined;
+  const code = /^[a-z]$/.test(key)
+    ? `Key${key.toUpperCase()}`
+    : /^\d$/.test(key)
+      ? `Digit${key}`
+      : /^f([1-9]|1\d)$/.test(key)
+        ? key.toUpperCase()
+        : Object.hasOwn(namedCodes, key)
+          ? namedCodes[key]
+          : undefined;
+  const ctrl = parts.includes("ctrl");
+  const alt = parts.includes("alt");
+  if (code === undefined || !(ctrl || alt || /^F\d/.test(code))) return undefined;
+  return { code, ctrl, alt, shift: parts.includes("shift") };
 }

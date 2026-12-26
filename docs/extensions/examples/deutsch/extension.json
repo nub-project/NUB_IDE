@@ -1,0 +1,9 @@
+{
+  "name": "deutsch",
+  "version": "1.0.0",
+  "displayName": "Deutsch",
+  "description": "German interface strings. What is not translated stays in English.",
+  "contributes": {
+    "localizations": [{ "locale": "de", "name": "Deutsch", "path": "de.json" }]
+  }
+}

@@ -1,8 +1,9 @@
 import { tick } from "svelte";
-import { createCommandRegistry } from "../core/commands";
-import { t } from "../core/i18n";
+import { createCommandRegistry, titleOf } from "../core/commands";
 import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
+import { installFromFolder, installFromZip } from "./manage.svelte";
+import { hosted } from "./extension-host.svelte";
 import { showPicker } from "./picker.svelte";
 import { focusSearch } from "./search.svelte";
 import { runFile, runnerOf } from "./run.svelte";
@@ -69,6 +70,12 @@ function createInExplorer(isDir: boolean): void {
   void startCreating(isDir);
 }
 
+// What was installed is shown in the list.
+function installExtension(install: () => Promise<void>): void {
+  showView("extensions");
+  void install();
+}
+
 function searchInFolder(): void {
   showView("search");
   void tick().then(focusSearch);
@@ -83,6 +90,16 @@ export const commands = createCommandRegistry([
   { id: "view.explorer", title: "view.explorer", run: () => selectView(layout, "explorer") },
   { id: "view.search", title: "view.search", run: () => selectView(layout, "search") },
   { id: "view.extensions", title: "view.extensions", run: () => selectView(layout, "extensions") },
+  {
+    id: "extensions.installFolder",
+    title: "command.installFromFolder",
+    run: () => installExtension(installFromFolder),
+  },
+  {
+    id: "extensions.installZip",
+    title: "command.installFromZip",
+    run: () => installExtension(installFromZip),
+  },
   { id: "panel.terminal", title: "panel.terminal", run: () => showPanel("terminal") },
   { id: "panel.problems", title: "panel.problems", run: () => showPanel("problems") },
   {
@@ -127,13 +144,16 @@ export const commands = createCommandRegistry([
   { id: "explorer.delete", title: "command.delete", run: () => void deleteSelected() },
 ]);
 
+// The editor's own come first, so they win.
+export const allKeybindings = () => [...keybindings, ...hosted.keybindings];
+
 export function shortcutLabel(command: string): string | undefined {
-  const binding = keybindings.find((candidate) => candidate.command === command);
+  const binding = allKeybindings().find((candidate) => candidate.command === command);
   return binding && formatKeybinding(binding);
 }
 
 export function commandTooltip(command: string): string {
-  const title = t(commands.get(command).title);
+  const title = titleOf(commands.get(command));
   const shortcut = shortcutLabel(command);
   return shortcut ? `${title} (${shortcut})` : title;
 }

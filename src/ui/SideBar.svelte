@@ -2,6 +2,7 @@
   import { baseName } from "../core/explorer";
   import { t } from "../core/i18n";
   import Explorer from "./Explorer.svelte";
+  import ExtensionsView from "./ExtensionsView.svelte";
   import IconButton from "./IconButton.svelte";
   import SearchView from "./SearchView.svelte";
   import { layout } from "./workbench.svelte";
@@ -25,6 +26,9 @@
         <IconButton command="explorer.newFolder" icon="newFolder" />
       {/if}
       <IconButton command="workbench.openFolder" icon="openFolder" />
+    {:else if layout.view === "extensions"}
+      <IconButton command="extensions.installFolder" icon="newFolder" />
+      <IconButton command="extensions.installZip" icon="archive" />
     {/if}
   </header>
   {#if layout.view === "explorer"}
@@ -32,7 +36,7 @@
   {:else if layout.view === "search"}
     <SearchView />
   {:else}
-    <p>{t("extensions.empty")}</p>
+    <ExtensionsView />
   {/if}
 </aside>
 
@@ -62,10 +66,5 @@
     font-weight: 650;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  p {
-    padding: 4px 16px;
-    color: var(--descriptionForeground);
   }
 </style>

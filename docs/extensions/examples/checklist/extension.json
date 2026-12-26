@@ -1,0 +1,48 @@
+{
+  "name": "checklist",
+  "version": "1.0.0",
+  "displayName": "Checklist",
+  "description": "%description%",
+  "contributes": {
+    "languages": [
+      {
+        "id": "checklist",
+        "aliases": ["Checklist"],
+        "extensions": [".todo"],
+        "configuration": "language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "checklist",
+        "scopeName": "source.checklist",
+        "path": "checklist.tmLanguage.json"
+      }
+    ],
+    "snippets": [{ "language": "checklist", "path": "snippets.json" }],
+    "configuration": {
+      "title": "Checklist",
+      "properties": {
+        "checklist.path": { "type": "string", "default": "", "description": "%path%" }
+      }
+    },
+    "languageServers": [
+      {
+        "language": "checklist",
+        "command": "checklist",
+        "args": ["lsp"],
+        "pathSetting": "checklist.path",
+        "minVersion": "1.0.0",
+        "versionPattern": "^checklist (\\d+(?:\\.\\d+)+)"
+      }
+    ],
+    "runners": [
+      {
+        "language": "checklist",
+        "command": "checklist",
+        "args": ["${file}"],
+        "pathSetting": "checklist.path"
+      }
+    ]
+  }
+}

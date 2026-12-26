@@ -1,0 +1,7 @@
+{
+  "name": "nub-checklist-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": { "checklist": "checklist.js" }
+}
