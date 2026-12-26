@@ -44,6 +44,13 @@
   );
 
   onMount(() => void start(session));
+  // The webview reports a pinch only while it may zoom, so the zoom of the whole page is refused
+  // here. Not in the markup: a wheel listener of the window is passive unless it says otherwise.
+  onMount(() => {
+    const refuseZoom = (event: WheelEvent) => event.ctrlKey && event.preventDefault();
+    window.addEventListener("wheel", refuseZoom, { passive: false });
+    return () => window.removeEventListener("wheel", refuseZoom);
+  });
   $effect(syncWatched);
   // Closed and renamed files, loaded extensions, changed settings.
   $effect(syncServers);
@@ -71,7 +78,10 @@
   // With the picker open, the others would act on what it covers.
   const pickerCommands = new Set(["workbench.showCommands", "workbench.quickOpen"]);
 
+  const zoomKeys = /^(Equal|Minus|Digit0|Numpad0|NumpadAdd|NumpadSubtract)$/;
+
   function handleShortcut(event: KeyboardEvent) {
+    if (event.ctrlKey && zoomKeys.test(event.code)) event.preventDefault();
     // Reloading the page would silently drop unsaved text.
     if (event.code === "F5" || (event.ctrlKey && event.code === "KeyR")) event.preventDefault();
     const binding = matchKeybinding(allKeybindings(), event);

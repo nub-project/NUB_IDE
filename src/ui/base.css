@@ -28,6 +28,11 @@
   font-family: "Fixel", system-ui, sans-serif;
 }
 
+/* A pinch on a touchscreen must not zoom the workbench. */
+html {
+  touch-action: pan-x pan-y;
+}
+
 *,
 *::before,
 *::after {

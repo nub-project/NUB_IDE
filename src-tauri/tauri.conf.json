@@ -19,6 +19,7 @@
         "minWidth": 640,
         "minHeight": 400,
         "theme": "Dark",
+        "zoomHotkeysEnabled": true,
         "backgroundColor": "#171717"
       }
     ],
