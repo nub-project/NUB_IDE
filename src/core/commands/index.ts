@@ -17,5 +17,5 @@ export function createCommandRegistry(commands: Command[]) {
     if (!command) throw new Error(`unknown command: ${id}`);
     return command;
   }
-  return { get, execute: (id: string) => get(id).run() };
+  return { get, list: () => [...byId.values()], execute: (id: string) => get(id).run() };
 }

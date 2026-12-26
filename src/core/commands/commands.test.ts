@@ -9,6 +9,11 @@ describe("command registry", () => {
     expect(command.run).toHaveBeenCalledOnce();
   });
 
+  it("lists commands in the order given", () => {
+    const other = { ...command, id: "b" };
+    expect(createCommandRegistry([command, other]).list()).toEqual([command, other]);
+  });
+
   it("rejects unknown and duplicate ids", () => {
     expect(() => createCommandRegistry([]).execute("a")).toThrow("unknown command");
     expect(() => createCommandRegistry([command, command])).toThrow("duplicate command");
