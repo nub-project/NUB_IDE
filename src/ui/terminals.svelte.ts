@@ -126,8 +126,10 @@ export function closeTerminal(key = terminals.active): void {
   remove(terminals, key!);
   if (view.id !== undefined) void backend.closeTerminal(view.id);
   view.term.dispose();
-  if (terminals.active !== undefined) focusTerminal();
-  else if (focused) focusSoon();
+  // A shell may end by itself while the user types elsewhere.
+  if (!focused) return;
+  if (terminals.active === undefined) focusSoon();
+  else focusTerminal();
 }
 
 /** Puts the screen of a terminal into `host`; the result takes it out again. */

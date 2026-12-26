@@ -90,7 +90,7 @@
   - Do: watch the open folder and files with `notify`; refresh the tree; reload clean documents; ask for dirty ones; keep deleted files in their tabs.
   - Done when: each case behaves as docs/SPEC.md says.
   - Check: `npx vitest run src/core/watching && npm run check`
-- [ ] feat: add a real terminal
+- [x] feat: add a real terminal
   - Do: `portable-pty` and `xterm.js` in the bottom panel, several terminals, resize, theme colours, processes killed on close.
   - Done when: an interactive program works in it, including Cyrillic input and output.
 - [ ] feat: run the current file and list problems
