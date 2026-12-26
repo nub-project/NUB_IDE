@@ -30,6 +30,11 @@
     color: var(--descriptionForeground);
   }
 
+  button[aria-pressed="true"] {
+    background: var(--list-hoverBackground);
+    color: var(--foreground);
+  }
+
   button:hover {
     background: var(--list-hoverBackground);
     color: var(--foreground);
