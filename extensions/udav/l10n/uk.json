@@ -1,0 +1,23 @@
+{
+  "description": "Підсвічування, сніпети та мовний сервер для Udav",
+  "path": "Шлях до програми `udav`. Якщо порожньо, береться `udav` із `PATH`.",
+  "snippet.function": "Функція",
+  "snippet.lambda-expression": "Лямбда-вираз",
+  "snippet.if": "Умова if",
+  "snippet.if-else": "Умова if / else",
+  "snippet.if-elif-else": "Умова if / elif / else",
+  "snippet.for-loop-over-a-collection": "Цикл for по колекції",
+  "snippet.for-loop-over-a-range": "Цикл for по діапазону",
+  "snippet.while-loop": "Цикл while",
+  "snippet.match-statement": "Вибір match",
+  "snippet.try-except": "Перехоплення try / except",
+  "snippet.try-except-finally": "Перехоплення try / except / finally",
+  "snippet.with-statement": "Блок with",
+  "snippet.class": "Клас",
+  "snippet.class-with-a-parent": "Клас із батьківським",
+  "snippet.method": "Метод",
+  "snippet.import-a-module": "Імпорт модуля",
+  "snippet.import-from-a-module": "Імпорт із модуля",
+  "snippet.run-only-when-started-directly": "Виконати лише під час прямого запуску",
+  "snippet.test-block-for-test-udav-files": "Блок тесту для файлів *.test.udav"
+}

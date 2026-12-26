@@ -1,30 +1,30 @@
 {
   "name": "nub-themes",
   "version": "1.0.0",
-  "displayName": "NUB Themes",
+  "displayName": "%displayName%",
   "contributes": {
     "themes": [
       {
         "id": "standard-dark",
-        "label": "Standard Dark",
+        "label": "%standard-dark%",
         "uiTheme": "vs-dark",
         "path": "standard-dark.json"
       },
       {
         "id": "standard-light",
-        "label": "Standard Light",
+        "label": "%standard-light%",
         "uiTheme": "vs",
         "path": "standard-light.json"
       },
       {
         "id": "azure-sky",
-        "label": "Azure Sky",
+        "label": "%azure-sky%",
         "uiTheme": "vs",
         "path": "azure-sky.json"
       },
       {
         "id": "basil",
-        "label": "Basil",
+        "label": "%basil%",
         "uiTheme": "vs-dark",
         "path": "basil.json"
       },
@@ -36,7 +36,7 @@
       },
       {
         "id": "lemon-sorbet",
-        "label": "Lemon Sorbet",
+        "label": "%lemon-sorbet%",
         "uiTheme": "vs",
         "path": "lemon-sorbet.json"
       },
@@ -48,7 +48,7 @@
       },
       {
         "id": "nickel",
-        "label": "Nickel",
+        "label": "%nickel%",
         "uiTheme": "vs",
         "path": "nickel.json"
       },
@@ -60,19 +60,19 @@
       },
       {
         "id": "pink-rabbit",
-        "label": "Pink Rabbit",
+        "label": "%pink-rabbit%",
         "uiTheme": "vs",
         "path": "pink-rabbit.json"
       },
       {
         "id": "solarized-dark",
-        "label": "Solarized Dark",
+        "label": "%solarized-dark%",
         "uiTheme": "vs-dark",
         "path": "solarized-dark.json"
       },
       {
         "id": "solarized-light",
-        "label": "Solarized Light",
+        "label": "%solarized-light%",
         "uiTheme": "vs",
         "path": "solarized-light.json"
       },
@@ -84,13 +84,13 @@
       },
       {
         "id": "udav",
-        "label": "Udav",
+        "label": "%udav%",
         "uiTheme": "vs",
         "path": "udav.json"
       },
       {
         "id": "vanilla-cream",
-        "label": "Vanilla Cream",
+        "label": "%vanilla-cream%",
         "uiTheme": "vs",
         "path": "vanilla-cream.json"
       }

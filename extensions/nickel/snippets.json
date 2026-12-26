@@ -6,12 +6,12 @@
       "\treturn ${4:x};",
       "}"
     ],
-    "description": "Function that returns a value"
+    "description": "%snippet.function-that-returns-a-value%"
   },
   "Function without a result": {
     "prefix": "funcv",
     "body": ["func ${1:name}($2) {", "\t$0", "}"],
-    "description": "Function without a result"
+    "description": "%snippet.function-without-a-result%"
   },
   "Generic function": {
     "prefix": "funcg",
@@ -20,22 +20,22 @@
       "\treturn ${3:items}[0];",
       "}"
     ],
-    "description": "Generic function"
+    "description": "%snippet.generic-function%"
   },
   "Lambda": {
     "prefix": "lambda",
     "body": ["(${1:int x}) => ${0:x}"],
-    "description": "Lambda expression"
+    "description": "%snippet.lambda-expression%"
   },
   "If": {
     "prefix": "if",
     "body": ["if (${1:condition}) {", "\t$0", "}"],
-    "description": "if statement"
+    "description": "%snippet.if-statement%"
   },
   "If else": {
     "prefix": "ifelse",
     "body": ["if (${1:condition}) {", "\t$2", "} else {", "\t$0", "}"],
-    "description": "if / else statement"
+    "description": "%snippet.if-else-statement%"
   },
   "If elif else": {
     "prefix": "ifelif",
@@ -48,12 +48,12 @@
       "\t$0",
       "}"
     ],
-    "description": "if / elif / else statement"
+    "description": "%snippet.if-elif-else-statement%"
   },
   "While": {
     "prefix": "while",
     "body": ["while (${1:condition}) {", "\t$0", "}"],
-    "description": "while loop"
+    "description": "%snippet.while-loop%"
   },
   "For": {
     "prefix": "for",
@@ -62,12 +62,12 @@
       "\t$0",
       "}"
     ],
-    "description": "Counting for loop"
+    "description": "%snippet.counting-for-loop%"
   },
   "For in": {
     "prefix": "forin",
     "body": ["for (var ${1:item} in ${2:items}) {", "\t$0", "}"],
-    "description": "Loop over the elements of an array or list"
+    "description": "%snippet.loop-over-the-elements-of-an-array-or-list%"
   },
   "Switch": {
     "prefix": "switch",
@@ -81,7 +81,7 @@
       "\t}",
       "}"
     ],
-    "description": "switch statement"
+    "description": "%snippet.switch-statement%"
   },
   "Switch expression": {
     "prefix": "switchv",
@@ -91,7 +91,7 @@
       "\tdefault: ${5:\"many\"}",
       "};"
     ],
-    "description": "switch that gives a value"
+    "description": "%snippet.switch-that-gives-a-value%"
   },
   "Try catch": {
     "prefix": "try",
@@ -102,7 +102,7 @@
       "\t$0",
       "}"
     ],
-    "description": "try / catch"
+    "description": "%snippet.try-catch%"
   },
   "Try catch finally": {
     "prefix": "tryf",
@@ -115,7 +115,7 @@
       "\t$0",
       "}"
     ],
-    "description": "try / catch / finally"
+    "description": "%snippet.try-catch-finally%"
   },
   "Class": {
     "prefix": "class",
@@ -128,17 +128,17 @@
       "\t}$0",
       "}"
     ],
-    "description": "Class with a constructor"
+    "description": "%snippet.class-with-a-constructor%"
   },
   "Subclass": {
     "prefix": "classext",
     "body": ["class ${1:Child} extends ${2:Parent} {", "\t$0", "}"],
-    "description": "Class that extends another one"
+    "description": "%snippet.class-that-extends-another-one%"
   },
   "Constructor": {
     "prefix": "constructor",
     "body": ["public constructor($1) {", "\t$0", "}"],
-    "description": "Constructor"
+    "description": "%snippet.constructor%"
   },
   "Method": {
     "prefix": "method",
@@ -147,12 +147,12 @@
       "\treturn ${4:0};",
       "}"
     ],
-    "description": "Public method"
+    "description": "%snippet.public-method%"
   },
   "Struct": {
     "prefix": "struct",
     "body": ["struct ${1:Point} {", "\tpublic ${2:int} ${3:x};$0", "}"],
-    "description": "Struct (value type)"
+    "description": "%snippet.struct-value-type%"
   },
   "Interface": {
     "prefix": "interface",
@@ -161,21 +161,21 @@
       "\tfunc ${2:area}() -> ${3:float};$0",
       "}"
     ],
-    "description": "Interface"
+    "description": "%snippet.interface%"
   },
   "Enum": {
     "prefix": "enum",
     "body":["enum ${1:Color} {","\t${2:Red}, ${3:Green}, ${4:Blue}","}"],
-    "description": "Enum"
+    "description": "%snippet.enum%"
   },
   "Import": {
     "prefix": "import",
     "body": ["import { ${2:sqrt} } from \"${1:std/math}\";"],
-    "description": "Import from a module"
+    "description": "%snippet.import-from-a-module%"
   },
   "Test": {
     "prefix": "test",
     "body": ["test \"${1:name}\" {", "\t${0:assertEqual(1, 1);}", "}"],
-    "description": "Test block (only in *.test.nl files)"
+    "description": "%snippet.test-block-only-in-test-nl-files%"
   }
 }

@@ -1,0 +1,23 @@
+{
+  "description": "Highlighting, snippets and language server for Udav",
+  "path": "Path to the `udav` executable. Empty means `udav` from `PATH`.",
+  "snippet.function": "Function",
+  "snippet.lambda-expression": "Lambda expression",
+  "snippet.if": "If",
+  "snippet.if-else": "If / else",
+  "snippet.if-elif-else": "If / elif / else",
+  "snippet.for-loop-over-a-collection": "For loop over a collection",
+  "snippet.for-loop-over-a-range": "For loop over a range",
+  "snippet.while-loop": "While loop",
+  "snippet.match-statement": "Match statement",
+  "snippet.try-except": "Try / except",
+  "snippet.try-except-finally": "Try / except / finally",
+  "snippet.with-statement": "With statement",
+  "snippet.class": "Class",
+  "snippet.class-with-a-parent": "Class with a parent",
+  "snippet.method": "Method",
+  "snippet.import-a-module": "Import a module",
+  "snippet.import-from-a-module": "Import from a module",
+  "snippet.run-only-when-started-directly": "Run only when started directly",
+  "snippet.test-block-for-test-udav-files": "Test block for *.test.udav files"
+}

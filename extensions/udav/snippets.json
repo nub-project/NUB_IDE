@@ -1,7 +1,7 @@
 {
   "Function": {
     "prefix": "функція",
-    "description": "Function",
+    "description": "%snippet.function%",
     "body": [
       "функція ${1:назва}(${2:параметр}):",
       "\t${0:пропусти}"
@@ -9,14 +9,14 @@
   },
   "Lambda expression": {
     "prefix": "лямбда",
-    "description": "Lambda expression",
+    "description": "%snippet.lambda-expression%",
     "body": [
       "лямбда ${1:х}: ${0:х}"
     ]
   },
   "If": {
     "prefix": "якщо",
-    "description": "If",
+    "description": "%snippet.if%",
     "body": [
       "якщо ${1:умова}:",
       "\t${0:пропусти}"
@@ -24,7 +24,7 @@
   },
   "If / else": {
     "prefix": "якщоінакше",
-    "description": "If / else",
+    "description": "%snippet.if-else%",
     "body": [
       "якщо ${1:умова}:",
       "\t${2:пропусти}",
@@ -34,7 +34,7 @@
   },
   "If / elif / else": {
     "prefix": "а_якщо",
-    "description": "If / elif / else",
+    "description": "%snippet.if-elif-else%",
     "body": [
       "якщо ${1:умова}:",
       "\t${2:пропусти}",
@@ -46,7 +46,7 @@
   },
   "For loop over a collection": {
     "prefix": "для",
-    "description": "For loop over a collection",
+    "description": "%snippet.for-loop-over-a-collection%",
     "body": [
       "для ${1:елемент} серед ${2:колекція}:",
       "\t${0:пропусти}"
@@ -54,7 +54,7 @@
   },
   "For loop over a range": {
     "prefix": "длядіапазон",
-    "description": "For loop over a range",
+    "description": "%snippet.for-loop-over-a-range%",
     "body": [
       "для ${1:і} серед діапазон(${2:10}):",
       "\t${0:пропусти}"
@@ -62,7 +62,7 @@
   },
   "While loop": {
     "prefix": "поки",
-    "description": "While loop",
+    "description": "%snippet.while-loop%",
     "body": [
       "поки ${1:умова}:",
       "\t${0:пропусти}"
@@ -70,7 +70,7 @@
   },
   "Match statement": {
     "prefix": "обери",
-    "description": "Match statement",
+    "description": "%snippet.match-statement%",
     "body": [
       "обери ${1:значення}:",
       "\tвипадок \"${2:зразок}\":",
@@ -81,7 +81,7 @@
   },
   "Try / except": {
     "prefix": "спробуй",
-    "description": "Try / except",
+    "description": "%snippet.try-except%",
     "body": [
       "спробуй:",
       "\t${1:пропусти}",
@@ -91,7 +91,7 @@
   },
   "Try / except / finally": {
     "prefix": "спробуйнаприкінці",
-    "description": "Try / except / finally",
+    "description": "%snippet.try-except-finally%",
     "body": [
       "спробуй:",
       "\t${1:пропусти}",
@@ -103,7 +103,7 @@
   },
   "With statement": {
     "prefix": "маючи",
-    "description": "With statement",
+    "description": "%snippet.with-statement%",
     "body": [
       "маючи open(\"${1:файл.txt}\", encoding=\"utf-8\") як ${2:файл}:",
       "\t${0:пропусти}"
@@ -111,7 +111,7 @@
   },
   "Class": {
     "prefix": "клас",
-    "description": "Class",
+    "description": "%snippet.class%",
     "body": [
       "клас ${1:Назва}:",
       "\tфункція __init__(своє, ${2:поле}):",
@@ -121,7 +121,7 @@
   },
   "Class with a parent": {
     "prefix": "класспадок",
-    "description": "Class with a parent",
+    "description": "%snippet.class-with-a-parent%",
     "body": [
       "клас ${1:Назва}(${2:Батько}):",
       "\tфункція __init__(своє, ${3:поле}):",
@@ -132,7 +132,7 @@
   },
   "Method": {
     "prefix": "метод",
-    "description": "Method",
+    "description": "%snippet.method%",
     "body": [
       "функція ${1:назва}(своє):",
       "\t${0:пропусти}"
@@ -140,21 +140,21 @@
   },
   "Import a module": {
     "prefix": "підключи",
-    "description": "Import a module",
+    "description": "%snippet.import-a-module%",
     "body": [
       "підключи ${0:модуль}"
     ]
   },
   "Import from a module": {
     "prefix": "із",
-    "description": "Import from a module",
+    "description": "%snippet.import-from-a-module%",
     "body": [
       "із ${1:модуль} підключи ${0:назва}"
     ]
   },
   "Run only when started directly": {
     "prefix": "головна",
-    "description": "Run only when started directly",
+    "description": "%snippet.run-only-when-started-directly%",
     "body": [
       "якщо __name__ == \"__main__\":",
       "\t${0:пропусти}"
@@ -162,7 +162,7 @@
   },
   "Test block for *.test.udav files": {
     "prefix": "тест",
-    "description": "Test block for *.test.udav files",
+    "description": "%snippet.test-block-for-test-udav-files%",
     "body": [
       "тест \"${1:назва}\":",
       "\tпереконайся ${0:правда}"

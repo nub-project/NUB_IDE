@@ -2,7 +2,7 @@
   "name": "nub-nickel",
   "version": "1.0.0",
   "displayName": "Nickel",
-  "description": "Highlighting, snippets and language server for Nickel",
+  "description": "%description%",
   "icon": "icon.png",
   "contributes": {
     "languages": [
@@ -40,7 +40,7 @@
         "nickel.path": {
           "type": "string",
           "default": "",
-          "description": "Path to the `nickel` executable. Empty means `nickel` from `PATH`."
+          "description": "%path%"
         }
       }
     },
