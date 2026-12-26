@@ -3,10 +3,14 @@
 mod commands;
 mod files;
 mod recent;
+mod servers;
+
+use tauri::{Manager, RunEvent};
 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(servers::Servers::default())
         .invoke_handler(tauri::generate_handler![
             commands::list_dir,
             commands::list_files,
@@ -25,7 +29,16 @@ fn main() {
             commands::remember_folder,
             commands::forget_folder,
             commands::settings_path,
+            commands::find_program,
+            commands::start_server,
+            commands::send_to_server,
+            commands::stop_server,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|app, event| {
+            if let RunEvent::Exit = event {
+                app.state::<servers::Servers>().stop_all();
+            }
+        });
 }
