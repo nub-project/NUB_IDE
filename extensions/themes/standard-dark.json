@@ -30,8 +30,8 @@
     "button.secondaryBackground": "#2f2f2f"
   },
   "tokenColors": [
-    { "scope": "comment", "settings": { "foreground": "#8a8a8a" } },
-    { "scope": "string", "settings": { "foreground": "#d3a06c" } },
+    { "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": "#8a8a8a" } },
+    { "scope": ["string", "punctuation.definition.string"], "settings": { "foreground": "#d3a06c" } },
     { "scope": ["constant.numeric", "constant.language"], "settings": { "foreground": "#b5c98a" } },
     { "scope": "constant.character.escape", "settings": { "foreground": "#e6d28a" } },
     { "scope": ["keyword", "storage"], "settings": { "foreground": "#3d9bd6" } },
