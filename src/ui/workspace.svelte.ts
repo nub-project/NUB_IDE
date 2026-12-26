@@ -2,6 +2,7 @@ import { tick } from "svelte";
 import {
   cleanWithin,
   close,
+  closeAll,
   confirmClose,
   createUntitled,
   findByPath,
@@ -318,6 +319,13 @@ export async function closeEditor(
   // While the other group still shows the document, nothing can be lost.
   if (!doc || holders(workspace.groups, tab).length > 1) closeTab(workspace.groups, group, tab);
   else if (await settle([doc])) discard(doc);
+  focusSoon();
+}
+
+export async function closeAllTabs(): Promise<void> {
+  if (await closeAll(workspace.documents, chooseForClose, saveDocument, discard)) {
+    removeTab(workspace.groups, "settings");
+  }
   focusSoon();
 }
 

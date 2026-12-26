@@ -97,3 +97,8 @@ document symbols.
 
 - A new string needs its key in `en.json` and in `extensions/ukrainian/uk.json`; a test compares them.
 - Udav snippet prefixes are Ukrainian words: typing Latin letters in a `.udav` file offers none.
+
+## Command palette
+
+- The last used command is history, kept in `localStorage`, not in `settings.json`. WebView2 writes it
+  with a delay: a `drive.mjs` run needs `wait:10000` at its end for a fresh value to survive the kill.

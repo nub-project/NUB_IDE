@@ -49,7 +49,7 @@
       {
         "id": "nickel",
         "label": "%nickel%",
-        "uiTheme": "vs",
+        "uiTheme": "vs-dark",
         "path": "nickel.json"
       },
       {

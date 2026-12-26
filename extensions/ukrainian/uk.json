@@ -45,6 +45,7 @@
   "command.closeTab": "Закрити вкладку",
   "command.splitEditor": "Розділити редактор",
   "command.moveToOtherGroup": "Перемістити вкладку в іншу групу",
+  "command.closeAllTabs": "Закрити всі вкладки",
   "tabs.label": "Відкриті файли",
   "tab.untitled": "Без назви-{number}",
   "tab.close": "Закрити {name}",

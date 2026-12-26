@@ -3,6 +3,7 @@
   import { show as showTab, type Group, type Tab } from "../core/groups";
   import { baseName, parentPath } from "../core/explorer";
   import { t } from "../core/i18n";
+  import ContextMenu from "./ContextMenu.svelte";
   import Icon from "./Icon.svelte";
   import {
     closeEditor,
@@ -77,6 +78,20 @@
     workspace.dropGroup = undefined;
   }
 
+  let menu = $state<{ x: number; y: number; tab: HTMLElement }>();
+
+  function openMenu(event: MouseEvent & { currentTarget: HTMLElement }) {
+    event.preventDefault();
+    const tab = event.currentTarget.querySelector<HTMLElement>("[role=tab]")!;
+    menu = { x: event.clientX, y: event.clientY, tab };
+  }
+
+  function closeMenu() {
+    // Before the chosen command runs, so that a dialog it opens hands the focus back here.
+    menu?.tab.focus();
+    menu = undefined;
+  }
+
   // Two files of one name are told apart by their folders.
   function folderHint(doc: Document): string | undefined {
     const name = documentName(doc);
@@ -122,6 +137,7 @@
       onmousedown={(event) => event.button === 1 && event.preventDefault()}
       onauxclick={(event) => event.button === 1 && tab.close()}
       onpointerdown={(event) => begin(event, tab.key)}
+      oncontextmenu={openMenu}
     >
       <button
         type="button"
@@ -150,6 +166,14 @@
     </div>
   {/each}
 </div>
+{#if menu}
+  <ContextMenu
+    x={menu.x}
+    y={menu.y}
+    items={[{ command: "editor.closeAllTabs" }]}
+    onclose={closeMenu}
+  />
+{/if}
 
 <style>
   .tabs {

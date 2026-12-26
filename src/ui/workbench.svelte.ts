@@ -4,6 +4,7 @@ import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
 import { showPicker } from "./picker.svelte";
 import {
+  closeAllTabs,
   closeEditor,
   deleteSelected,
   moveTab,
@@ -73,6 +74,7 @@ export const commands = createCommandRegistry([
   { id: "editor.closeTab", title: "command.closeTab", run: () => void closeEditor() },
   { id: "editor.split", title: "command.splitEditor", run: splitEditor },
   { id: "editor.moveToOtherGroup", title: "command.moveToOtherGroup", run: () => moveTab() },
+  { id: "editor.closeAllTabs", title: "command.closeAllTabs", run: () => void closeAllTabs() },
   { id: "explorer.newFile", title: "command.newFile", run: () => createInExplorer(false) },
   { id: "explorer.newFolder", title: "command.newFolder", run: () => createInExplorer(true) },
   { id: "explorer.rename", title: "command.rename", run: renameInExplorer },

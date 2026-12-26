@@ -45,6 +45,7 @@
   "command.closeTab": "Close Tab",
   "command.splitEditor": "Split Editor",
   "command.moveToOtherGroup": "Move Tab to Other Group",
+  "command.closeAllTabs": "Close All Tabs",
   "tabs.label": "Open files",
   "tab.untitled": "Untitled-{number}",
   "tab.close": "Close {name}",

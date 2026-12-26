@@ -1,6 +1,7 @@
 <script lang="ts">
   import { joinPath } from "../core/explorer";
   import { t } from "../core/i18n";
+  import { putFirst } from "../core/palette";
   import { themeField, valueOf } from "../core/settings";
   import { backend, describeError } from "./backend";
   import { picker } from "./picker.svelte";
@@ -13,14 +14,22 @@
   // These two open the picker itself.
   const hidden = new Set(["workbench.showCommands", "workbench.quickOpen"]);
 
+  // History rather than a setting, so settings.json is not rewritten on every command.
+  const lastKey = "palette.lastCommand";
+  const lastCommand = localStorage.getItem(lastKey) ?? undefined;
+
   const commandItems = $derived(
     commands
       .list()
       .filter(({ id }) => !hidden.has(id))
       .map(({ id, title }) => ({
+        id,
         text: t(title),
         hint: shortcutLabel(id),
-        run: () => commands.execute(id),
+        run: () => {
+          localStorage.setItem(lastKey, id);
+          commands.execute(id);
+        },
       })),
   );
 
@@ -66,7 +75,9 @@
       return { placeholder: t("quickPick.themes"), items: themeItems, current };
     }
     if (picker.mode !== "files") {
-      return { placeholder: t("quickPick.commands"), items: commandItems };
+      // Only without a query: ties in the ranking are settled by this order.
+      const items = picker.query.trim() ? commandItems : putFirst(commandItems, lastCommand);
+      return { placeholder: t("quickPick.commands"), items };
     }
     const placeholder = t("quickPick.files");
     if (root === undefined) return { placeholder, items: [], empty: t("quickPick.noFolder") };
