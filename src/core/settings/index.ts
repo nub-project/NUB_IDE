@@ -1,6 +1,7 @@
 import { applyEdits, modify, parse, type ParseError } from "jsonc-parser";
 import type { Contributions } from "../extensions";
 import { isObject } from "../highlight/json";
+import { fallbackLocale } from "../i18n/packs";
 
 export type Value = string | number | boolean;
 
@@ -34,6 +35,19 @@ export function themeField(themes: { id: string; label: string }[]) {
   } satisfies Field;
 }
 
+/** English and every locale a language pack offers, named as the pack names it. */
+export function languageField(packs: { locale: string; name: string }[]) {
+  const labels = new Map([[fallbackLocale, "English"]]);
+  for (const { locale, name } of packs) if (!labels.has(locale)) labels.set(locale, name);
+  return {
+    key: "workbench.language",
+    type: "string",
+    default: fallbackLocale,
+    options: [...labels.keys()],
+    labels: Object.fromEntries(labels),
+  } satisfies Field;
+}
+
 export interface Section {
   title: string;
   fields: Field[];
@@ -56,7 +70,11 @@ export function valueOf(field: Field, stored: Record<string, unknown>): Value {
 
 /** One section per extension; a key that is already taken is left out. */
 export function extensionSections(configurations: Contributions["configuration"]): Section[] {
-  const taken = new Set<string>([themeField([]).key, ...editorFields.map((field) => field.key)]);
+  const taken = new Set<string>([
+    themeField([]).key,
+    languageField([]).key,
+    ...editorFields.map((field) => field.key),
+  ]);
   return (configurations ?? []).flatMap(({ title, properties, extension }) => {
     const fields: Field[] = [];
     for (const [key, property] of Object.entries(properties)) {

@@ -6,7 +6,7 @@ import {
 import { createOnigurumaEngine } from "@shikijs/engine-oniguruma";
 import { baseName } from "../explorer";
 import type { Contributions, Extension } from "../extensions";
-import { fail } from "../extensions/manifest";
+import { fail, localize } from "../extensions/manifest";
 import { languageConfiguration } from "./configuration";
 import { isObject, parseObject } from "./json";
 import { mergeLanguages, type Language } from "./languages";
@@ -41,14 +41,11 @@ export interface LoadedTheme {
   theme: Theme;
 }
 
-/** Loads what the extensions contribute to the editor; a broken file is reported and skipped. */
-export async function loadHighlighting(
-  files: { readFile(path: string): Promise<string> },
-  contributions: Contributions,
-): Promise<Highlighting> {
-  const problems: FileProblem[] = [];
+type Files = { readFile(path: string): Promise<string> };
 
-  async function use<T>(
+/** Reads a contributed file; a broken one goes to `problems` and gives nothing. */
+function reader(files: Files, problems: FileProblem[]) {
+  return async function use<T>(
     { extension }: { extension: Extension },
     path: string,
     read: (json: Record<string, unknown>) => T | Promise<T>,
@@ -60,7 +57,33 @@ export async function loadHighlighting(
       problems.push({ extension: baseName(extension.folder), file, error });
       return undefined;
     }
+  };
+}
+
+/** By language. Their `%key%` strings follow the locale the extensions were loaded in. */
+export async function loadSnippets(
+  files: Files,
+  contributed: Contributions["snippets"],
+  problems: FileProblem[] = [],
+): Promise<Map<string, Snippet[]>> {
+  const use = reader(files, problems);
+  const found = new Map<string, Snippet[]>();
+  for (const item of contributed) {
+    const read = await use(item, item.path, (json) =>
+      snippets(localize(json, item.extension.messages) as Record<string, unknown>),
+    );
+    found.set(item.language, [...(found.get(item.language) ?? []), ...(read ?? [])]);
   }
+  return found;
+}
+
+/** Loads what the extensions contribute to the editor; a broken file is reported and skipped. */
+export async function loadHighlighting(
+  files: Files,
+  contributions: Contributions,
+): Promise<Highlighting> {
+  const problems: FileProblem[] = [];
+  const use = reader(files, problems);
 
   const configurations = new Map<string, Record<string, unknown>>();
   for (const language of contributions.languages) {
@@ -69,14 +92,7 @@ export async function loadHighlighting(
     if (found) configurations.set(language.id, found);
   }
 
-  const bySnippetLanguage = new Map<string, Snippet[]>();
-  for (const item of contributions.snippets) {
-    const found = (await use(item, item.path, snippets)) ?? [];
-    bySnippetLanguage.set(item.language, [
-      ...(bySnippetLanguage.get(item.language) ?? []),
-      ...found,
-    ]);
-  }
+  const bySnippetLanguage = await loadSnippets(files, contributions.snippets, problems);
 
   const themes: LoadedTheme[] = [];
   for (const item of contributions.themes) {
