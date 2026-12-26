@@ -55,3 +55,9 @@ document symbols.
   the script does not print. Native file dialogs can be answered by window messages to the app's
   `#32770` window.
 - The folder picker may only navigate into the typed path on the first OK; post it a second time.
+
+## Extensions
+
+- Built-in extensions are Tauri resources, read from `extensions/` next to the executable (in
+  `target/release` or `target/debug` for local runs), so the portable zip must carry that folder.
+  Files removed from `extensions/` stay in `target/` until it is cleaned.
