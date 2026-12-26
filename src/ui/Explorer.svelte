@@ -5,7 +5,7 @@
   import Icon from "./Icon.svelte";
   import NameInput from "./NameInput.svelte";
   import { commands } from "./workbench.svelte";
-  import { activate, focusTree, pressInTree, treeId, workspace } from "./workspace.svelte";
+  import { activate, pressInTree, treeId, workspace } from "./workspace.svelte";
 
   type Line = { row: Row | undefined; depth: number; isDir: boolean };
 
@@ -64,7 +64,8 @@
 
   function closeMenu() {
     menu = undefined;
-    focusTree();
+    // Not deferred: the chosen command may focus its own input right after this.
+    document.getElementById(treeId)?.focus();
   }
 
   function keydown(event: KeyboardEvent) {

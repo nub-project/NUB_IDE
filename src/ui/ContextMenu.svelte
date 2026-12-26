@@ -54,7 +54,14 @@
     onclose();
   }}
 ></div>
-<div class="menu" role="menu" tabindex="-1" {@attach place} onkeydown={keydown}>
+<div
+  class="menu"
+  role="menu"
+  tabindex="-1"
+  {@attach place}
+  onkeydown={keydown}
+  oncontextmenu={(event) => event.preventDefault()}
+>
   {#each items as { command, key } (command)}
     <button type="button" role="menuitem" onclick={() => run(command)}>
       <span>{t(commands.get(command).title)}</span>

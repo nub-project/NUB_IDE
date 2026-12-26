@@ -88,11 +88,13 @@ export async function start(): Promise<void> {
   await attempt(async () => {
     workspace.recent = await backend.recentFolders();
   });
+  const failure = workspace.notice;
   await attempt(async () => {
     const target = await backend.launchTarget();
     if (target?.isDir) await openFolder(target.path);
     else if (target) await openFile(target.path);
   });
+  workspace.notice ??= failure;
 }
 
 export async function activate(entry: explorer.Entry): Promise<void> {

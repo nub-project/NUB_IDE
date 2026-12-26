@@ -14,7 +14,7 @@
 - [x] feat: add the workbench layout and interface strings
   - Do: activity bar (Explorer, Search, Extensions), resizable and hideable side bar, editor area, resizable bottom panel, status bar; a command registry that menus, buttons and shortcuts all use; shortcuts matched by `KeyboardEvent.code`; `t()` with an English catalogue; theme variables with one temporary dark palette; Fixel and Cascadia Code bundled. Load `design-registry` and `impeccable`: conventional IDE layout, its own visual identity, not a VS Code copy. Record the look in the registry row "NUB IDE".
   - Done when: the empty workbench looks finished, panels resize and toggle with `Ctrl+B` and `` Ctrl+` `` on both English and Ukrainian layouts.
-- [ ] feat: open a folder and manage files in the explorer
+- [x] feat: open a folder and manage files in the explorer
   - Do: Rust commands for listing, reading, writing, creating, renaming, moving to trash, all returning errors; open-folder dialog and recent folders; lazy tree with context menu and keyboard navigation; errors shown to the user; a file or folder path given as a launch argument is opened (native dialogs cannot be driven by `tools/drive.mjs`); delete and unsaved-changes prompts are in-app modals.
   - Done when: a real folder can be browsed and files created, renamed and deleted; Rust tests cover the file commands including failures.
 - [ ] feat: edit files in Monaco with tabs and safe saving
