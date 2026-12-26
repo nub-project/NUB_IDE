@@ -21,7 +21,9 @@ ones are loaded the same way as yours. It runs on Windows and Linux.
 - Tabs, two editor groups, several cursors, folding, command palette and quick open.
 - Search and replace in a file or across the whole folder, with regular expressions.
 - Syntax highlighting and snippets, plus diagnostics, hover and more through language servers.
-- Built-in terminal and a button that runs the current file.
+  JSON and Markdown are highlighted out of the box.
+- Pictures open in a tab.
+- Built-in terminal with a choice of shell, and a button that runs the current file.
 - Fifteen themes and an interface in English and Ukrainian.
 - Protection from lost work: unsaved changes are confirmed, external changes are picked up, and
   autosave can be turned on.
