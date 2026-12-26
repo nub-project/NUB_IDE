@@ -1,7 +1,8 @@
 # Manifest reference
 
 `extension.json` is strict JSON. The files it points to (configurations, grammars, snippets, themes,
-translations) may have comments and trailing commas.
+`localizations` files) may have comments and trailing commas. `l10n/<locale>.json` files are strict
+JSON too, and a broken one stops the whole extension from loading.
 
 **Unknown fields are ignored without a warning.** If something has no effect, check its spelling
 against this page. VS Code fields that are not listed here, such as `markdownDescription`, `when` or
@@ -99,7 +100,8 @@ earlier extension has is left out.
 
 ### `commands` and `keybindings`
 
-Only for an extension with `main`.
+`commands` need `main`. A keybinding names one of the extension's own commands or a command of the
+editor.
 
 A command is `command` (its id), `title` and optionally `category`. A keybinding is `command` and
 `key`, written as `ctrl+shift+u`. A shortcut needs Ctrl or Alt, unless it is an F-key. Chords
@@ -120,7 +122,7 @@ taken over.
 ### `runners`
 
 `language` and `command` are required; `args` and `pathSetting` are optional and work as above.
-`${file}` in an argument is replaced by the path of the file.
+`${file}` in an argument is replaced by the path of the file. The first runner of a language wins.
 
 ### `localizations`
 
