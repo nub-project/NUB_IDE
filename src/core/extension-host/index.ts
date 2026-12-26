@@ -311,7 +311,8 @@ export function contributedCommands(
     commands.push({ id: command, title: category ? `${category}: ${title}` : title });
   }
   const keybindings = contributions.keybindings.flatMap(({ command, key, extension }) => {
-    if (!isCore(command) && owners.get(command) !== extension) return [];
+    // By folder: reactive state wraps one extension in a different proxy in each list.
+    if (!isCore(command) && owners.get(command)?.folder !== extension.folder) return [];
     const parsed = parseKey(key);
     if (parsed) return [{ command, ...parsed }];
     problems.push(t("extension.badKey", { name: nameOf(extension), key }));

@@ -278,7 +278,7 @@ describe("contributed commands", () => {
       {
         commands: [command("x", a), command("x", b), command("file.save", b)],
         keybindings: [
-          { command: "x", key: "ctrl+alt+x", extension: a },
+          { command: "x", key: "ctrl+alt+x", extension: { ...a } },
           { command: "x", key: "ctrl+alt+y", extension: b },
           { command: "file.save", key: "ctrl+k ctrl+s", extension: b },
         ],
