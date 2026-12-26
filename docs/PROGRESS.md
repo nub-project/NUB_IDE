@@ -27,3 +27,11 @@ document symbols.
   nonce or hash to `style-src`, which disables `'unsafe-inline'` and with it injected editor styles.
 - `eval` through `tools/drive.mjs` may bypass the CSP; to probe the CSP, run the code inside a
   `setTimeout` callback in the page.
+
+## Workbench
+
+- `tools/drive.mjs` `key:` only produces US-layout events. For the Ukrainian layout, `eval` a
+  `dispatchEvent(new KeyboardEvent('keydown', {key: 'и', code: 'KeyB', ctrlKey: true, bubbles: true,
+  cancelable: true}))`.
+- The window is pinned to a dark native title bar and background in `tauri.conf.json`; themes must
+  switch the title bar at runtime once light ones exist.
