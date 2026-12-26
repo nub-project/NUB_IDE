@@ -33,10 +33,9 @@ document symbols.
 - `tools/drive.mjs` `key:` only produces US-layout events. For the Ukrainian layout, `eval` a
   `dispatchEvent(new KeyboardEvent('keydown', {key: 'и', code: 'KeyB', ctrlKey: true, bubbles: true,
   cancelable: true}))`.
-- The window is pinned to a dark native title bar and background in `tauri.conf.json`; themes must
-  switch the title bar at runtime once light ones exist.
-- VS Code themes usually make `activityBar.foreground` light and leave `activityBar.activeBackground`
-  out: the theme task needs an accent fallback for the active-view hexagon and a readable icon on it.
+- The error notice is painted under Monaco's minimap and overview ruler, which hide its right end
+  while a file is open.
+- The bottom panel is open at startup, so `` Ctrl+` `` in a `drive.mjs` run closes it.
 
 ## Files
 
@@ -66,21 +65,15 @@ document symbols.
 
 ## Highlighting and themes
 
-- Only the first readable theme is loaded. `shikiToMonaco` defines just the themes the highlighter
-  holds when it is called and patches `monaco.editor.setTheme`, so the theme picker has to load every
-  theme before that call, under names of letters, digits and hyphens.
-- Language icons are chosen once at load by the theme type; the theme picker has to load them again
-  when the type changes (the built-in icons are the same for both, so it does not show).
 - A theme's `include` and a `tokenColors` path to a `.tmTheme` file are not supported.
-- To try the theme of a test extension, put it in `target/<profile>/extensions/` under a folder name
-  that sorts before `themes`; a user extension's theme never comes first.
+- The terminal has no code yet, but every built-in theme already defines `terminal.background`,
+  `terminal.foreground` and the 16 `terminal.ansi*` colours.
 
 ## Settings
 
-- The tab offers only the core fields that already do something. The theme, interface language and
-  autosave tasks each add their own field. `Field.options` holds bare values, so theme and language
-  need display labels added, and their value passed on at startup: `loadExtensions` still gets the
-  locale `"en"`.
+- The tab offers only the core fields that already do something; the interface language and autosave
+  tasks each add their own. A field shows `labels` for its options (see `themeField`).
+  `loadExtensions` still gets the locale `"en"`.
 - Features save choices with `writeSetting` in `src/ui/settings.svelte.ts`; a new one must not
   assume the file is writable, since a damaged one rejects.
 - An open `settings.json` tab goes stale when the settings tab writes the file; the watching task
