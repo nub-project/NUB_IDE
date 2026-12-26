@@ -142,11 +142,7 @@ fn preview(line: &str, start: usize, end: usize) -> (String, String, String) {
         _ => before.to_string(),
     };
     let clip = |text: &str| text.chars().take(100).collect();
-    (
-        before,
-        clip(&line[start..end]),
-        clip(&line[end..]),
-    )
+    (before, clip(&line[start..end]), clip(&line[end..]))
 }
 
 /// Adds at most `room` matches of `text` and tells whether there were more.
@@ -373,7 +369,10 @@ mod tests {
         let line = "  one two three four needle";
         let start = line.find("needle").unwrap();
         let (before, found, _) = super::preview(line, start, line.len());
-        assert_eq!((before.as_str(), found.as_str()), ("…three four ", "needle"));
+        assert_eq!(
+            (before.as_str(), found.as_str()),
+            ("…three four ", "needle")
+        );
         let (before, ..) = super::preview("  короткий needle", 19, 25);
         assert_eq!(before, "короткий ");
     }
