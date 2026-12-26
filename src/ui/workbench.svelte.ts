@@ -5,6 +5,7 @@ import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
 import { showPicker } from "./picker.svelte";
 import { focusSearch } from "./search.svelte";
+import { runFile, runnerOf } from "./run.svelte";
 import {
   closeTerminal,
   focusTerminal,
@@ -13,6 +14,7 @@ import {
   terminals,
 } from "./terminals.svelte";
 import {
+  activeDocument,
   closeAllTabs,
   closeEditor,
   deleteSelected,
@@ -109,6 +111,12 @@ export const commands = createCommandRegistry([
   { id: "file.open", title: "command.openFile", run: () => void pickAndOpenFile() },
   { id: "file.save", title: "command.save", run: () => void saveActive() },
   { id: "file.saveAs", title: "command.saveAs", run: () => void saveActive(true) },
+  {
+    id: "file.run",
+    title: "command.runFile",
+    run: () => void runFile(activeDocument()),
+    when: () => !!runnerOf(activeDocument()),
+  },
   { id: "editor.closeTab", title: "command.closeTab", run: () => void closeEditor() },
   { id: "editor.split", title: "command.splitEditor", run: splitEditor },
   { id: "editor.moveToOtherGroup", title: "command.moveToOtherGroup", run: () => moveTab() },

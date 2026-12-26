@@ -2,6 +2,8 @@
   import { baseName } from "../core/explorer";
   import { t } from "../core/i18n";
   import CodeEditor from "./CodeEditor.svelte";
+  import Icon from "./Icon.svelte";
+  import { runFile, runnerOf } from "./run.svelte";
   import SettingsView from "./SettingsView.svelte";
   import Tabs from "./Tabs.svelte";
   import { commands, shortcutLabel } from "./workbench.svelte";
@@ -23,6 +25,7 @@
   ];
 
   const active = $derived(documentById(group.active));
+  const runnable = $derived(!!runnerOf(active));
   const label = $derived(
     number === undefined ? t("editor.label") : t("editor.group", { number: String(number) }),
   );
@@ -37,7 +40,20 @@
   onpointerdown={() => (workspace.groups.focused = group.id)}
 >
   {#if group.active !== undefined}
-    <Tabs {group} />
+    <div class="bar">
+      <Tabs {group} />
+      {#if runnable}
+        <button
+          type="button"
+          class="run"
+          aria-label={t("command.runFile")}
+          title={t("command.runFile")}
+          onclick={() => runFile(active)}
+        >
+          <Icon name="play" size={14} />
+        </button>
+      {/if}
+    </div>
   {/if}
   {#if active}
     <CodeEditor id={active.id} group={group.id} {label} />
@@ -97,6 +113,29 @@
 
   .group + :global(.group) {
     border-left: 1px solid var(--panel-border);
+  }
+
+  .bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    background: var(--sideBar-background);
+  }
+
+  .bar > :global(.tabs) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .run {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 26px;
+    margin: 0 6px;
+    padding: 0;
+    color: var(--foreground);
   }
 
   /* Over the editor, which would otherwise paint above the outline. */

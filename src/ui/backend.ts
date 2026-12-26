@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Entry, FileSystem } from "../core/explorer";
 import { t, type MessageKey } from "../core/i18n";
 import type { ServerEvent, ServerHost } from "../core/lsp";
+import type { Program } from "../core/runners";
 import type { Changes } from "../core/watching";
 import type { Found, OpenFile, Query, Replaced, ReplaceIO } from "../core/search";
 
@@ -31,6 +32,7 @@ export const backend = {
     invoke<void>("set_watched", { folder, others }),
   startTerminal: async (
     folder: string | null,
+    run: Program | undefined,
     size: { cols: number; rows: number },
     on: (event: ArrayBuffer | number) => void,
   ) => {
@@ -38,6 +40,7 @@ export const backend = {
     events.onmessage = on;
     const [id, name] = await invoke<[number, string]>("start_terminal", {
       folder,
+      run: run && { path: run.path, args: run.args },
       ...size,
       events,
     });

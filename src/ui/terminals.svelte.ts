@@ -3,6 +3,7 @@ import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { tick } from "svelte";
 import { t } from "../core/i18n";
+import type { Program } from "../core/runners";
 import { add, isClipboardChord, remove, terminalColors, type Sessions } from "../core/terminals";
 import { backend, describeError } from "./backend";
 import { focusSoon, tell, workspace } from "./workspace.svelte";
@@ -16,6 +17,15 @@ interface View {
   /** The id of the running program, once it has started and until it ends. */
   id?: number | undefined;
   typed: string;
+  /** Absent for a shell. */
+  run?: Run | undefined;
+  ended?: boolean;
+}
+
+export interface Run extends Program {
+  file: string;
+  cwd: string;
+  name: string;
 }
 
 const views = new Map<number, View>();
@@ -48,7 +58,11 @@ export function focusTerminal(): void {
 // Asked before anything is removed: what leaves the page has already lost the focus.
 export const panelHasFocus = () => !!document.activeElement?.closest("[data-panel]");
 
-export function newTerminal(): void {
+export function newTerminal(run?: Run): void {
+  // The output of an earlier run of the file has been read, or is about to be replaced.
+  for (const [key, view] of views) {
+    if (run && view.ended && view.run?.file === run.file) closeTerminal(key);
+  }
   const element = document.createElement("div");
   element.className = "screen";
   const term = new Terminal({
@@ -61,7 +75,7 @@ export function newTerminal(): void {
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
-  const view: View = { term, fit, element, typed: "" };
+  const view: View = { term, fit, element, typed: "", run };
   term.attachCustomKeyEventHandler((event) => !isClipboardChord(event, term.hasSelection()));
   // What is typed before the program has started must reach it.
   term.onData((data) => {
@@ -71,7 +85,9 @@ export function newTerminal(): void {
   term.onResize(({ cols, rows }) => {
     if (view.id !== undefined) void backend.resizeTerminal(view.id, cols, rows);
   });
-  views.set(add(terminals), view);
+  const key = add(terminals);
+  views.set(key, view);
+  if (run) terminals.list.find((session) => session.key === key)!.name = run.name;
   focusTerminal();
 }
 
@@ -93,20 +109,23 @@ async function start(key: number, view: View): Promise<void> {
   let ended = false;
   try {
     const { id, name } = await backend.startTerminal(
-      workspace.tree?.root ?? null,
+      view.run?.cwd ?? workspace.tree?.root ?? null,
+      view.run,
       { cols: term.cols, rows: term.rows },
       (event) => {
         if (views.get(key) !== view) return;
         if (typeof event !== "number") return term.write(new Uint8Array(event));
         ended = true;
         view.id = undefined;
-        if (event === 0) return closeTerminal(key);
+        view.ended = true;
+        // What a run has printed stays to be read.
+        if (event === 0 && !view.run) return closeTerminal(key);
         term.write(`\r\n${t("terminal.exited", { code: String(event) })}\r\n`);
       },
     );
     // It may have been closed while the program was starting.
     if (views.get(key) !== view) return void backend.closeTerminal(id);
-    terminals.list.find((session) => session.key === key)!.name = name;
+    if (!view.run) terminals.list.find((session) => session.key === key)!.name = name;
     if (ended) return;
     view.id = id;
     if (view.typed) void backend.writeTerminal(id, view.typed);

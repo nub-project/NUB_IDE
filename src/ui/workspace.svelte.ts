@@ -257,7 +257,7 @@ export function queued<T>(action: () => Promise<T>): Promise<T> {
   return next;
 }
 
-const saveDocument = (doc: Document, pickPath = false) => queued(() => write(doc, pickPath));
+export const saveDocument = (doc: Document, pickPath = false) => queued(() => write(doc, pickPath));
 
 /** Whether the file holds something that the editor has never seen. */
 async function changedOutside(doc: Document): Promise<boolean> {
