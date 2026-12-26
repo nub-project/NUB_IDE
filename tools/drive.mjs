@@ -13,6 +13,7 @@
 // Actions, executed in order (default: one screenshot):
 //   click:<selector>        Playwright selector, e.g. click:text=Explorer
 //   rightclick:<selector>
+//   drag:<selector>=<dx>,<dy>  drags the element with the mouse by that many pixels
 //   key:<chord>             e.g. key:Control+Shift+P
 //   type:<text>
 //   wait:<selector|ms>      wait:500 or wait:.tab
@@ -102,6 +103,20 @@ async function run(page, action) {
       return page.click(value);
     case "rightclick":
       return page.click(value, { button: "right" });
+    case "drag": {
+      const at = value.lastIndexOf("=");
+      const [dx, dy] = value
+        .slice(at + 1)
+        .split(",")
+        .map(Number);
+      const box = await page.locator(value.slice(0, at)).boundingBox();
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx, y + dy, { steps: 5 });
+      return page.mouse.up();
+    }
     case "key":
       return page.keyboard.press(value);
     case "type":
