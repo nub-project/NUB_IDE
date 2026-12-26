@@ -18,3 +18,12 @@ Grammars, snippets, language configurations and icons are copied into `extension
 `../Nickel_VS_Code`, `../Udav_VS_Code`, `../Basil_VS_Code` (MIT, same author). Their `extension.js` shows how the server is found and
 version-checked. All three servers use full-document sync; none offers completion, Nickel offers no
 document symbols.
+
+## Toolchain
+
+- TypeScript stays on 6: `svelte-check` 4.8 supports TypeScript 7 only experimentally and needs an
+  extra content mapper.
+- `dangerousDisableAssetCspModification: ["style-src"]` is deliberate: otherwise Tauri may add a
+  nonce or hash to `style-src`, which disables `'unsafe-inline'` and with it injected editor styles.
+- `eval` through `tools/drive.mjs` may bypass the CSP; to probe the CSP, run the code inside a
+  `setTimeout` callback in the page.

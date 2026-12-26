@@ -2,7 +2,7 @@
 
 ## chore: project skeleton
 
-- [ ] chore: replace the old app with a Tauri 2, Svelte and TypeScript skeleton
+- [x] chore: replace the old app with a Tauri 2, Svelte and TypeScript skeleton
   - Do: remove the old app completely (git history keeps it). New skeleton per docs/SPEC.md and the layout in AGENTS.md: Vite, Svelte 5, TS strict, vitest, svelte-check, prettier, a `npm run check` script that runs everything including cargo fmt, clippy and test. Own identifier, a real CSP (Monaco workers and wasm must work), app icon from `../assets/icon` (`tauri icon`), keep the Cascadia Code and Fixel files that the new app needs (`public/fonts/` of the old one), MIT LICENSE (NikitaBerezhnyj, 2026), `.gitignore`.
   - Do: `tools/drive.mjs`, a small script that starts the built or dev app with `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=<port>`, connects with `playwright-core` over CDP, takes screenshots, sends keys and clicks, and closes only what it started. Document usage in its header.
   - Do: vitest must fail when no test file matches (no `passWithNoTests`); later task checks rely on it.
