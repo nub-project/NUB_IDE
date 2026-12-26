@@ -89,7 +89,7 @@ function complete(type: ThemeType, own: Record<string, string>): Record<string, 
   set("button.foreground", readableOn(button, "#ffffff"));
   set("button.secondaryBackground", tint(0.16));
   set("inputValidation.errorBackground", mix(editor, colors.errorForeground!, 0.25));
-  set("scrollbarSlider.background", text.slice(0, 7) + "33");
+  set("scrollbarSlider.background", text.slice(0, 7) + "24");
 
   set("editorCursor.foreground", accent);
   set("editor.selectionBackground", colors["selection.background"]);

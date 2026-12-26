@@ -1,6 +1,5 @@
 <script lang="ts">
   import "./base.css";
-  import "./theme.css";
   import { isDirty } from "../core/documents";
   import { t } from "../core/i18n";
   import { keybindings, matchKeybinding } from "../core/keybindings";

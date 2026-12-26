@@ -17,10 +17,19 @@ import {
 } from "../core/documents";
 import * as explorer from "../core/explorer";
 import type { Registry } from "../core/extensions";
+import type { Language } from "../core/highlight";
 import { t } from "../core/i18n";
 import { backend, describeError, isNotFound } from "./backend";
-import { content, createModel, disposeModel, focusEditor, version } from "./editor";
-import { describeProblem, loadInstalledExtensions } from "./extensions";
+import {
+  content,
+  createModel,
+  disposeModel,
+  focusEditor,
+  setHighlighting,
+  version,
+} from "./editor";
+import { loadInstalledExtensions } from "./extensions";
+import { applyTheme } from "./theme";
 
 export interface Choice {
   id: string;
@@ -44,6 +53,7 @@ export const workspace = $state({
   documents: { list: [], active: undefined, lastId: 0 } as Documents,
   recent: [] as string[],
   extensions: undefined as Registry | undefined,
+  languages: [] as Language[],
   question: undefined as Question | undefined,
   notice: undefined as string | undefined,
 });
@@ -249,10 +259,15 @@ export async function start(): Promise<void> {
 async function loadRegistry(): Promise<void> {
   // `attempt` clears the notice, which must not lose what went wrong before.
   const earlier = workspace.notice;
+  let problems: string[] = [];
   await attempt(async () => {
-    workspace.extensions = await loadInstalledExtensions();
+    const loaded = await loadInstalledExtensions();
+    problems = loaded.problems;
+    workspace.extensions = loaded.registry;
+    applyTheme(loaded.highlighting.theme);
+    setHighlighting(loaded.highlighting);
+    workspace.languages = loaded.highlighting.languages;
   });
-  const problems = workspace.extensions?.problems.map(describeProblem) ?? [];
   const notices = new Set([earlier, workspace.notice, ...problems].filter(Boolean));
   workspace.notice = [...notices].join("\n") || undefined;
 }

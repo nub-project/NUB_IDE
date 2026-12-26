@@ -1,0 +1,8 @@
+{
+  "name": "nub-themes",
+  "version": "1.0.0",
+  "displayName": "NUB Themes",
+  "contributes": {
+    "themes": [{ "label": "Standard Dark", "uiTheme": "vs-dark", "path": "standard-dark.json" }]
+  }
+}

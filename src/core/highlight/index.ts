@@ -49,7 +49,7 @@ export async function loadHighlighting(
     path: string,
     read: (json: Record<string, unknown>) => T | Promise<T>,
   ): Promise<T | undefined> {
-    const file = path.slice(extension.folder.length + 1) || baseName(path);
+    const file = baseName(path);
     try {
       return await read(parseObject(await files.readFile(path), file));
     } catch (error) {
