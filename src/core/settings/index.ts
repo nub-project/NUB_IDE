@@ -24,6 +24,15 @@ export const editorFields = [
   { key: "editor.minimap", type: "boolean", default: true },
 ] as const satisfies Field[];
 
+/** In seconds; zero turns autosave off. */
+export const autoSaveField = {
+  key: "files.autoSaveInterval",
+  type: "integer",
+  default: 0,
+  min: 0,
+  max: 3600,
+} as const satisfies Field;
+
 /** The first theme is the default one. */
 export function themeField(themes: { id: string; label: string }[]) {
   return {
@@ -73,6 +82,7 @@ export function extensionSections(configurations: Contributions["configuration"]
   const taken = new Set<string>([
     themeField([]).key,
     languageField([]).key,
+    autoSaveField.key,
     ...editorFields.map((field) => field.key),
   ]);
   return (configurations ?? []).flatMap(({ title, properties, extension }) => {

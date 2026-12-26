@@ -102,3 +102,8 @@ document symbols.
 
 - The last used command is history, kept in `localStorage`, not in `settings.json`. WebView2 writes it
   with a delay: a `drive.mjs` run needs `wait:10000` at its end for a fresh value to survive the kill.
+
+## Session
+
+- A `drive.mjs` run restores and then overwrites the real
+  `%APPDATA%/io.github.nikitaberezhnyj.nubide/session.json`: move it away first and put it back.

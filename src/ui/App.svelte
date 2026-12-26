@@ -5,7 +5,7 @@
   import { keybindings, matchKeybinding } from "../core/keybindings";
   import { clamp, panelRange, sideBarRange } from "../core/layout";
   import { onMount } from "svelte";
-  import { editorFields, valueOf } from "../core/settings";
+  import { autoSaveField, editorFields, valueOf } from "../core/settings";
   import { setEditorOptions } from "./editor";
   import { session } from "./session.svelte";
   import { settings } from "./settings.svelte";
@@ -20,7 +20,14 @@
   import { picker } from "./picker.svelte";
   import StatusBar from "./StatusBar.svelte";
   import { commands, layout } from "./workbench.svelte";
-  import { start, syncLanguage, syncServers, syncTheme, workspace } from "./workspace.svelte";
+  import {
+    autoSave,
+    start,
+    syncLanguage,
+    syncServers,
+    syncTheme,
+    workspace,
+  } from "./workspace.svelte";
 
   const [fontSize, tabSize, wordWrap, minimap] = editorFields;
 
@@ -39,6 +46,14 @@
   $effect(syncServers);
   $effect(syncTheme);
   $effect(() => void syncLanguage());
+
+  // Derived, so that changing another setting does not start the wait over.
+  const autoSaveSeconds = $derived(valueOf(autoSaveField, settings.stored) as number);
+  $effect(() => {
+    if (!autoSaveSeconds) return;
+    const timer = setInterval(() => void autoSave(), autoSaveSeconds * 1000);
+    return () => clearInterval(timer);
+  });
 
   let windowWidth = $state(window.innerWidth);
   let windowHeight = $state(window.innerHeight);

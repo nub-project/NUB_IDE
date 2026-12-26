@@ -114,6 +114,8 @@
   "setting.editor.tabSize": "Ширина табуляції",
   "setting.editor.wordWrap": "Переносити довгі рядки",
   "setting.editor.minimap": "Показувати мінікарту",
+  "setting.files.autoSaveInterval": "Інтервал автозбереження, секунди",
+  "setting.files.autoSaveInterval.about": "Зберігає змінені файли, які вже мають назву. 0 вимикає автозбереження.",
   "monaco.cut": "Вирізати",
   "monaco.copy": "Копіювати",
   "monaco.paste": "Вставити",

@@ -112,6 +112,8 @@
   "setting.editor.tabSize": "Tab size",
   "setting.editor.wordWrap": "Wrap long lines",
   "setting.editor.minimap": "Show minimap",
+  "setting.files.autoSaveInterval": "Autosave interval, seconds",
+  "setting.files.autoSaveInterval.about": "Saves changed files that already have a name. 0 turns autosave off.",
   "monaco.cut": "Cut",
   "monaco.copy": "Copy",
   "monaco.paste": "Paste",

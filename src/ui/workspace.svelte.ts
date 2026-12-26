@@ -314,7 +314,35 @@ async function chooseForClose(doc: Document): Promise<CloseChoice> {
   return answer === "save" || answer === "discard" ? answer : "cancel";
 }
 
-const settle = (docs: Document[]) => confirmClose(docs, chooseForClose, saveDocument);
+// Autosave must not write what the user is being asked about, or has just chosen to discard.
+let settling = 0;
+
+async function settle(docs: Document[]): Promise<boolean> {
+  settling++;
+  try {
+    return await confirmClose(docs, chooseForClose, saveDocument);
+  } finally {
+    settling--;
+  }
+}
+
+// The text that could not be saved, so that its error is not repeated on every tick.
+const unsaveable = new WeakMap<Document, number>();
+
+export async function autoSave(): Promise<void> {
+  const failures: string[] = [];
+  for (const doc of [...workspace.documents.list]) {
+    if (settling || workspace.question) break;
+    // Without a path there would be a dialog.
+    if (doc.path === undefined || !isDirty(doc) || unsaveable.get(doc) === doc.version) continue;
+    const { version } = doc;
+    if (await saveDocument(doc)) continue;
+    unsaveable.set(doc, version);
+    if (workspace.notice) failures.push(workspace.notice);
+  }
+  // Saving the next file clears the notice of the one before it.
+  if (failures.length) workspace.notice = failures.join("\n");
+}
 
 export async function closeEditor(
   tab = activeTab(workspace.groups),
@@ -414,7 +442,11 @@ export async function start(session: SessionHooks): Promise<void> {
       // Before the questions, each of which activates the tab it asks about.
       const groups = $state.snapshot(workspace.groups);
       const closing = await settle([...workspace.documents.list]);
-      if (closing) await session.close(groups);
+      if (closing) {
+        // Never taken back: the window is going away, discarded changes and all.
+        settling++;
+        await session.close(groups);
+      }
       return closing;
     });
   });
