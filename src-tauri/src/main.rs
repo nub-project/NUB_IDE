@@ -5,6 +5,7 @@ mod files;
 mod recent;
 mod search;
 mod servers;
+mod watch;
 
 use tauri::{Manager, RunEvent};
 
@@ -12,9 +13,12 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(servers::Servers::default())
+        .manage(commands::Watch::default())
         .invoke_handler(tauri::generate_handler![
             commands::list_dir,
             commands::list_files,
+            commands::start_watching,
+            commands::set_watched,
             commands::search_folder,
             commands::replace_in_folder,
             commands::read_file,

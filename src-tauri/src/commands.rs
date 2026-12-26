@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
 use serde::Serialize;
@@ -10,6 +11,7 @@ use crate::files::{self, Entry, FileError, Listing, Result};
 use crate::recent;
 use crate::search::{self, Found, OpenFile, Query, Replaced, SearchError};
 use crate::servers::{self, Event, Servers};
+use crate::watch::{self, Changes, Watching};
 
 // `async` keeps disk access and the blocking dialog off the UI thread.
 
@@ -43,6 +45,37 @@ pub fn replace_in_folder(
     write: bool,
 ) -> std::result::Result<Replaced, SearchError> {
     search::replace(&root, &query, &replacement, &open, write)
+}
+
+#[derive(Default)]
+pub struct Watch(Mutex<Option<Watching>>);
+
+#[tauri::command(async)]
+pub fn start_watching(
+    state: State<'_, Watch>,
+    changes: Channel<Changes>,
+) -> std::result::Result<(), String> {
+    let watching = watch::start(move |found| {
+        // It fails only when the window has gone.
+        let _ = changes.send(found);
+    })
+    .map_err(|error| error.to_string())?;
+    *state.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(watching);
+    Ok(())
+}
+
+#[tauri::command(async)]
+pub fn set_watched(
+    state: State<'_, Watch>,
+    folder: Option<PathBuf>,
+    others: Vec<PathBuf>,
+) -> std::result::Result<(), String> {
+    match &mut *state.0.lock().unwrap_or_else(PoisonError::into_inner) {
+        Some(watching) => watching
+            .set(folder.as_deref(), &others)
+            .map_err(|error| error.to_string()),
+        None => Ok(()),
+    }
 }
 
 #[tauri::command(async)]
