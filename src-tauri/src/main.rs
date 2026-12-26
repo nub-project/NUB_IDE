@@ -24,6 +24,7 @@ fn main() {
             commands::recent_folders,
             commands::remember_folder,
             commands::forget_folder,
+            commands::settings_path,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -27,6 +27,7 @@ export const backend = {
     getCurrentWindow().onCloseRequested(async (event) => {
       if (!(await confirm())) event.preventDefault();
     }),
+  settingsPath: () => invoke<string>("settings_path"),
   launchTarget: () => invoke<Entry | null>("launch_target"),
   recentFolders: () => invoke<string[]>("recent_folders"),
   rememberFolder: (path: string) => invoke<string[]>("remember_folder", { path }),

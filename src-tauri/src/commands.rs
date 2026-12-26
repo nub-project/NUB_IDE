@@ -94,12 +94,26 @@ pub fn launch_target() -> Result<Option<Entry>> {
     files::entry(&path).map(Some)
 }
 
-fn recent_store(app: &AppHandle) -> Result<PathBuf> {
+fn data_file(app: &AppHandle, name: &str) -> Result<PathBuf> {
     let dir = app
         .path()
         .app_data_dir()
-        .map_err(|error| FileError::other(Path::new("recent.json"), error))?;
-    Ok(dir.join("recent.json"))
+        .map_err(|error| FileError::other(Path::new(name), error))?;
+    Ok(dir.join(name))
+}
+
+fn recent_store(app: &AppHandle) -> Result<PathBuf> {
+    data_file(app, "recent.json")
+}
+
+/// The folder of the file exists afterwards, so that the file can be written.
+#[tauri::command(async)]
+pub fn settings_path(app: AppHandle) -> Result<PathBuf> {
+    let path = data_file(&app, "settings.json")?;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|error| FileError::io(dir, error))?;
+    }
+    Ok(path)
 }
 
 #[tauri::command(async)]
