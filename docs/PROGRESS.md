@@ -89,8 +89,6 @@ document symbols.
   start the app yourself and close it with `taskkill /PID <pid>` without `/F`.
 - The Udav server answers symbols and definition only once the file has parsed, and has no hover on a
   name after a dot: an empty answer there is not a client fault.
-- Ctrl+hover over a definition in a file that is not open logs `Model not found` and draws no link
-  underline (Monaco has no model to preview); Ctrl+click and F12 still open it.
 - Completion is covered only by tests: none of the three servers offers it.
 
 ## Interface languages

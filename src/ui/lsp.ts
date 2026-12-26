@@ -81,6 +81,20 @@ export function createEditorServers(workbench: Workbench) {
     return parsed;
   }
 
+  // Monaco draws the link under the pointer, and the list of several definitions, only for
+  // targets it has a model of.
+  async function preview(uri: monaco.Uri): Promise<void> {
+    const source = elsewhere.get(uri.toString());
+    const path = source === undefined ? undefined : fromFileUri(source);
+    if (path === undefined) return;
+    // Without a model only the preview is missing: opening the file reports what is wrong.
+    const text = await backend.readFile(path).catch(() => undefined);
+    if (text === undefined) return;
+    const model = monaco.editor.getModel(uri);
+    if (!model) monaco.editor.createModel(text, undefined, uri);
+    else if (model.getValue() !== text) model.setValue(text);
+  }
+
   function ready(language: string, capabilities: Capabilities): () => void {
     const providers: monaco.IDisposable[] = [];
     if (capabilities.hoverProvider) {
@@ -97,10 +111,12 @@ export function createEditorServers(workbench: Workbench) {
         monaco.languages.registerDefinitionProvider(language, {
           async provideDefinition(model, position) {
             const found = await at<Location[]>(model, "textDocument/definition", position);
-            return toLocations(found ?? null).map(({ uri, range }) => ({
+            const locations = toLocations(found ?? null).map(({ uri, range }) => ({
               uri: modelUri(uri),
               range,
             }));
+            await Promise.all(locations.map(({ uri }) => preview(uri)));
+            return locations;
           },
         }),
       );
