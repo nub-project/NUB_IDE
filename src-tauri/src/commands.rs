@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use tauri::{AppHandle, Manager};
-use tauri_plugin_dialog::DialogExt;
+use tauri::{AppHandle, Manager, WebviewWindow, Wry};
+use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
 use crate::files::{self, Entry, FileError, Result};
 use crate::recent;
@@ -44,9 +44,33 @@ pub fn move_to_trash(path: PathBuf) -> Result<()> {
 }
 
 #[tauri::command(async)]
-pub fn pick_folder(app: AppHandle) -> Option<String> {
-    let folder = app.dialog().file().blocking_pick_folder()?;
+pub fn pick_folder(window: WebviewWindow) -> Option<String> {
+    let folder = dialog(&window).blocking_pick_folder()?;
     Some(folder.to_string())
+}
+
+#[tauri::command(async)]
+pub fn pick_file(window: WebviewWindow) -> Option<String> {
+    let file = dialog(&window).blocking_pick_file()?;
+    Some(file.to_string())
+}
+
+#[tauri::command(async)]
+pub fn pick_save_path(
+    window: WebviewWindow,
+    folder: Option<PathBuf>,
+    name: String,
+) -> Option<String> {
+    let mut builder = dialog(&window).set_file_name(name);
+    if let Some(folder) = folder {
+        builder = builder.set_directory(folder);
+    }
+    Some(builder.blocking_save_file()?.to_string())
+}
+
+// A parented dialog keeps the window from being edited or closed underneath it.
+fn dialog(window: &WebviewWindow) -> FileDialogBuilder<Wry> {
+    window.dialog().file().set_parent(window)
 }
 
 #[tauri::command(async)]

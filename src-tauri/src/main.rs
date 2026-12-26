@@ -16,6 +16,8 @@ fn main() {
             commands::rename,
             commands::move_to_trash,
             commands::pick_folder,
+            commands::pick_file,
+            commands::pick_save_path,
             commands::launch_target,
             commands::recent_folders,
             commands::remember_folder,
