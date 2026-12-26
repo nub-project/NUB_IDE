@@ -1,20 +1,29 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { languageFor } from "../core/highlight";
-  import { t } from "../core/i18n";
-  import { mountEditor, setLanguage, showModel } from "./editor";
+  import { mountEditor, setEditorLabel, setLanguage, showModel } from "./editor";
   import { workspace } from "./workspace.svelte";
 
-  let { id }: { id: number } = $props();
+  let { id, group, label }: { id: number; group: number; label: string } = $props();
 
   const path = $derived(workspace.documents.list.find((document) => document.id === id)?.path);
 
-  $effect(() => showModel(id));
+  $effect(() => showModel(group, id));
+  $effect(() => setEditorLabel(group, label));
   // Follows "Save As", renames and extensions that load after the file.
   $effect(() => setLanguage(id, languageFor(path, workspace.languages)));
 </script>
 
 <div class="frame">
-  <div {@attach (element) => mountEditor(element, t("editor.label"))}></div>
+  <!-- Untracked: a new label must not build the editor again. -->
+  <div
+    {@attach (element) =>
+      mountEditor(
+        element,
+        group,
+        untrack(() => label),
+      )}
+  ></div>
 </div>
 
 <style>

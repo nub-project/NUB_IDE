@@ -20,6 +20,7 @@ export const keybindings: Keybinding[] = [
   { command: "file.save", code: "KeyS", ctrl: true },
   { command: "file.saveAs", code: "KeyS", ctrl: true, shift: true },
   { command: "editor.closeTab", code: "KeyW", ctrl: true },
+  { command: "editor.split", code: "Backslash", ctrl: true },
   { command: "workbench.openSettings", code: "Comma", ctrl: true },
 ];
 

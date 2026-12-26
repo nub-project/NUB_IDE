@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { activeDocument } from "../core/documents";
   import { baseName } from "../core/explorer";
   import { languageFor } from "../core/highlight";
   import { t } from "../core/i18n";
   import IconButton from "./IconButton.svelte";
   import { layout } from "./workbench.svelte";
-  import { workspace } from "./workspace.svelte";
+  import { activeDocument, workspace } from "./workspace.svelte";
 
-  const document = $derived(activeDocument(workspace.documents));
+  const document = $derived(activeDocument());
   const language = $derived.by(() => {
     const id = languageFor(document?.path, workspace.languages);
     return workspace.languages.find((known) => known.id === id)?.name;

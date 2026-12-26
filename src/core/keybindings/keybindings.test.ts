@@ -17,6 +17,7 @@ describe("keybindings", () => {
     ["workbench.showCommands", "KeyP", ["P", "З"], true],
     ["workbench.searchFolder", "KeyF", ["F", "А"], true],
     ["editor.closeTab", "KeyW", ["w", "ц"], false],
+    ["editor.split", "Backslash", ["\\", "ґ"], false],
     ["workbench.togglePanel", "Backquote", ["`", "'", "ґ"], false],
     ["workbench.toggleSideBar", "KeyB", ["b", "и"], false],
   ])("runs %s with %s on both layouts", (command, code, keys, shiftKey) => {
@@ -42,6 +43,7 @@ describe("keybindings", () => {
       "Ctrl+S",
       "Ctrl+Shift+S",
       "Ctrl+W",
+      "Ctrl+\\",
       "Ctrl+,",
     ]);
   });

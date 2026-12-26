@@ -1,6 +1,5 @@
 import { tick } from "svelte";
 import {
-  activeDocument,
   cleanWithin,
   close,
   confirmClose,
@@ -16,6 +15,18 @@ import {
   type Documents,
 } from "../core/documents";
 import * as explorer from "../core/explorer";
+import {
+  activeTab,
+  closeTab,
+  createGroups,
+  holders,
+  moveToOther,
+  removeTab,
+  reveal as revealTab,
+  show,
+  split,
+  type Tab,
+} from "../core/groups";
 import type { Registry } from "../core/extensions";
 import { languageFor, loadSnippets, type Language, type LoadedTheme } from "../core/highlight";
 import { t } from "../core/i18n";
@@ -23,6 +34,7 @@ import { languageField, themeField, valueOf, type Value } from "../core/settings
 import { alreadyExists, backend, describeError, isNotFound } from "./backend";
 import {
   content,
+  copyViewState,
   createModel,
   disposeModel,
   focusEditor,
@@ -61,9 +73,10 @@ export type Draft = { dir: string; isDir: boolean } | { dir: string; path: strin
 export const workspace = $state({
   tree: undefined as explorer.Tree | undefined,
   draft: undefined as Draft | undefined,
-  documents: { list: [], active: undefined, lastId: 0 } as Documents,
-  // A tab without a document, shown while no document is active.
-  settingsOpen: false,
+  documents: { list: [], lastId: 0 } as Documents,
+  groups: createGroups(),
+  // The group a dragged tab would move to.
+  dropGroup: undefined as number | undefined,
   recent: [] as string[],
   extensions: undefined as Registry | undefined,
   languages: [] as Language[],
@@ -72,6 +85,12 @@ export const workspace = $state({
   question: undefined as Question | undefined,
   notice: undefined as string | undefined,
 });
+
+export function documentById(id: Tab | undefined): Document | undefined {
+  return workspace.documents.list.find((doc) => doc.id === id);
+}
+
+export const activeDocument = () => documentById(activeTab(workspace.groups));
 
 export const treeId = "explorer-tree";
 
@@ -120,7 +139,7 @@ const servers = createEditorServers({
   },
   openPath(path, target) {
     void openFile(path, true).then(() => {
-      const doc = activeDocument(workspace.documents);
+      const doc = activeDocument();
       // The file may not have opened, which leaves another one on screen.
       if (doc?.path !== undefined && samePath(doc.path, path)) return revealSoon(doc.id, target);
     });
@@ -130,7 +149,7 @@ const servers = createEditorServers({
 // The editor shows the document only after the next update of the page.
 async function revealSoon(id: number, target: Target | undefined): Promise<void> {
   await tick();
-  if (target) reveal(id, target);
+  if (target) reveal(workspace.groups.focused, id, target);
 }
 
 /** Tells the language servers what is open; it is safe to call at any time. */
@@ -161,20 +180,35 @@ function track(doc: Document, text: string): void {
 }
 
 function focusSoon(): void {
-  void tick().then(focusEditor);
+  void tick().then(() => focusEditor(workspace.groups.focused));
 }
 
-export function showDocument(id: number): void {
-  workspace.documents.active = id;
+export function showDocument(id: number, group?: number): void {
+  show(workspace.groups, id, group);
   focusSoon();
 }
 
-export const settingsShown = () =>
-  workspace.settingsOpen && workspace.documents.active === undefined;
+export function splitEditor(): void {
+  const tab = activeTab(workspace.groups);
+  const from = workspace.groups.focused;
+  // Twice the settings would be two forms over one file, so `split` leaves them alone.
+  if (typeof tab !== "number") return;
+  const had = holders(workspace.groups, tab).length > 1;
+  split(workspace.groups);
+  if (!had) copyViewState(tab, from, workspace.groups.focused);
+  focusSoon();
+}
+
+export function moveTab(tab = activeTab(workspace.groups), from = workspace.groups.focused): void {
+  if (tab === undefined) return;
+  const had = holders(workspace.groups, tab).length > 1;
+  moveToOther(workspace.groups, from, tab);
+  if (!had && typeof tab === "number") copyViewState(tab, from, workspace.groups.focused);
+  focusSoon();
+}
 
 export async function openSettings(): Promise<void> {
-  workspace.settingsOpen = true;
-  workspace.documents.active = undefined;
+  revealTab(workspace.groups, "settings");
   // The file may have been edited outside the editor.
   await loadSettings();
 }
@@ -191,12 +225,6 @@ export async function openSettingsFile(): Promise<void> {
   });
 }
 
-export function closeSettings(): void {
-  workspace.settingsOpen = false;
-  workspace.documents.active ??= workspace.documents.list.at(-1)?.id;
-  focusSoon();
-}
-
 export function saveSetting(key: string, value: Value): Promise<boolean> {
   return attempt(async () => {
     await writeSetting(key, value);
@@ -204,8 +232,9 @@ export function saveSetting(key: string, value: Value): Promise<boolean> {
 }
 
 export function newUntitled(): void {
-  track(createUntitled(workspace.documents), "");
-  focusSoon();
+  const doc = createUntitled(workspace.documents);
+  track(doc, "");
+  showDocument(doc.id);
 }
 
 let writing: Promise<unknown> = Promise.resolve();
@@ -254,17 +283,18 @@ async function write(doc: Document, pickPath: boolean): Promise<boolean> {
 }
 
 export async function saveActive(pickPath = false): Promise<void> {
-  const doc = activeDocument(workspace.documents);
+  const doc = activeDocument();
   if (doc) await saveDocument(doc, pickPath);
 }
 
 function discard(doc: Document): void {
   disposeModel(doc.id);
+  removeTab(workspace.groups, doc.id);
   close(workspace.documents, doc.id);
 }
 
 async function chooseForClose(doc: Document): Promise<CloseChoice> {
-  workspace.documents.active = doc.id;
+  revealTab(workspace.groups, doc.id);
   const answer = await ask({
     title: t("save.title", { name: documentName(doc) }),
     message: t("save.message"),
@@ -279,12 +309,15 @@ async function chooseForClose(doc: Document): Promise<CloseChoice> {
 
 const settle = (docs: Document[]) => confirmClose(docs, chooseForClose, saveDocument);
 
-export async function closeDocument(doc = activeDocument(workspace.documents)): Promise<void> {
-  if (!doc) {
-    if (settingsShown()) closeSettings();
-    return;
-  }
-  if (await settle([doc])) discard(doc);
+export async function closeEditor(
+  tab = activeTab(workspace.groups),
+  group = workspace.groups.focused,
+): Promise<void> {
+  if (tab === undefined) return;
+  const doc = documentById(tab);
+  // While the other group still shows the document, nothing can be lost.
+  if (!doc || holders(workspace.groups, tab).length > 1) closeTab(workspace.groups, group, tab);
+  else if (await settle([doc])) discard(doc);
   focusSoon();
 }
 
@@ -325,8 +358,9 @@ export async function pickFolder(): Promise<void> {
 export async function openFile(path: string, focus = false): Promise<void> {
   await attempt(async () => {
     const { document: doc, opened } = await open(workspace.documents, backend, path);
+    if (opened) track(doc, opened.text);
+    show(workspace.groups, doc.id);
     if (opened) {
-      track(doc, opened.text);
       if (opened.mixed) {
         const eol = doc.eol === "\r\n" ? "CRLF" : doc.eol === "\r" ? "CR" : "LF";
         workspace.notice = t("file.mixedEndings", { name: documentName(doc), eol });

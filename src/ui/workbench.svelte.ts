@@ -4,13 +4,15 @@ import { formatKeybinding, keybindings } from "../core/keybindings";
 import { initialLayout, selectView, type Layout } from "../core/layout";
 import { showPicker } from "./picker.svelte";
 import {
-  closeDocument,
+  closeEditor,
   deleteSelected,
+  moveTab,
   newUntitled,
   openSettings,
   pickAndOpenFile,
   pickFolder,
   saveActive,
+  splitEditor,
   startCreating,
   startRenaming,
 } from "./workspace.svelte";
@@ -68,7 +70,9 @@ export const commands = createCommandRegistry([
   { id: "file.open", title: "command.openFile", run: () => void pickAndOpenFile() },
   { id: "file.save", title: "command.save", run: () => void saveActive() },
   { id: "file.saveAs", title: "command.saveAs", run: () => void saveActive(true) },
-  { id: "editor.closeTab", title: "command.closeTab", run: () => void closeDocument() },
+  { id: "editor.closeTab", title: "command.closeTab", run: () => void closeEditor() },
+  { id: "editor.split", title: "command.splitEditor", run: splitEditor },
+  { id: "editor.moveToOtherGroup", title: "command.moveToOtherGroup", run: () => moveTab() },
   { id: "explorer.newFile", title: "command.newFile", run: () => createInExplorer(false) },
   { id: "explorer.newFolder", title: "command.newFolder", run: () => createInExplorer(true) },
   { id: "explorer.rename", title: "command.rename", run: renameInExplorer },
