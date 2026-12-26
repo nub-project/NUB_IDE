@@ -127,8 +127,12 @@ pub fn list_files(root: &Path, limit: usize) -> Result<Listing> {
 }
 
 /// Returns the text exactly as stored, including a BOM and CRLF line endings.
+pub fn read_bytes(path: &Path) -> Result<Vec<u8>> {
+    fs::read(path).map_err(|error| FileError::io(path, error))
+}
+
 pub fn read_file(path: &Path) -> Result<String> {
-    let bytes = fs::read(path).map_err(|error| FileError::io(path, error))?;
+    let bytes = read_bytes(path)?;
     if bytes.contains(&0) {
         return Err(FileError::new(ErrorKind::Binary, path, "binary file"));
     }

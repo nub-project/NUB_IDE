@@ -29,6 +29,11 @@ pub fn read_file(path: PathBuf) -> Result<String> {
 }
 
 #[tauri::command(async)]
+pub fn read_bytes(path: PathBuf) -> Result<tauri::ipc::Response> {
+    files::read_bytes(&path).map(tauri::ipc::Response::new)
+}
+
+#[tauri::command(async)]
 pub fn write_file(path: PathBuf, contents: String) -> Result<()> {
     files::write_file(&path, &contents)
 }

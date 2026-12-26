@@ -10,6 +10,7 @@ export const backend = {
   listFiles: (path: string) =>
     invoke<{ files: string[]; truncated: boolean }>("list_files", { path }),
   readFile: (path: string) => invoke<string>("read_file", { path }),
+  readBytes: (path: string) => invoke<ArrayBuffer>("read_bytes", { path }),
   resolveInside: (folder: string, relative: string) =>
     invoke<string>("resolve_inside", { folder, relative }),
   // Built-in ones first: of two extensions with one name the first wins.

@@ -5,6 +5,13 @@ export interface Language {
   name: string;
   extensions: string[];
   filenames: string[];
+  icon?: Icon;
+}
+
+/** Paths of the pictures for light and dark themes. */
+interface Icon {
+  light: string;
+  dark: string;
 }
 
 // As in the manifest.
@@ -13,6 +20,7 @@ interface Contribution {
   aliases?: string[];
   extensions?: string[];
   filenames?: string[];
+  icon?: Icon;
 }
 
 export const plainText = "plaintext";
@@ -20,11 +28,12 @@ export const plainText = "plaintext";
 /** Several extensions may contribute to one language. */
 export function mergeLanguages(contributed: Contribution[]): Language[] {
   const merged = new Map<string, Language>();
-  for (const { id, aliases, extensions = [], filenames = [] } of contributed) {
+  for (const { id, aliases, extensions = [], filenames = [], icon } of contributed) {
     const known = merged.get(id) ?? { id, name: id, extensions: [], filenames: [] };
     if (known.name === id) known.name = aliases?.[0] ?? id;
     known.extensions.push(...extensions);
     known.filenames.push(...filenames);
+    known.icon ??= icon;
     merged.set(id, known);
   }
   return [...merged.values()];

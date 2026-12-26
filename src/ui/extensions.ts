@@ -19,6 +19,8 @@ const reason = (error: unknown) =>
 export async function loadInstalledExtensions(): Promise<{
   registry: Registry;
   highlighting: Highlighting;
+  /** A picture for every language that has one, by its id. */
+  icons: Map<string, string>;
   problems: string[];
 }> {
   const registry = await loadExtensions(files, await backend.extensionRoots(), "en");
@@ -31,5 +33,22 @@ export async function loadInstalledExtensions(): Promise<{
       t("extension.brokenFile", { name: extension, file, reason: reason(error) }),
     ),
   ];
-  return { registry, highlighting, problems };
+  const icons = await loadIcons(highlighting);
+  return { registry, highlighting, icons, problems };
+}
+
+async function loadIcons({ languages, theme }: Highlighting): Promise<Map<string, string>> {
+  const icons = new Map<string, string>();
+  await Promise.all(
+    languages.map(async ({ id, icon }) => {
+      const path = icon?.[theme.type];
+      if (path === undefined) return;
+      // An image element reads SVG only when the type says so.
+      const type = path.toLowerCase().endsWith(".svg") ? "image/svg+xml" : "";
+      // An icon that cannot be read leaves the file with the general one.
+      const bytes = await backend.readBytes(path).catch(() => undefined);
+      if (bytes) icons.set(id, URL.createObjectURL(new Blob([bytes], { type })));
+    }),
+  );
+  return icons;
 }

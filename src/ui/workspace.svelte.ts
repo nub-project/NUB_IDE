@@ -63,6 +63,7 @@ export const workspace = $state({
   recent: [] as string[],
   extensions: undefined as Registry | undefined,
   languages: [] as Language[],
+  icons: new Map<string, string>(),
   question: undefined as Question | undefined,
   notice: undefined as string | undefined,
 });
@@ -367,6 +368,7 @@ async function loadRegistry(): Promise<void> {
     applyTheme(loaded.highlighting.theme);
     setHighlighting(loaded.highlighting);
     workspace.languages = loaded.highlighting.languages;
+    workspace.icons = loaded.icons;
   });
   const notices = new Set([earlier, workspace.notice, ...problems].filter(Boolean));
   workspace.notice = [...notices].join("\n") || undefined;

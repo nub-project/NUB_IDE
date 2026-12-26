@@ -15,6 +15,7 @@ fn main() {
             commands::list_dir,
             commands::list_files,
             commands::read_file,
+            commands::read_bytes,
             commands::write_file,
             commands::resolve_inside,
             commands::create_file,
