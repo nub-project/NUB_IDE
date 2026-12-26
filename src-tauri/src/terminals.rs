@@ -60,6 +60,18 @@ fn killer(child: &dyn Child) -> Box<dyn FnOnce() + Send> {
     Box::new(move || drop(killer.kill()))
 }
 
+// A launcher may have started the editor with Ctrl+C ignored, which every child inherits: the key
+// would then never interrupt anything in a terminal.
+#[cfg(windows)]
+fn heed_ctrl_c() {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn SetConsoleCtrlHandler(handler: *const std::ffi::c_void, add: i32) -> i32;
+    }
+    // Safety: a null handler only clears the "ignore Ctrl+C" attribute of this process.
+    unsafe { SetConsoleCtrlHandler(std::ptr::null(), 0) };
+}
+
 #[derive(Default)]
 pub struct Terminals {
     running: Arc<Mutex<HashMap<u32, Running>>>,
@@ -89,6 +101,8 @@ impl Terminals {
         emit: impl Fn(Event) + Send + Sync + 'static,
     ) -> io::Result<u32> {
         command.cwd(cwd);
+        #[cfg(windows)]
+        heed_ctrl_c();
         let pair = native_pty_system()
             .openpty(size(cols, rows))
             .map_err(io::Error::other)?;
@@ -228,7 +242,9 @@ mod tests {
         }
 
         fn wait_for(&mut self, text: &str) {
+            let end = std::time::Instant::now() + WAIT;
             while !self.seen.contains(text) {
+                assert!(std::time::Instant::now() < end, "{}", self.seen);
                 assert!(matches!(self.next(), Event::Output(_)), "{}", self.seen);
             }
         }
@@ -254,6 +270,20 @@ mod tests {
         session.terminals.resize(session.id, 100, 20);
         session.send("exit 3");
         assert_eq!(session.exit_code(), 3);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn interrupts_a_program() {
+        let mut session = Session::start();
+        session.send("ping -t 127.0.0.1");
+        session.wait_for("TTL=");
+        session.seen.clear();
+        session.terminals.write(session.id, "\u{3}".to_string());
+        // The shell drops what is typed before its prompt is back.
+        session.wait_for("PS ");
+        session.send("'after' + 'ping'");
+        session.wait_for("afterping");
     }
 
     #[test]
