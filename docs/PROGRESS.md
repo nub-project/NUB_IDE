@@ -54,5 +54,4 @@ document symbols.
   `taskkill /PID <pid>` without `/F`. Monaco reports a broken worker only as a console warning, which
   the script does not print. Native file dialogs can be answered by window messages to the app's
   `#32770` window.
-- The unsaved-changes prompt on switching folders is reachable only through the native folder dialog
-  and was not tried in the app.
+- The folder picker may only navigate into the typed path on the first OK; post it a second time.

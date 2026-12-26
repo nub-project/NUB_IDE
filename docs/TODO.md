@@ -17,7 +17,7 @@
 - [x] feat: open a folder and manage files in the explorer
   - Do: Rust commands for listing, reading, writing, creating, renaming, moving to trash, all returning errors; open-folder dialog and recent folders; lazy tree with context menu and keyboard navigation; errors shown to the user; a file or folder path given as a launch argument is opened (native dialogs cannot be driven by `tools/drive.mjs`); delete and unsaved-changes prompts are in-app modals.
   - Done when: a real folder can be browsed and files created, renamed and deleted; Rust tests cover the file commands including failures.
-- [ ] feat: edit files in Monaco with tabs and safe saving
+- [x] feat: edit files in Monaco with tabs and safe saving
   - Do: a document model in `src/core/documents` (dirty state, encoding, line endings, BOM) with tests; tabs; open, save, save as, new untitled file; refuse binary and non-UTF-8 files with a message; prompt before closing a dirty tab, folder or window; a failed save keeps the tab dirty and says why.
   - Do: verify the editor, its workers and wasm in the BUILT app too, not only in dev: the production CSP differs.
   - Done when: several files can be edited in parallel and saved without changing line endings.
