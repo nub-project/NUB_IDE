@@ -93,7 +93,7 @@
 - [x] feat: add a real terminal
   - Do: `portable-pty` and `xterm.js` in the bottom panel, several terminals, resize, theme colours, processes killed on close.
   - Done when: an interactive program works in it, including Cyrillic input and output.
-- [ ] feat: run the current file and list problems
+- [x] feat: run the current file and list problems
   - Do: run button and command only when a runner exists for the language; save first; spawn the program directly in a PTY with `${file}` as an argument; Problems tab with all diagnostics, click jumps to the place.
   - Done when: a `.udav` file with a space in its name runs from the button; the button is absent for a plain text file.
   - Check: `npx vitest run src/core/runners && npm run check`

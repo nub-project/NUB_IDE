@@ -53,6 +53,7 @@ import {
 import { brokenFile, files, loadInstalledExtensions, type Icons } from "./extensions";
 import { startLanguage, useLanguage } from "./language.svelte";
 import { createEditorServers } from "./lsp";
+import type { Problem } from "../core/problems";
 import { picker } from "./picker.svelte";
 import { flushSettings, loadSettings, settings, writeSetting } from "./settings.svelte";
 import { setTerminalTheme } from "./terminals.svelte";
@@ -89,6 +90,8 @@ export const workspace = $state({
   themes: [] as LoadedTheme[],
   question: undefined as Question | undefined,
   notice: undefined as string | undefined,
+  // By document id.
+  problems: {} as Record<number, Problem[]>,
 });
 
 export function documentById(id: Tab | undefined): Document | undefined {
@@ -136,6 +139,10 @@ export function documentName(doc: Document): string {
 
 const servers = createEditorServers({
   report: (message) => tell(message),
+  diagnostics(id, problems) {
+    if (problems.length) workspace.problems[id] = problems;
+    else delete workspace.problems[id];
+  },
   showDocument(id, target) {
     showDocument(id);
     void revealSoon(id, target);
@@ -153,7 +160,7 @@ export async function openAt(path: string, target: Target | undefined): Promise<
 }
 
 // The editor shows the document only after the next update of the page.
-async function revealSoon(id: number, target: Target | undefined): Promise<void> {
+export async function revealSoon(id: number, target: Target | undefined): Promise<void> {
   await tick();
   if (target) reveal(workspace.groups.focused, id, target);
 }
