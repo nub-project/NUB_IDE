@@ -22,7 +22,7 @@ ones are loaded the same way as yours. It runs on Windows and Linux.
 - Search and replace in a file or across the whole folder, with regular expressions.
 - Syntax highlighting and snippets, plus diagnostics, hover and more through language servers.
   JSON and Markdown are highlighted out of the box.
-- Pictures open in a tab.
+- Pictures open in a tab and can be zoomed.
 - Built-in terminal with a choice of shell, and a button that runs the current file.
 - Fifteen themes and an interface in English and Ukrainian.
 - Protection from lost work: unsaved changes are confirmed, external changes are picked up, and
