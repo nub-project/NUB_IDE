@@ -31,7 +31,13 @@ import {
   type Tab,
 } from "../core/groups";
 import type { Registry } from "../core/extensions";
-import { languageFor, loadSnippets, type Language, type LoadedTheme } from "../core/highlight";
+import {
+  languageFor,
+  loadSnippets,
+  theme,
+  type Language,
+  type LoadedTheme,
+} from "../core/highlight";
 import { t } from "../core/i18n";
 import { languageField, themeField, valueOf, type Value } from "../core/settings";
 import { alreadyExists, backend, describeError, isNotFound } from "./backend";
@@ -240,7 +246,7 @@ export async function openSettingsFile(): Promise<void> {
   });
 }
 
-export function saveSetting(key: string, value: Value): Promise<boolean> {
+export function saveSetting(key: string, value: Value | string[]): Promise<boolean> {
   return attempt(async () => {
     await writeSetting(key, value);
   });
@@ -505,12 +511,20 @@ export async function start(session: SessionHooks): Promise<void> {
   await loadRegistry();
 }
 
-async function loadRegistry(): Promise<void> {
+/** Applies what was installed, removed, enabled or disabled, without a restart. */
+export function reloadExtensions(): Promise<void> {
+  return loadRegistry(() => {
+    const stored = settings.stored[languageField([]).key];
+    return useLanguage(typeof stored === "string" ? stored : "en");
+  });
+}
+
+async function loadRegistry(read = startLanguage): Promise<void> {
   // `attempt` clears the notice, which must not lose what went wrong before.
   const earlier = workspace.notice;
   let problems: string[] = [];
   await attempt(async () => {
-    const { locale, registry, problems: packProblems } = await startLanguage();
+    const { locale, registry, problems: packProblems } = await read();
     const loaded = await loadInstalledExtensions(registry);
     problems = [...loaded.problems, ...packProblems.map(brokenFile)];
     shownLocale = locale;
@@ -519,6 +533,9 @@ async function loadRegistry(): Promise<void> {
     workspace.themes = loaded.highlighting.themes;
     workspace.languages = loaded.highlighting.languages;
     workspace.icons = loaded.icons;
+    for (const { id, path } of workspace.documents.list) {
+      setLanguage(id, languageFor(path, workspace.languages));
+    }
   });
   const notices = new Set([earlier, workspace.notice, ...problems].filter(Boolean));
   workspace.notice = [...notices].join("\n") || undefined;
@@ -555,11 +572,13 @@ export function activeTheme(): LoadedTheme | undefined {
 
 export function syncTheme(): void {
   const active = activeTheme();
-  if (!active) return;
-  applyTheme(active.theme);
-  setEditorTheme(active.name);
-  setTerminalTheme(active.theme.colors);
-  void backend.setWindowTheme(active.theme.type);
+  // With every theme extension disabled, the neutral one of the highlighter remains.
+  if (!active && (!workspace.extensions || workspace.themes.length)) return;
+  const shown = active?.theme ?? theme("dark");
+  applyTheme(shown);
+  setEditorTheme(active?.name ?? "theme-0");
+  setTerminalTheme(shown.colors);
+  void backend.setWindowTheme(shown.type);
 }
 
 export async function chooseTheme(id: string): Promise<void> {

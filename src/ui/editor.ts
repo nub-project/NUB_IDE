@@ -196,34 +196,44 @@ export function setSnippets(next: Map<string, Snippet[]>): void {
   snippets = next;
 }
 
+// For every language: a provider of one language alone would hide the words of the file.
+monaco.languages.registerCompletionItemProvider("*", {
+  provideCompletionItems(model, position) {
+    const word = model.getWordUntilPosition(position);
+    const range = new monaco.Range(
+      position.lineNumber,
+      word.startColumn,
+      position.lineNumber,
+      position.column,
+    );
+    const suggestions = (snippets.get(model.getLanguageId()) ?? []).map((snippet) => ({
+      label: snippet.prefix,
+      detail: snippet.description,
+      kind: monaco.languages.CompletionItemKind.Snippet,
+      insertText: snippet.body,
+      insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+      range,
+    }));
+    return { suggestions };
+  },
+});
+
+// `shikiToMonaco` wraps it around its highlighter, so wrapping the wrapper would ask an old one.
+const { setTheme } = monaco.editor;
+let configurations: monaco.IDisposable[] = [];
+
 export function setHighlighting(found: Highlighting): void {
   setSnippets(found.snippets);
-  for (const { id, name } of found.languages) monaco.languages.register({ id, aliases: [name] });
-  for (const [id, configuration] of found.configurations) {
-    monaco.languages.setLanguageConfiguration(id, configuration);
+  const known = new Set(monaco.languages.getLanguages().map(({ id }) => id));
+  for (const { id, name } of found.languages) {
+    if (!known.has(id)) monaco.languages.register({ id, aliases: [name] });
   }
+  for (const configuration of configurations) configuration.dispose();
+  configurations = [...found.configurations].map(([id, configuration]) =>
+    monaco.languages.setLanguageConfiguration(id, configuration),
+  );
+  monaco.editor.setTheme = setTheme;
   shikiToMonaco(found.highlighter, monaco as unknown as Parameters<typeof shikiToMonaco>[1]);
-  // For every language: a provider of one language alone would hide the words of the file.
-  monaco.languages.registerCompletionItemProvider("*", {
-    provideCompletionItems(model, position) {
-      const word = model.getWordUntilPosition(position);
-      const range = new monaco.Range(
-        position.lineNumber,
-        word.startColumn,
-        position.lineNumber,
-        position.column,
-      );
-      const suggestions = (snippets.get(model.getLanguageId()) ?? []).map((snippet) => ({
-        label: snippet.prefix,
-        detail: snippet.description,
-        kind: monaco.languages.CompletionItemKind.Snippet,
-        insertText: snippet.body,
-        insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-        range,
-      }));
-      return { suggestions };
-    },
-  });
 }
 
 export function setLanguage(id: number, language: string): void {
