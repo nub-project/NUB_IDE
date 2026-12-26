@@ -135,15 +135,15 @@ fn utf16(text: &str) -> usize {
 }
 
 fn preview(line: &str, start: usize, end: usize) -> (String, String, String) {
-    let before = &line[..start];
-    let from = before
-        .char_indices()
-        .rev()
-        .nth(29)
-        .map_or(0, |(index, _)| index);
+    // Short, so that the match itself stays visible in a narrow side bar.
+    let before = line[..start].trim_start();
+    let before = match before.char_indices().rev().nth(11) {
+        Some((from, _)) if from > 0 => format!("…{}", before[from..].trim_start()),
+        _ => before.to_string(),
+    };
     let clip = |text: &str| text.chars().take(100).collect();
     (
-        before[from..].trim_start().to_string(),
+        before,
         clip(&line[start..end]),
         clip(&line[end..]),
     )
@@ -368,6 +368,16 @@ pub enum SearchError {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn keeps_the_match_near_the_start_of_the_preview() {
+        let line = "  one two three four needle";
+        let start = line.find("needle").unwrap();
+        let (before, found, _) = super::preview(line, start, line.len());
+        assert_eq!((before.as_str(), found.as_str()), ("…three four ", "needle"));
+        let (before, ..) = super::preview("  короткий needle", 19, 25);
+        assert_eq!(before, "короткий ");
+    }
+
     use super::*;
 
     fn query(text: &str) -> Query {
