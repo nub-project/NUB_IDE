@@ -33,6 +33,7 @@
   "terminal.input": "Terminal input",
   "terminal.exited": "The process ended with code {code}.",
   "command.newTerminal": "New terminal",
+  "terminal.list": "Terminals",
   "command.runFile": "Run file",
   "run.notFound": "“{name}” was not found. Install it and try again.",
   "run.notFoundSetting": "“{name}” was not found. Install it or set {setting} in Settings.",

@@ -33,6 +33,7 @@
   "terminal.input": "Введення в термінал",
   "terminal.exited": "Процес завершився з кодом {code}.",
   "command.newTerminal": "Новий термінал",
+  "terminal.list": "Термінали",
   "command.runFile": "Запустити файл",
   "run.notFound": "«{name}» не знайдено. Установіть програму та спробуйте ще раз.",
   "run.notFoundSetting": "«{name}» не знайдено. Установіть програму або вкажіть {setting} у налаштуваннях.",
