@@ -2,6 +2,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+use ignore::WalkBuilder;
 use serde::Serialize;
 
 #[derive(Debug, Serialize, Clone, Copy, PartialEq)]
@@ -91,6 +92,38 @@ pub fn list_dir(dir: &Path) -> Result<Vec<Entry>> {
     entries
         .sort_by_cached_key(|entry| (!entry.is_dir, entry.name.to_lowercase(), entry.name.clone()));
     Ok(entries)
+}
+
+#[derive(Debug, Serialize)]
+pub struct Listing {
+    /// Relative to the listed folder.
+    pub files: Vec<String>,
+    pub truncated: bool,
+}
+
+/// Every file under `root` that `.gitignore` does not exclude, up to `limit`.
+pub fn list_files(root: &Path, limit: usize) -> Result<Listing> {
+    // The walk skips what it cannot read, which must not pass for an empty folder.
+    fs::read_dir(root).map_err(|error| FileError::io(root, error))?;
+    let in_repository = root.ancestors().any(|dir| dir.join(".git").exists());
+    let mut walk = WalkBuilder::new(root);
+    walk.hidden(false)
+        .filter_entry(|entry| entry.file_name() != ".git")
+        .sort_by_file_name(Ord::cmp);
+    // Without a repository there is no boundary, so ignore files above the folder must not apply.
+    if !in_repository {
+        walk.require_git(false).parents(false);
+    }
+    let mut files: Vec<String> = walk
+        .build()
+        .filter_map(std::result::Result::ok)
+        .filter(|entry| entry.file_type().is_some_and(|kind| !kind.is_dir()))
+        .filter_map(|entry| entry.path().strip_prefix(root).ok().map(text))
+        .take(limit.saturating_add(1))
+        .collect();
+    let truncated = files.len() > limit;
+    files.truncate(limit);
+    Ok(Listing { files, truncated })
 }
 
 /// Returns the text exactly as stored, including a BOM and CRLF line endings.
@@ -322,6 +355,65 @@ mod tests {
         let dir = folder(&[]);
         assert_eq!(
             kind(move_to_trash(&dir.path().join("no"))),
+            ErrorKind::NotFound
+        );
+    }
+
+    fn listed(root: &Path) -> Vec<String> {
+        let listing = list_files(root, 100).unwrap();
+        listing
+            .files
+            .iter()
+            .map(|path| path.replace('\\', "/"))
+            .collect()
+    }
+
+    #[test]
+    fn lists_files_that_gitignore_keeps() {
+        let dir = folder(&[
+            (".gitignore", b"*.log\nbuild/\n"),
+            (".env.example", b""),
+            ("app.log", b""),
+        ]);
+        for (path, contents) in [
+            ("build/out.js", ""),
+            ("src/.gitignore", "secret.txt\n"),
+            ("src/secret.txt", ""),
+            ("src/main.rs", ""),
+        ] {
+            let path = dir.path().join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, contents).unwrap();
+        }
+        let expected = [
+            ".env.example",
+            ".gitignore",
+            "src/.gitignore",
+            "src/main.rs",
+        ];
+        assert_eq!(listed(dir.path()), expected);
+
+        fs::create_dir(dir.path().join(".git")).unwrap();
+        fs::write(dir.path().join(".git/HEAD"), "").unwrap();
+        assert_eq!(listed(dir.path()), expected);
+        // A folder inside a repository obeys the ignore files above it.
+        assert_eq!(listed(&dir.path().join("src")), [".gitignore", "main.rs"]);
+    }
+
+    #[test]
+    fn stops_listing_at_the_limit() {
+        let dir = folder(&[("a", b""), ("b", b""), ("c", b"")]);
+        let listing = list_files(dir.path(), 2).unwrap();
+        assert_eq!(listing.files, ["a", "b"]);
+        assert!(listing.truncated);
+        assert!(!list_files(dir.path(), 3).unwrap().truncated);
+    }
+
+    #[test]
+    fn listing_files_of_a_missing_folder_fails() {
+        let dir = folder(&[]);
+        assert_eq!(
+            kind(list_files(&dir.path().join("no"), 1)),
             ErrorKind::NotFound
         );
     }

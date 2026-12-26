@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager, WebviewWindow, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
-use crate::files::{self, Entry, FileError, Result};
+use crate::files::{self, Entry, FileError, Listing, Result};
 use crate::recent;
 
 // `async` keeps disk access and the blocking dialog off the UI thread.
@@ -11,6 +11,12 @@ use crate::recent;
 #[tauri::command(async)]
 pub fn list_dir(path: PathBuf) -> Result<Vec<Entry>> {
     files::list_dir(&path)
+}
+
+#[tauri::command(async)]
+pub fn list_files(path: PathBuf) -> Result<Listing> {
+    // Enough for a large project, and it ends the walk of a whole drive.
+    files::list_files(&path, 50_000)
 }
 
 #[tauri::command(async)]
