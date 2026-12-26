@@ -114,7 +114,7 @@ async function write(doc: Document, pickPath: boolean): Promise<boolean> {
   const { documents, tree } = workspace;
   if (!documents.list.includes(doc)) return true;
   if (!pickPath && doc.path !== undefined && !isDirty(doc)) return true;
-  let saved = false;
+  let saved: string | undefined;
   await attempt(async () => {
     const name = documentName(doc);
     try {
@@ -131,13 +131,16 @@ async function write(doc: Document, pickPath: boolean): Promise<boolean> {
       }
       await save(doc, backend, content(doc.id), path);
       if (other && other !== doc) discard(other);
-      saved = true;
-      if (workspace.tree) await explorer.refresh(workspace.tree, backend, path);
+      saved = path;
     } catch (error) {
       workspace.notice = t("error.save", { name, reason: describeError(error) });
     }
+    // Outside the `try`: the file is on disk even if its folder cannot be listed.
+    if (saved !== undefined && workspace.tree) {
+      await explorer.reveal(workspace.tree, backend, saved);
+    }
   });
-  return saved;
+  return saved !== undefined;
 }
 
 export async function saveActive(pickPath = false): Promise<void> {

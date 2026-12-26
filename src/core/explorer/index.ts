@@ -157,10 +157,13 @@ export async function remove(tree: Tree, fs: FileSystem, path: string): Promise<
   }
 }
 
-/** Lists the folder of `path` again, if the tree shows it. */
-export async function refresh(tree: Tree, fs: FileSystem, path: string): Promise<void> {
+/** Lists the folder of `path` again, if the tree shows it without that entry. */
+export async function reveal(tree: Tree, fs: FileSystem, path: string): Promise<void> {
   const dir = parentPath(path);
-  if (tree.children[dir]) tree.children[dir] = await fs.listDir(dir);
+  const listed = tree.children[dir];
+  if (listed && !listed.some((entry) => entry.path === path)) {
+    tree.children[dir] = await fs.listDir(dir);
+  }
 }
 
 function forget(tree: Tree, dir: string): void {
