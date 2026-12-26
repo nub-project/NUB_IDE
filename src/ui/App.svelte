@@ -19,6 +19,7 @@
   import Palette from "./Palette.svelte";
   import { picker } from "./picker.svelte";
   import StatusBar from "./StatusBar.svelte";
+  import { syncWatched } from "./watching.svelte";
   import { commands, layout } from "./workbench.svelte";
   import {
     autoSave,
@@ -42,6 +43,7 @@
   );
 
   onMount(() => void start(session));
+  $effect(syncWatched);
   // Closed and renamed files, loaded extensions, changed settings.
   $effect(syncServers);
   $effect(syncTheme);

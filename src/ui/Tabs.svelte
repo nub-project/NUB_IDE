@@ -27,7 +27,8 @@
       return {
         key,
         name,
-        title: doc?.path ?? name,
+        title: doc?.deleted ? t("tab.deleted", { name: doc.path! }) : (doc?.path ?? name),
+        deleted: !!doc?.deleted,
         hint: doc && folderHint(doc),
         active: key === group.active,
         dirty: !!doc && isDirty(doc),
@@ -131,7 +132,7 @@
     {const active = $derived(tab.active)}
     {const label = $derived(t(tab.dirty ? "tab.closeUnsaved" : "tab.close", { name: tab.name }))}
     <div
-      class={["tab", { active, dirty: tab.dirty }]}
+      class={["tab", { active, dirty: tab.dirty, deleted: tab.deleted }]}
       role="presentation"
       {@attach (element) => reveal(element, active)}
       onmousedown={(event) => event.button === 1 && event.preventDefault()}
@@ -221,6 +222,10 @@
   .label span {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .deleted .label span:first-child {
+    text-decoration: line-through;
   }
 
   .hint {

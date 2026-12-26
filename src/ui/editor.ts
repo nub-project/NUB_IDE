@@ -114,10 +114,10 @@ export function version(id: number): number {
 }
 
 /** One undo step, whatever the number of edits. */
-export function applyEdits(id: number, edits: Edit[]): void {
+export function applyEdits(id: number, edits: (Edit & { endLine?: number })[]): void {
   const model = models.get(id)!;
-  const operations = edits.map(({ line, column, endColumn, text }) => ({
-    range: new monaco.Range(line, column, line, endColumn),
+  const operations = edits.map(({ line, column, endLine = line, endColumn, text }) => ({
+    range: new monaco.Range(line, column, endLine, endColumn),
     text,
   }));
   model.pushStackElement();

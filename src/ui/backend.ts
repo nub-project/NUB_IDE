@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Entry, FileSystem } from "../core/explorer";
 import { t, type MessageKey } from "../core/i18n";
 import type { ServerEvent, ServerHost } from "../core/lsp";
+import type { Changes } from "../core/watching";
 import type { Found, OpenFile, Query, Replaced, ReplaceIO } from "../core/search";
 
 export const backend = {
@@ -21,6 +22,13 @@ export const backend = {
       write,
     })) as ReplaceIO["replace"],
   readFile: (path: string) => invoke<string>("read_file", { path }),
+  startWatching: (on: (changes: Changes) => void) => {
+    const changes = new Channel<Changes>();
+    changes.onmessage = on;
+    return invoke<void>("start_watching", { changes });
+  },
+  setWatched: (folder: string | null, others: string[]) =>
+    invoke<void>("set_watched", { folder, others }),
   readBytes: (path: string) => invoke<ArrayBuffer>("read_bytes", { path }),
   resolveInside: (folder: string, relative: string) =>
     invoke<string>("resolve_inside", { folder, relative }),

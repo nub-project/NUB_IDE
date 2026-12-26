@@ -5,6 +5,7 @@ import {
   closeAll,
   confirmClose,
   createUntitled,
+  encode,
   findByPath,
   isDirty,
   open,
@@ -55,6 +56,7 @@ import { createEditorServers } from "./lsp";
 import { picker } from "./picker.svelte";
 import { flushSettings, loadSettings, settings, writeSetting } from "./settings.svelte";
 import { applyTheme } from "./theme";
+import { checkFiles } from "./watching.svelte";
 
 export interface Choice {
   id: string;
@@ -246,17 +248,35 @@ export function newUntitled(): void {
 
 let writing: Promise<unknown> = Promise.resolve();
 
-/** Saves are queued, so that an older text never lands on top of a newer one. */
-function saveDocument(doc: Document, pickPath = false): Promise<boolean> {
-  const next = writing.then(() => write(doc, pickPath));
-  writing = next;
+/**
+ * One at a time: what writes, renames or removes files, and what compares them with the documents.
+ * So an older text never lands on a newer one, and no check sees half of an operation.
+ */
+export function queued<T>(action: () => Promise<T>): Promise<T> {
+  const next = writing.then(action);
+  writing = next.catch(() => undefined);
   return next;
+}
+
+const saveDocument = (doc: Document, pickPath = false) => queued(() => write(doc, pickPath));
+
+/** Whether the file holds something that the editor has never seen. */
+async function changedOutside(doc: Document): Promise<boolean> {
+  if (doc.disk === undefined || doc.path === undefined) return false;
+  // A file that is gone or cannot be read is for the write itself to deal with.
+  const raw = await backend.readFile(doc.path).catch(() => doc.disk);
+  return raw !== doc.disk && raw !== encode(content(doc.id).text, doc);
 }
 
 async function write(doc: Document, pickPath: boolean): Promise<boolean> {
   const { documents, tree } = workspace;
   if (!documents.list.includes(doc)) return true;
   if (!pickPath && doc.path !== undefined && !isDirty(doc)) return true;
+  if (!pickPath && (await changedOutside(doc))) {
+    // Writing would lose it: the check asks what to do, once the queue is free.
+    void checkFiles([doc.path!]);
+    return false;
+  }
   let saved: string | undefined;
   await attempt(async () => {
     const name = documentName(doc);
@@ -326,14 +346,19 @@ async function settle(docs: Document[]): Promise<boolean> {
   }
 }
 
+export const canAsk = () => !settling && !workspace.question;
+
 // The text that could not be saved, so that its error is not repeated on every tick.
 const unsaveable = new WeakMap<Document, number>();
+
+export const forgetFailedSave = (doc: Document) => void unsaveable.delete(doc);
 
 export async function autoSave(): Promise<void> {
   for (const doc of [...workspace.documents.list]) {
     if (settling || workspace.question) break;
-    // Without a path there would be a dialog.
-    if (doc.path === undefined || !isDirty(doc) || unsaveable.get(doc) === doc.version) continue;
+    // Without a path there would be a dialog, and a removed file must not come back by itself.
+    if (doc.path === undefined || doc.deleted || !isDirty(doc)) continue;
+    if (unsaveable.get(doc) === doc.version) continue;
     const { version } = doc;
     const earlier = workspace.notice;
     if (!(await saveDocument(doc))) unsaveable.set(doc, version);
@@ -401,13 +426,15 @@ async function load(path: string): Promise<Document> {
   const { document: doc, opened } = await open(workspace.documents, backend, path);
   if (opened) {
     track(doc, opened.text);
-    if (opened.mixed) {
-      const eol = doc.eol === "\r\n" ? "CRLF" : doc.eol === "\r" ? "CR" : "LF";
-      const warning = t("file.mixedEndings", { name: documentName(doc), eol });
-      workspace.notice = [workspace.notice, warning].filter(Boolean).join("\n");
-    }
+    if (opened.mixed) warnOfMixedEndings(doc);
   }
   return doc;
+}
+
+export function warnOfMixedEndings(doc: Document): void {
+  const eol = doc.eol === "\r\n" ? "CRLF" : doc.eol === "\r" ? "CR" : "LF";
+  const warning = t("file.mixedEndings", { name: documentName(doc), eol });
+  workspace.notice = [workspace.notice, warning].filter(Boolean).join("\n");
 }
 
 /** For the session: a file that is gone or cannot be read is left out without a word. */
@@ -563,8 +590,10 @@ export async function submitDraft(name: string): Promise<boolean> {
   const done = await attempt(async () => {
     if ("path" in draft) {
       if (name === draft.name) return;
-      const target = await explorer.rename(tree, backend, draft.path, name);
-      renamePaths(workspace.documents, draft.path, target);
+      await queued(async () => {
+        const target = await explorer.rename(tree, backend, draft.path, name);
+        renamePaths(workspace.documents, draft.path, target);
+      });
     } else {
       const path = await explorer.create(tree, backend, draft.dir, name, draft.isDir);
       if (!draft.isDir) await openFile(path);
@@ -588,10 +617,14 @@ export async function deleteSelected(): Promise<void> {
     ],
   });
   if (answer === "delete") {
-    await attempt(async () => {
-      await explorer.remove(tree, backend, path);
-      cleanWithin(workspace.documents, path).forEach(discard);
-    });
+    await attempt(() =>
+      queued(async () => {
+        // Picked before: once the files are gone, every document counts as unsaved.
+        const clean = cleanWithin(workspace.documents, path);
+        await explorer.remove(tree, backend, path);
+        clean.forEach(discard);
+      }),
+    );
   }
   focusTree();
 }

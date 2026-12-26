@@ -76,8 +76,6 @@ document symbols.
   A field shows `labels` for its options (see `themeField`).
 - Features save choices with `writeSetting` in `src/ui/settings.svelte.ts`; a new one must not
   assume the file is writable, since a damaged one rejects.
-- An open `settings.json` tab goes stale when the settings tab writes the file; the watching task
-  should reload it like any external change.
 - `drive.mjs` runs read the real `%APPDATA%/io.github.nikitaberezhnyj.nubide/settings.json`: remove
   what a test writes there.
 
