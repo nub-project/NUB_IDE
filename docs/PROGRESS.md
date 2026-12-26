@@ -33,8 +33,6 @@ document symbols.
 - `tools/drive.mjs` `key:` only produces US-layout events. For the Ukrainian layout, `eval` a
   `dispatchEvent(new KeyboardEvent('keydown', {key: 'и', code: 'KeyB', ctrlKey: true, bubbles: true,
   cancelable: true}))`.
-- The error notice is painted under Monaco's minimap and overview ruler, which hide its right end
-  while a file is open.
 - The bottom panel is open at startup, so `` Ctrl+` `` in a `drive.mjs` run closes it.
 
 ## Files

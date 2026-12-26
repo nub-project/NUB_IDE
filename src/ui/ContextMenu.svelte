@@ -75,12 +75,12 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: 2;
+    z-index: 20;
   }
 
   .menu {
     position: fixed;
-    z-index: 2;
+    z-index: 20;
     min-width: 200px;
     padding: 4px;
     border: 1px solid var(--menu-border);

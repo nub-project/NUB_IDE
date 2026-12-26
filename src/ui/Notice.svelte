@@ -37,7 +37,7 @@
     position: fixed;
     right: 12px;
     bottom: 34px;
-    z-index: 3;
+    z-index: 30;
     max-width: min(440px, calc(100vw - 24px));
   }
 
