@@ -11,7 +11,7 @@
 
 ## feat: editing core
 
-- [ ] feat: add the workbench layout and interface strings
+- [x] feat: add the workbench layout and interface strings
   - Do: activity bar (Explorer, Search, Extensions), resizable and hideable side bar, editor area, resizable bottom panel, status bar; a command registry that menus, buttons and shortcuts all use; shortcuts matched by `KeyboardEvent.code`; `t()` with an English catalogue; theme variables with one temporary dark palette; Fixel and Cascadia Code bundled. Load `design-registry` and `impeccable`: conventional IDE layout, its own visual identity, not a VS Code copy. Record the look in the registry row "NUB IDE".
   - Done when: the empty workbench looks finished, panels resize and toggle with `Ctrl+B` and `` Ctrl+` `` on both English and Ukrainian layouts.
 - [ ] feat: open a folder and manage files in the explorer

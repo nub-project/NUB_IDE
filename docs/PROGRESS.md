@@ -35,3 +35,5 @@ document symbols.
   cancelable: true}))`.
 - The window is pinned to a dark native title bar and background in `tauri.conf.json`; themes must
   switch the title bar at runtime once light ones exist.
+- VS Code themes usually make `activityBar.foreground` light and leave `activityBar.activeBackground`
+  out: the theme task needs an accent fallback for the active-view hexagon and a readable icon on it.
